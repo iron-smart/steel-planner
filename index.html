@@ -941,7 +941,10 @@ const CFG_URL = 'https://hjibpfavkjqocjvffsbq.supabase.co/functions/v1/planner-c
 function loadCfg(){
   const url = window.CFG_TEST_URL || (location.protocol === 'file:' ? '' : CFG_URL); if(!url) return;
   const ac = typeof AbortController === 'function' ? new AbortController() : null, tm = ac ? setTimeout(()=>ac.abort(), 6000) : 0;
-  fetch(url, {cache:'no-cache', signal: ac ? ac.signal : undefined}).then(r=>r.ok ? r.json() : null).then(o=>{ if(o && applyCfg(o)) render(); }).catch(()=>{}).finally(()=>clearTimeout(tm));
+  fetch(url, {cache:'no-cache', signal: ac ? ac.signal : undefined}).then(r=>r.ok ? r.json() : null).then(o=>{ if(!o) return; let ch = applyCfg(o), gone = false;
+    if(Array.isArray(o.off)){ gone = applyOff(o.off); if(gone){ ch = true; try{ localStorage.setItem(OFF_KEY, JSON.stringify([...ACC_OFF])); }catch(_){} } }
+    if(ch) render();
+    if(gone && gone.length) note(`${gone.join(', ')} — לא זמין כרגע, והוסר מהתכנון`); }).catch(()=>{}).finally(()=>clearTimeout(tm));
 }
 const RIG_PITCH = 115.2, RIG_DEPTH = 156;      /* מרכז קורה למרכז קורה: 109.2+6 לרוחב, 150+6 לעומק */
 const GAP_W = [150, 180];
@@ -1264,6 +1267,26 @@ const ACC = [['ST-YT0003D','זוג J-Cup סנדוויץ׳'],['ST-RJC','זוג J-
   /* מכסי ברזל לפולי (רומן, 28/11/2026: "מכסים של כל הפולי זה מוצר נפרד ויש לו מקט") ו"זרוע אביזרים" — ST-RACK-AH109 = המודל W6150-L2
      (רומן: "כן, אותו מוצר") */
   ['W6000','מכסי ברזל לפולי'],['ST-RACK-AH109','זרוע אביזרים 109 ס״מ']];
+/* אביזרים שאינם מאושרים (רומן, 29/11/2026: "מה שלא מאושר אני רוצה להוריד ... שליטה"). הרשימה נקבעת במערכת — הגדרות ← מודל תכנון
+   (ord.settings.planner_off_skus) — ומגיעה עם ההגדרות (planner-config ⇒ off). ACC הוא המקור של כל כרטיס, חלונית, ציור ורשימת
+   חלקים, ולכן מוציאים ממנו במקום: אביזר כבוי אינו מוצע, אינו מצויר ואינו נכנס למחיר. ACC_ALL — הרשימה המלאה (ממנה catalog.json
+   שהמערכת מציגה, site.py). תשובה בלי השדה off (פונקציה ישנה, כשל) אינה משנה דבר; off:[] מחזיר הכול */
+const ACC_ALL = ACC.slice(); let ACC_OFF = new Set();
+const offClean = a => Array.isArray(a) ? [...new Set(a.filter(x=>typeof x==='string' && /^[A-Za-z0-9][A-Za-z0-9-]{0,39}$/.test(x)))].slice(0, 200) : null;
+/* מוריד אביזרים כבויים מתכנון (גם הצד האחורי, המקומות והקרניים). מחזיר את המק״טים שהיו בו */
+function stripOff(st){ const gone = []; if(!st || typeof st!=='object' || !ACC_OFF.size) return gone;
+  for(const sku of ACC_OFF){ if(st.acc && st.acc[sku]) gone.push(sku); if(st.acc) delete st.acc[sku]; if(st.back) delete st.back[sku]; if(st.at) delete st.at[sku]; }
+  if(ACC_OFF.has('ST-WH')){ delete st.wh; delete st.whR; }
+  return gone; }
+/* false = אין שינוי (או רשימה לא תקינה); אחרת — שמות האביזרים שירדו מהתכנון הפתוח (אולי ריק) */
+function applyOff(list){ const a = offClean(list); if(!a) return false;
+  if(a.length===ACC_OFF.size && a.every(x=>ACC_OFF.has(x))) return false;
+  ACC_OFF = new Set(a); ACC.length = 0; ACC_ALL.forEach(x=>{ if(!ACC_OFF.has(x[0])) ACC.push(x); });
+  const gone = stripOff(RIG); [RSTORE.rig, RSTORE.cab, ...Object.values(CSTORE)].forEach(stripOff);
+  return gone.map(sku=>(ACC_ALL.find(x=>x[0]===sku)||[])[1] || sku); }
+/* הרשימה האחרונה שהתקבלה נשמרת בדפדפן ומוחלת לפני הציור הראשון — כדי שאביזר כבוי לא יהבהב עד שהתשובה מגיעה */
+const OFF_KEY = 'planner_off';
+function applyOffCached(){ try{ const a = JSON.parse(localStorage.getItem(OFF_KEY) || 'null'); if(a) applyOff(a); }catch(_){} }
 /* תוספת צביעה (רומן, 28/11/2026: "כל קורת צבע זה תוספת צביעה לפי 100 שח למטר רץ. קורה 231 סמ או קורה 180 סמ או 150 או 109 וכו.
    יש מקט C-RAL. צבע יחיד ללא תוספת תשלום זה שחור RAL9005"). שורה אחת: C-RAL, הכמות במטרים (סך אורך הקורות הצבועות) */
 const PAINT_SKU = 'C-RAL', PAINT_PER_M = 100;
@@ -3202,7 +3225,7 @@ function resetDesign(){
 function undo(){
   const K = tabKey(), p = HIST[K].pop(); if(!p) return;
   const o = JSON.parse(p);
-  if(TAB==='rig'){ for(const k of Object.keys(RIG)) delete RIG[k]; Object.assign(RIG, o); } else S = o;
+  if(TAB==='rig'){ for(const k of Object.keys(RIG)) delete RIG[k]; Object.assign(RIG, o); stripOff(RIG);   /* אביזר שכובה בינתיים לא חוזר בביטול */ } else S = o;
   LAST[K] = p; sel = null; hot = -1; closePop(); hideNote(); render();
 }
 /* הודעה בתוך הבמה (לא ליד "העתקת הרשימה", שבטלפון נמצא הרחק מתחת למסך), עם "ביטול" כשיש מה לבטל */
@@ -3911,6 +3934,7 @@ function cartInit(){
 /* ===== אתחול (גרסה 2) — אחרון, אחרי שכל הקבצים הוגדרו =====
    הסדר: מצב תצוגה ⇒ התכנון השמור ⇒ התלת־ממד ⇒ הממשק והסל ⇒ ציור ⇒ קישור לסל, אם נפתח כזה */
 themeInit();
+applyOffCached();   /* אביזרים שאינם מאושרים — הרשימה האחרונה, לפני שהתכנון השמור נטען ומצויר */
 loadDesign();
 init3D();
 uiInit();
