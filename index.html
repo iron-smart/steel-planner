@@ -64,12 +64,20 @@ h1,h2,h3{font-family:var(--f-display);margin:0;text-wrap:balance}
 .brand .logo{height:24px;width:auto;flex:none;color:#fff}
 .brand .vr{width:1px;height:22px;background:rgba(255,255,255,.3)}
 .brand h1{font-size:19px;font-weight:700;color:#fff;white-space:nowrap;line-height:1.1}
-.tabs{display:inline-flex;gap:2px;padding:3px;border-radius:12px;background:rgba(255,255,255,.1);margin-inline:auto}
-.tabs button{all:unset;cursor:pointer;padding:7px 20px;border-radius:9px;font-family:var(--f-display);font-weight:700;font-size:15px;color:rgba(255,255,255,.86)}
-.tabs button:hover{color:#fff;background:rgba(255,255,255,.08)}
-.tabs button[aria-selected="true"]{background:#fff;color:#002d48}
-.tabs button:focus-visible{outline:2px solid #fff;outline-offset:1px}
-.tact{display:flex;align-items:center;gap:6px}
+.tact{display:flex;align-items:center;gap:6px;margin-inline-start:auto}
+/* ---------- תפריט הקטגוריות (29/11/2026) ---------- */
+.cats{display:flex;flex-direction:column;gap:2px;padding:8px;position:sticky;top:12px;min-width:0}
+.cats .tabs{display:contents}
+.cats .ch{order:0;padding:4px 10px 6px;font-size:12px;font-weight:600;color:var(--muted)}
+.cats button{all:unset;box-sizing:border-box;cursor:pointer;display:block;width:100%;padding:9px 12px;border-radius:9px;font-family:var(--f-display);font-weight:700;font-size:14.5px;line-height:1.25;color:var(--ink)}
+.cats button:hover{background:var(--surface-3)}
+.cats button:focus-visible{outline:2px solid var(--focus);outline-offset:1px}
+.cats .tabs button[aria-selected="true"]{background:var(--brand);color:#fff}
+.cats [data-tab="shelf"]{order:1}.cats [data-tab="rig"]{order:2}.cats #rtype{order:3}.cats [data-tab="cab"]{order:4}.cats #csub{order:5}
+.cats .csubs{display:flex;flex-direction:column;gap:2px;margin:2px 14px 6px 0;padding-inline-start:8px;border-inline-start:2px solid var(--line-2)}
+.cats .csubs[hidden]{display:none}
+.cats .csubs button{font-family:inherit;font-weight:500;font-size:13.5px;padding:7px 10px;color:var(--ink-2)}
+.cats .csubs button[aria-pressed="true"]{background:var(--accent-soft);color:var(--ink);font-weight:700}
 .tbtn{all:unset;cursor:pointer;box-sizing:border-box;height:40px;min-width:40px;padding:0 10px;border-radius:10px;display:inline-flex;align-items:center;justify-content:center;gap:8px;color:#fff;font-weight:600;font-size:14px}
 .tbtn:hover{background:rgba(255,255,255,.12)}
 .tbtn:focus-visible{outline:2px solid #fff;outline-offset:1px}
@@ -82,17 +90,28 @@ h1,h2,h3{font-family:var(--f-display);margin:0;text-wrap:balance}
 @media (max-width:640px){
   .top{padding:8px 8px 10px 12px;gap:8px}
   .brand .logo{height:20px}.brand h1{font-size:17px}.brand .vr{display:none}
-  .tabs{order:3;width:100%;margin:0}.tabs button{flex:1;text-align:center;padding:6px 2px;font-size:13px;line-height:1.2;display:grid;place-items:center}
-  .tact{margin-inline-start:auto}.tbtn .tl{display:none}
+  .tbtn .tl{display:none}
 }
 
 /* ---------- פריסה ---------- */
-.work{display:grid;grid-template-columns:minmax(0,1fr) 372px;gap:14px;align-items:start}
+.work{display:grid;grid-template-columns:196px minmax(0,1fr) 372px;gap:14px;align-items:start}
+/* מתחת ל-1280 אין מקום לעמודה שלישית: הקטגוריות הופכות לשורה מעל ההדמיה — שלוש הראשיות, ומתחתן סוגי הריגים כשהקטגוריה שלהם פתוחה */
+@media (max-width:1279px){
+  .work{grid-template-columns:minmax(0,1fr) 372px}
+  .cats{grid-column:1 / -1;position:static;flex-direction:row;flex-wrap:wrap;gap:4px;padding:6px}
+  .cats .ch{display:none}
+  .cats .tabs button{flex:1 1 0;width:auto;min-width:0;text-align:center;padding:8px 6px;font-size:14px;display:grid;place-items:center}
+  .cats #rtype,.cats #csub{order:9;flex:1 0 100%;flex-direction:row;gap:4px;margin:0;padding:0;border:0;overflow-x:auto;scrollbar-width:none}
+  .cats .csubs::-webkit-scrollbar{display:none}
+  .cats:not(.rigon) #rtype{display:none}
+  .cats .csubs button{flex:1 0 auto;width:auto;text-align:center;white-space:nowrap}
+}
+@media (max-width:640px){ .cats .tabs button{font-size:13px;line-height:1.2;padding:7px 3px} .cats .csubs button{font-size:13px;padding:8px 10px} }
 .main{display:flex;flex-direction:column;gap:14px;min-width:0}
 .side{position:sticky;top:12px;min-width:0}
 @media (max-width:1099px){.work{grid-template-columns:minmax(0,1fr)}.side{position:static}
   /* מסך צר: התקציר מיד אחרי ההדמיה, ו"עריכה ברשימה" אחריו */
-  .main{display:contents}.stage{order:1}.side{order:2}#listedit{order:3}}
+  .main{display:contents}.cats{order:0}.stage{order:1}.side{order:2}#listedit{order:3}}
 @media (min-width:700px) and (max-width:1099px){
   .sum{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);column-gap:28px;align-items:start}
   .sum > *{grid-column:1}
@@ -647,11 +666,6 @@ html.sales body{padding-bottom:0}
       <span class="vr" aria-hidden="true"></span>
       <h1>מודל תכנון</h1>
     </div>
-    <nav class="tabs" role="tablist" aria-label="סוג המתקן">
-      <button type="button" role="tab" data-tab="shelf" aria-controls="stagepanel" aria-selected="true">פתרונות אחסנה</button>
-      <button type="button" role="tab" data-tab="rig" aria-controls="stagepanel" aria-selected="false">ריגים, כלובים ומתקנים</button>
-      <button type="button" role="tab" data-tab="cab" aria-controls="stagepanel" aria-selected="false">מערכות משולבות כבלים</button>
-    </nav>
     <div class="tact">
       <button type="button" class="tbtn" id="themebtn" aria-label="מצב תצוגה"><svg class="ico"><use href="#i-moon"/></svg></button>
       <button type="button" class="tbtn" id="acctbtn" hidden><svg class="ico"><use href="#i-user"/></svg><span class="tl">כניסה</span></button>
@@ -660,6 +674,19 @@ html.sales body{padding-bottom:0}
   </header>
 
   <div class="work">
+    <!-- הקטגוריות בתפריט צד (רומן, 29/11/2026: "תבנה את הקטגוריות האלו בפאנל צד ... אם אני ארצה לעלות לאתר לקטגוריה מסוימת אז
+         אני ארצה שיפנה ישר למוצרים הרלוונטיים"). עד אז — לשוניות בפס העליון, וסוג הריג (#rtype) בשורת הבקרה. הסדר בתצוגה נקבע ב-CSS
+         (order): תת־הקטגוריות של הריגים מיד מתחת לכותרת שלהן. קישור ישיר: ‎?cat=‎ (applyCat) -->
+    <nav class="card cats" id="cats" aria-label="קטגוריות">
+      <span class="ch">קטגוריות</span>
+      <div class="tabs" role="tablist" aria-label="סוג המתקן">
+        <button type="button" role="tab" data-tab="shelf" aria-controls="stagepanel" aria-selected="true">פתרונות אחסנה</button>
+        <button type="button" role="tab" data-tab="rig" aria-controls="stagepanel" aria-selected="false">ריגים, כלובים ומתקנים</button>
+        <button type="button" role="tab" data-tab="cab" aria-controls="stagepanel" aria-selected="false">מערכות משולבות כבלים</button>
+      </div>
+      <div class="csubs" id="rtype" role="group" aria-label="סוג הריג"></div>
+      <div class="csubs" id="csub" role="group" aria-label="סוג המערכת" hidden></div>
+    </nav>
     <div class="main">
       <section class="card stage" id="stagepanel" aria-label="בניית המתקן">
         <div class="ctl" id="ctl-shelf">
@@ -669,7 +696,6 @@ html.sales body{padding-bottom:0}
           <button type="button" class="dd" id="colorBtn" aria-haspopup="dialog" aria-expanded="false" aria-controls="m-color"></button>
         </div>
         <div class="ctl" id="ctl-rig" hidden>
-          <div class="seg" id="rtype" role="group" aria-label="סוג הריג"></div>
           <div class="seg" id="rmodel" role="group" aria-label="דגם הריג המעוגן לרצפה" hidden></div>
           <div class="cg"><span class="cl">תחנות</span><div class="step" id="rcount"></div></div>
           <button type="button" class="dd" id="rcolorBtn" aria-haspopup="dialog" aria-expanded="false" aria-controls="m-rcolor"></button>
@@ -2995,11 +3021,11 @@ function renderRigUI(){
   const cb = isCab(), cg = RIG.type==='cage', row = cb || cg;
   /* שורת הסוג. בריגים — סוג הריג (שמות מ-27/11/2026, רומן: "במקום ריג קיר — ריגים מעוגני קיר, במקום ריג עצמאי — ריגים מעוגני
      רצפה"); במערכות משולבות כבלים — שלוש תת־הקטגוריות (רומן, 28/11/2026) */
-  $('rtype').hidden = false; $('rtype').classList.toggle('subs', cb); $('rtype').setAttribute('aria-label', cb ? 'סוג המערכת' : 'סוג הריג');
-  $('rtype').innerHTML = (cb ? CAB_SUBS.filter(s=>CAB_SHOW.includes(s[0]) || s[0]===RIG.sub).map(s=>[s[0], s[1]]) : [['wall','ריגים מעוגני קיר'],['free','ריגים מעוגני רצפה'],['cage','כלובים עצמאיים']]).map(([k,n])=>`<button type="button" data-k="${k}" aria-pressed="${k===(cb ? RIG.sub : RIG.type)}">${n}</button>`).join('');
-  $('rtype').querySelectorAll('button').forEach(b=>b.onclick=()=>{ if(cb) setSub(b.dataset.k); else RIG.type = b.dataset.k; render(); });
-  /* בטלפון השורה נגללת לצדדים: הסוג שנבחר נכנס לתוך השורה (גלילה של השורה בלבד, לא של הדף) */
-  { const rt = $('rtype'), on = rt.querySelector('[aria-pressed="true"]'); if(on && rt.scrollWidth > rt.clientWidth + 2){ const a = on.getBoundingClientRect(), r = rt.getBoundingClientRect(); if(a.left < r.left) rt.scrollLeft += a.left - r.left - 8; else if(a.right > r.right) rt.scrollLeft += a.right - r.right + 8; } }
+  /* 29/11/2026: סוג הריג עבר לתפריט הקטגוריות (renderCats, #rtype) — תמיד גלוי, גם מקטגוריה אחרת. כאן נשארו תת־הקטגוריות של
+     מערכות משולבות כבלים (#csub) — מוצגות רק כשיש יותר מאחת */
+  { const cs = $('csub'), L = cb ? CAB_SUBS.filter(s=>CAB_SHOW.includes(s[0]) || s[0]===RIG.sub) : [];
+    cs.innerHTML = L.map(s=>`<button type="button" data-k="${s[0]}" aria-pressed="${s[0]===RIG.sub}">${s[1]}</button>`).join(''); cs.hidden = L.length < 2;
+    cs.querySelectorAll('button').forEach(b=>b.onclick=()=>{ setSub(b.dataset.k); render(); }); }
   /* שורת הדגם. ריג רצפה: "במקום steel — ריג 2 תחנות, במקום helios — ריג 1 תחנות" (Steel = שתי שורות, Helios = שורה אחת);
      כלובים: דגם הכלוב; כבלים: מעוגן קיר / עומד חופשי — עומד חופשי מוסיף קורה אחורית (ST-TUP231) לכל פולי. בריג קיר ובמגדלים אין בחירה */
   const mopts = cb ? [['wall','מעוגן קיר'],['stand','עומד חופשי']] : cg ? CAGES.map(x=>[x[0], x[1]]) : [['steel','ריג 2 תחנות'],['helios','ריג 1 תחנה']];
@@ -3254,12 +3280,31 @@ $('turn').onchange = e=>{ S.turn = e.target.value==='' ? null : +e.target.value;
 /* רמז בבמה: נעלם אחרי הנגיעה הראשונה ולא חוזר */
 /* כמה מדפים יש מאחור (ריג, כלוב, כבלים) — רק אז יש מה להציג ב"תכולה" */
 function rearShelfN(){ if(TAB!=='rig') return 0; rigNorm(); return isRow() ? RIG.spans.reduce((n, s)=>n + s.sh.length, 0) + RIG.ush.reduce((n, l)=>n + l.length, 0) : rigShelves().reduce((n, s)=>n + s.list.length, 0); }
+/* תפריט הקטגוריות: סוגי הריגים מתחת ל"ריגים, כלובים ומתקנים" — תמיד גלויים, ולחיצה עוברת לקטגוריה ולסוג גם ממקום אחר
+   (רומן, 29/11/2026: "ראשיות + תת-קטגוריות"). השמות מ-27–28/11 */
+const RIG_TYPES = [['wall','ריגים מעוגני קיר'],['free','ריגים מעוגני רצפה'],['cage','כלובים עצמאיים']];
+function goCat(tab, type){ setTab(tab); if(tab==='rig' && type && RIG_TYPES.some(x=>x[0]===type)) RIG.type = type; }
+function renderCats(){
+  const onRig = tabKey()==='rig', rt = $('rtype'); $('cats').classList.toggle('rigon', onRig);
+  if(tabKey()!=='cab') $('csub').hidden = true;
+  rt.innerHTML = RIG_TYPES.map(([k, n])=>`<button type="button" data-k="${k}" aria-pressed="${onRig && RIG.type===k}">${n}</button>`).join('');
+  rt.querySelectorAll('button').forEach(b=>b.onclick=()=>{ if(onRig && RIG.type===b.dataset.k) return; goCat('rig', b.dataset.k); hideNote(); closeMenu(); render(); });
+  /* בשורה נגללת (מסך צר): הסוג שנבחר נכנס לתוך השורה — גלילה של השורה בלבד, לא של הדף */
+  const on = rt.querySelector('[aria-pressed="true"]'); if(on && rt.scrollWidth > rt.clientWidth + 2){ const a = on.getBoundingClientRect(), r = rt.getBoundingClientRect(); if(a.left < r.left) rt.scrollLeft += a.left - r.left - 8; else if(a.right > r.right) rt.scrollLeft += a.right - r.right + 8; }
+}
+/* קישור ישיר לקטגוריה (רומן, 29/11/2026: "אם אני ארצה לעלות לאתר לקטגוריה מסוימת אז אני ארצה שיפנה ישר למוצרים הרלוונטיים"):
+   ‎?cat=storage | rigs | rig-wall | rig-floor | cages | cables. נפתח על הקטגוריה, והשאר זמינות בתפריט. ערך אחר — מתעלמים.
+   גובר על הקטגוריה מהביקור הקודם, לא על התכנון עצמו */
+const CAT_LINKS = {storage:['shelf'], rigs:['rig'], 'rig-wall':['rig', 'wall'], 'rig-floor':['rig', 'free'], cages:['rig', 'cage'], cables:['cab']};
+function applyCat(){ let k = ''; try{ k = new URLSearchParams(location.search).get('cat') || ''; }catch(_){}
+  const c = own(CAT_LINKS, k) ? CAT_LINKS[k] : null; if(c) goCat(c[0], c[1]); return !!c; }
 const HINT = {shelf:'לוחצים על מדף או רגל לעריכה · גוררים לסיבוב', rig:'לוחצים על "מתח" לשינוי המרווח · גוררים לסיבוב'};
 function render(){
   const rig = TAB==='rig', fk = focusKey();
   $('ctl-rig').hidden = !rig; $('ctl-shelf').hidden = rig; $('fillbtn').hidden = rig && !rearShelfN() && !((RIG.acc||{})['ST-WH'] > 0); $('listedit').hidden = rig; $('insp').hidden = !rig;
   if(V3.ok && !$('viewhint').hidden) $('viewhint').textContent = (rig && isRow() && (RIG.units||[]).length > 1 ? 'לוחצים על "מרווח" לרוחב, לחיבורים ולמדפים · גוררים לסיבוב' : rig && isRow() ? 'גוררים לסיבוב' : rig && RIG.n < 2 ? 'גוררים לסיבוב' : HINT[TAB]) + (COARSE ? ' · שתי אצבעות לזום' : ' · גלגלת לזום');   /* "מתח" קיים רק משתי תחנות */
   document.querySelectorAll('.tabs button').forEach(b=>b.setAttribute('aria-selected', b.dataset.tab===tabKey()));
+  renderCats();
   if(rig){ sel = null; hot = -1; closePop(); renderRigUI(); build3D(); }
   else { normalize(); renderBuilder(); build3D(); }
   renderSummary(renderParts());
@@ -3936,6 +3981,7 @@ function cartInit(){
 themeInit();
 applyOffCached();   /* אביזרים שאינם מאושרים — הרשימה האחרונה, לפני שהתכנון השמור נטען ומצויר */
 loadDesign();
+applyCat();         /* ‎?cat=‎ — קישור ישיר לקטגוריה (מהאתר) */
 init3D();
 uiInit();
 cartInit();
