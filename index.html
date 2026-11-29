@@ -1181,7 +1181,10 @@ const CAB_PRESETS = {
 };
 const RSTORE = {rig:null, cab:null}, CSTORE = {};
 const cabPreset = (sub, k) => { const p = CAB_PRESETS[sub][k][1]; return {type:'cab', sub, wall: sub!=='multi' && !cabWallConflict(p.units, p.spans), model:'steel', n:0, gaps:[], color: isCab() && RIG.color || '9005', acc:{}, back:{}, units:p.units.slice(), spans:structuredClone(p.spans)}; };
-const cabDefault = sub => cabPreset(sub || CAB_SHOW[0], 0);
+/* כלוב Gladiator שאינו מאושר (CAGE-W6153) אינו מוצע גם כאן (רומן, 29/11/2026: "כן, להסיר גם שם"): תצורה מוכנה שיש בה כלוב אינה
+   מוצגת, וברירת המחדל היא התצורה הראשונה שמותרת */
+const presetOk = (sub, k) => cageUnitOk() || !CAB_PRESETS[sub][k][1].units.includes('cage');
+const cabDefault = sub => { sub = sub || CAB_SHOW[0]; const k = CAB_PRESETS[sub].findIndex((_, i)=>presetOk(sub, i)); return cabPreset(sub, k < 0 ? 0 : k); };
 const rigDefault = () => ({type:'wall', model:'steel', n:1, gaps:[], color:'9005', acc:{}, back:{}});
 const isCab = () => RIG.type==='cab';
 const isRow = () => RIG.type==='cab' || RIG.type==='cage';
@@ -1331,6 +1334,7 @@ function applyOff(list){ const a = offClean(list); if(!a) return false;
   ACC_OFF = new Set(a); ACC.length = 0; ACC_ALL.forEach(x=>{ if(!ACC_OFF.has(x[0])) ACC.push(x); });
   PROD_OFF = new Set(a.filter(k=>PROD_KEYS.has(k))); if(!CAT_ORDER.some(catOk)) PROD_OFF = new Set();   /* רשימה שלא משאירה אף קטגוריה — מתעלמים מכיבוי המוצרים */
   if(PROD_OFF.size) histPurge();   /* "ביטול" לא יחזיר למוצר שכובה — גם כשהתכנון הפתוח עצמו לא זז */
+  unparkCab();   /* כלוב Gladiator חזר — מערכת הכבלים שהוחנתה חוזרת */
   const gone = stripOff(RIG); [RSTORE.rig, RSTORE.cab, ...Object.values(CSTORE)].forEach(stripOff);
   return gone.map(sku=>(ACC_ALL.find(x=>x[0]===sku)||[])[1] || sku); }
 /* הרשימה האחרונה שהתקבלה נשמרת בדפדפן ומוחלת לפני הציור הראשון — כדי שאביזר כבוי לא יהבהב עד שהתשובה מגיעה */
@@ -1354,7 +1358,7 @@ const PRODS = [
   ['CAT-CABLES','מערכות משולבות כבלים','cat','cab','','ST-W6150-S1'],
   ['RIG-STEEL','ריג רצפה · 2 תחנות (Steel)','model','free','steel','ST-FSR-1S'],
   ['RIG-HELIOS','ריג רצפה · תחנה אחת (Helios)','model','free','helios','W6001-S1-ISR'],
-  ['CAGE-W6153','כלוב עצמאי · Gladiator','model','cage','W6153','W6153'],
+  ['CAGE-W6153','כלוב Gladiator · עצמאי ובמערכות כבלים','model','cage','W6153','W6153'],
   ['CAGE-W6153C','כלוב עצמאי · Gladiator PRO','model','cage','W6153C','W6153C']];
 const PROD_KEYS = new Set(PRODS.map(p=>p[0])), CAT_ORDER = ['shelf','wall','free','cage','cab'], RIG_CATS = ['wall','free','cage'];
 let PROD_OFF = new Set();
@@ -1364,13 +1368,15 @@ const catOk = c => { const p = PRODS.find(x=>x[2]==='cat' && x[3]===c); if(p && 
 const catName = c => (PRODS.find(x=>x[2]==='cat' && x[3]===c) || [])[1] || '';
 const curCat = () => TAB!=='rig' ? 'shelf' : isCab() ? 'cab' : RIG.type;
 const freeModel = st => st && st.model==='helios' ? 'helios' : 'steel';
+/* כלוב Gladiator כיחידה בתוך "מערכות משולבות כבלים" — אותו מוצר (W6153), ולכן אותו מתג: CAGE-W6153 (רומן, 29/11/2026) */
+const cageUnitOk = () => mdlOk('cage', 'W6153');
 const FREE_MODELS = [['steel','ריג 2 תחנות'],['helios','ריג 1 תחנה']];
 /* התכנון הזה יושב על מוצר כבוי? (לפריטי הסל ולהיסטוריית הביטול) */
 function designOff(kind, st){
   if(!PROD_OFF.size) return false;
   if(kind!=='rig') return !catOk('shelf');
   const t = st && st.type;
-  if(t==='cab') return !catOk('cab');
+  if(t==='cab') return !catOk('cab') || (!cageUnitOk() && Array.isArray(st.units) && st.units.includes('cage'));
   if(t==='cage') return !catOk('cage') || !mdlOk('cage', CAGES.some(c=>c[0]===st.cage) ? st.cage : CAGES[0][0]);
   if(t==='free') return !catOk('free') || !mdlOk('free', freeModel(st));
   return !catOk('wall');
@@ -1379,7 +1385,7 @@ function designOff(kind, st){
 function untouched(){
   try{
     if(TAB!=='rig'){ const d = fromPreset(PRESETS[2]); d.color = '9003'; return designKey('shelf', S)===designKey('shelf', d); }
-    if(isCab()) return designKey('rig', RIG)===designKey('rig', Object.assign(cabDefault(RIG.sub), {color:'9005'}));
+    if(isCab()){ const k = designKey('rig', RIG); return (CAB_PRESETS[RIG.sub] || []).some((_, i)=>k===designKey('rig', Object.assign(cabPreset(RIG.sub, i), {color:'9005'}))); }   /* כל תצורה מוכנה, כמו שנבחרה */
     const d = RIG.type==='cage' ? {type:'cage', cage:RIG.cage, units:['cage'], spans:[], color:'9005', acc:{}} : Object.assign(rigDefault(), {type:RIG.type, model:RIG.model});
     return designKey('rig', RIG)===designKey('rig', d);
   }catch(_){ return false; }
@@ -1400,6 +1406,18 @@ function forceRig(to){
   }
   RIG.type = to; return parked;
 }
+/* מערכת כבלים בלי הכלובים שבה (כשכלוב Gladiator אינו מאושר). שורה שכולה כלובים ⇒ התצורה המוכנה הראשונה שמותרת */
+function cabNoCage(st){
+  for(let i=st.units.length-1;i>=0;i--) if(st.units[i]==='cage'){ st.units.splice(i, 1); if(st.spans && st.spans.length) st.spans.splice(Math.min(i, st.spans.length - 1), 1); if(st.ush) st.ush.splice(i, 1); delete st.at; }
+  return st.units.length ? st : Object.assign(cabDefault(st.sub), {color: st.color});
+}
+/* התכנון המלא (עם הכלובים) מוחנה ב-PARK.cab, וחוזר לבד כשהכלוב חוזר — אם לא נגעו מאז בתכנון המקוצר */
+function unparkCab(){
+  const p = PARK.cab; if(!p || !cageUnitOk()) return; delete PARK.cab;
+  const cur = isCab() ? RIG : RSTORE.cab; if(!cur || cur.sub!==p.sub) return;
+  try{ if(designKey('rig', cur)!==designKey('rig', cabNoCage(structuredClone(p)))) return; }catch(_){ return; }
+  if(isCab()) RIG = p; else RSTORE.cab = p;
+}
 /* ביטול לא מחזיר למוצר כבוי: צעדים כאלה יורדים מההיסטוריה. המצב האחרון שנרשם (LAST) נמחק רק אם הוא עצמו על מוצר כבוי — אחרת
    הוא הצעד שהמשתמש עשה זה עתה, ו-track צריך לרשום אותו (סקירה, 29/11/2026: "ביטול" איבד את הצעד האחרון) */
 function histPurge(){
@@ -1419,7 +1437,8 @@ let CAT_LINK = false, NAV_USED = false;   /* הגיעו עם קישור לקטג
 function prodFix(){
   if(!PROD_OFF.size) return '';
   const c = curCat(), badFree = () => TAB==='rig' && RIG.type==='free' && !mdlOk('free', freeModel(RIG)), badCage = () => TAB==='rig' && RIG.type==='cage' && !mdlOk('cage', cageOf()[0]);
-  if(catOk(c) && !badFree() && !badCage()) return '';   /* הרוב המוחלט של הציורים: אין מה לתקן */
+  const badCab = () => TAB==='rig' && isCab() && !cageUnitOk() && Array.isArray(RIG.units) && RIG.units.includes('cage');
+  if(catOk(c) && !badFree() && !badCage() && !badCab()) return '';   /* הרוב המוחלט של הציורים: אין מה לתקן */
   const touched = !untouched(), seen = LASTVIEW;
   let msg = '', moved = false, catMoved = false;
   if(!catOk(c)){
@@ -1443,6 +1462,13 @@ function prodFix(){
     const was = cageOf(), to = CAGES.find(x=>mdlOk('cage', x[0]));
     if(to){ RIG.cage = to[0]; moved = true;
       if(!catMoved && (was[0]!==CAGES[0][0] || (touched && seen && seen.cat==='cage' && seen.mdl===was[0]))) msg = `הדגם "${was[1]}" אינו זמין כרגע`; }
+  }
+  /* מערכת כבלים שיש בה כלוב Gladiator שאינו מאושר: תצורה מוכנה שלא נגעו בה מוחלפת בתצורה הראשונה שמותרת, בשקט; תכנון שנגעו בו —
+     הכלובים יורדים, התכנון המלא מוחנה, ומודיעים */
+  if(badCab()){
+    const t2 = !untouched(); moved = true;
+    if(t2){ PARK.cab = structuredClone(RIG); RIG = cabNoCage(RIG); if(!catMoved) msg = 'כלוב Gladiator אינו זמין כרגע, והוסר מהתכנון. התכנון המלא נשמר, ויחזור כשהכלוב יחזור'; }
+    else RIG = Object.assign(cabDefault(RIG.sub), {color: RIG.color});
   }
   if(!moved) return '';
   sel = null; hot = -1; closePop(); closeMenu();   /* חלונית או תפריט שנפתחו על התכנון הקודם */
@@ -1890,7 +1916,7 @@ function popUnit(pos, i){ const u = unitOf(RIG.units[i]), pr = unitPrice(u[0]), 
     const rb = el.querySelector('[data-rmu]'); if(rb) rb.onclick = ()=>cabRmUnit(i); });
 }
 /* רגל אחסון נוספת בסוף השורה. במעוגן קיר — רק כשהיא עומדת על הקו של כלוב: על הקו של פולי אין לה במה להיתפס */
-const cabAddList = () => (CAB_ADD[RIG.type==='cage' ? 'cage' : RIG.sub] || []).filter(t=>!rowWall() || t==='pulley');   /* מעוגן קיר — פולי בלבד */
+const cabAddList = () => (CAB_ADD[RIG.type==='cage' ? 'cage' : RIG.sub] || []).filter(t=>(!rowWall() || t==='pulley') && (t!=='cage' || RIG.type==='cage' || cageUnitOk()));   /* מעוגן קיר — פולי בלבד */
 function popUnitAdd(pos){
   const L = cabAddList(); if(L.length===1){ cabAddUnit(L[0]); return; }
   const rows = L.map(t=>{ const u = unitOf(t), pr = unitPrice(u[0]);
@@ -3210,7 +3236,7 @@ function renderRigUI(){
         + (!cabRearCan(i) ? `<span class="chk">${cabBackWhy(i)}</span>` : !s.sh.length && hornFacing(i) ? '<span class="chk">על הקורה האחורית של הכלוב שפונה למרווח הזה יש קרניים — אין מקום גם למדפים</span>' : shCtl('s', i, s.sh, `הוספת מדף למרווח ${i+1}`) + (!bk.length && cabBackWhy(i) ? `<span class="chk">${cabBackWhy(i)}</span>` : '')) + '</li>'; }).join('') + '</ol>';
     const addRow = `<div class="row" style="margin:0 4px 14px"><span class="chk">＋ יחידה</span><div class="seg" role="group" aria-label="הוספת יחידה לשורה">${cabAddList().map(t=>`<button type="button" data-cadd="${t}" ${RIG.units.length >= CAB_MAX ? 'disabled' : ''}>${unitOf(t)[2]}</button>`).join('')}</div></div>`;
     const sub = cb ? CAB_SUBS.find(s=>s[0]===RIG.sub) : null;
-    const pres = cb ? `<h3>התחלה מהירה</h3><p class="subhint">${esc(sub[2])}. בוחרים תצורה מוכנה, ומשנים אותה בהדמיה: ＋ מוסיף, לחיצה על "מרווח" משנה רוחב וחיבורים.</p><div class="presets" id="cabpresets">${CAB_PRESETS[RIG.sub].map((p, k)=>`<button type="button" data-preset="${k}">${esc(p[0])}</button>`).join('')}</div>` : '';
+    const pres = cb ? `<h3>התחלה מהירה</h3><p class="subhint">${esc(sub[2])}. בוחרים תצורה מוכנה, ומשנים אותה בהדמיה: ＋ מוסיף, לחיצה על "מרווח" משנה רוחב וחיבורים.</p><div class="presets" id="cabpresets">${CAB_PRESETS[RIG.sub].map((p, k)=>presetOk(RIG.sub, k) ? `<button type="button" data-preset="${k}">${esc(p[0])}</button>` : '').join('')}</div>` : '';
     rowHtml = pres + `<details class="rowed" id="rowed"${!V3.ok || ROW_OPEN ? ' open' : ''}><summary>מבנה השורה — עריכה כרשימה</summary>${list}${addRow}</details>`;
   }
   /* מוט להמחשה על ה-J-Cups: בלי, או אחד משלושת האורכים (רומן, 28/11/2026) */
@@ -3664,7 +3690,7 @@ function renderSummary(t){
 
 /* ---------- שמירת התכנון: רענון הדף לא מוחק עבודה ---------- */
 const DESIGN_KEY = 'steel-design-v1';
-function saveDesign(){ LS.set(DESIGN_KEY, {v:1, tab:tabKey(), s:S, rig: isCab() ? RSTORE.rig : RIG, cab: isCab() ? RIG : RSTORE.cab, edit:EDIT, ...(PARK.std || PARK.cage ? {park:PARK} : {})}); }
+function saveDesign(){ LS.set(DESIGN_KEY, {v:1, tab:tabKey(), s:S, rig: isCab() ? RSTORE.rig : RIG, cab: isCab() ? RIG : RSTORE.cab, edit:EDIT, ...(PARK.std || PARK.cage || PARK.cab ? {park:PARK} : {})}); }
 /* בדיקת תקינות לכל מצב שמגיע מבחוץ (אחסון, קישור משותף): שדה לא תקין ⇒ דוחים את כל המצב, לא מנחשים */
 function cleanShelf(o){
   if(!o || !Array.isArray(o.bays) || !o.bays.length || o.bays.length > MAX_BAYS) return null;
@@ -3723,6 +3749,7 @@ function loadDesign(){
   if(d.edit && d.edit.id) EDIT = d.edit;
   /* תכנון ריג שהוחנה כשהקטגוריה שלו כובתה (PARK, app.js) — עובר את אותה בדיקת תקינות, ורק למשפחה שלו */
   if(d.park && typeof d.park==='object') for(const f of ['std', 'cage']){ const p = cleanRig(d.park[f]); if(p && p.type!=='cab' && fam(p.type)===f) PARK[f] = p; }
+  if(d.park && typeof d.park==='object'){ const p = cleanRig(d.park.cab); if(p && p.type==='cab') PARK.cab = p; unparkCab(); }
   LASTVIEW = viewNow();   /* מה שהמשתמש ראה בביקור הקודם — כדי להודיע לו אם הדגם שעבד עליו כובה */
 }
 
