@@ -991,7 +991,7 @@ function loadCfg(){
   fetch(url, {cache:'no-cache', signal: ac ? ac.signal : undefined}).then(r=>r.ok ? r.json() : null).then(o=>{ if(!o) return; let ch = applyCfg(o), gone = false;
     if(Array.isArray(o.off)){ gone = applyOff(o.off); if(gone){ ch = true; try{ localStorage.setItem(OFF_KEY, JSON.stringify([...ACC_OFF])); }catch(_){} } }
     if(ch) render();
-    if(gone && gone.length) note(`${gone.join(', ')} — לא זמין כרגע, והוסר מהתכנון`); }).catch(()=>{}).finally(()=>clearTimeout(tm));
+    if(gone && gone.length) note((PFIX ? PFIX + ' · ' : '') + `${gone.join(', ')} — לא זמין כרגע, והוסר מהתכנון`); }).catch(()=>{}).finally(()=>clearTimeout(tm));
 }
 const RIG_PITCH = 115.2, RIG_DEPTH = 156;      /* מרכז קורה למרכז קורה: 109.2+6 לרוחב, 150+6 לעומק */
 const GAP_W = [150, 180];
@@ -1329,11 +1329,128 @@ function stripOff(st){ const gone = []; if(!st || typeof st!=='object' || !ACC_O
 function applyOff(list){ const a = offClean(list); if(!a) return false;
   if(a.length===ACC_OFF.size && a.every(x=>ACC_OFF.has(x))) return false;
   ACC_OFF = new Set(a); ACC.length = 0; ACC_ALL.forEach(x=>{ if(!ACC_OFF.has(x[0])) ACC.push(x); });
+  PROD_OFF = new Set(a.filter(k=>PROD_KEYS.has(k))); if(!CAT_ORDER.some(catOk)) PROD_OFF = new Set();   /* רשימה שלא משאירה אף קטגוריה — מתעלמים מכיבוי המוצרים */
+  if(PROD_OFF.size) histPurge();   /* "ביטול" לא יחזיר למוצר שכובה — גם כשהתכנון הפתוח עצמו לא זז */
   const gone = stripOff(RIG); [RSTORE.rig, RSTORE.cab, ...Object.values(CSTORE)].forEach(stripOff);
   return gone.map(sku=>(ACC_ALL.find(x=>x[0]===sku)||[])[1] || sku); }
 /* הרשימה האחרונה שהתקבלה נשמרת בדפדפן ומוחלת לפני הציור הראשון — כדי שאביזר כבוי לא יהבהב עד שהתשובה מגיעה */
 const OFF_KEY = 'planner_off';
 function applyOffCached(){ try{ const a = JSON.parse(localStorage.getItem(OFF_KEY) || 'null'); if(a) applyOff(a); }catch(_){} }
+/* מוצרים שאינם מאושרים (רומן, 29/11/2026: "תבנה את 4" — מוצרי הליבה בטבלת האישור, לא רק האביזרים). אותה רשימה (planner_off_skus ⇒
+   off), עם מפתחות משלהם: קטגוריה (CAT-…) או דגם בתוך קטגוריה (RIG-…, CAGE-…). מה שכבוי:
+   · קטגוריה — אינה בתפריט הקטגוריות, וקישור ‎?cat=‎ אליה נפתח על קטגוריה זמינה. קטגוריה שכל הדגמים שלה כבויים — כבויה.
+   · דגם — אינו בבורר הדגמים של הקטגוריה.
+   · תכנון פתוח או שמור שיושב על מוצר כבוי עובר לקטגוריה או לדגם זמינים, עם הודעה (prodFix — בתחילת כל render, ולכן מכסה גם
+     תכנון שנטען מהדפדפן, ביטול, וקישור). פריט שכבר בסל נשאר כמו שהוא, אבל אי אפשר לפתוח אותו לעריכה (editItem).
+   🔴 רשימה שלא משאירה אף קטגוריה — מתעלמים מכיבוי המוצרים כולו (applyOff): דף בלי קטגוריה אינו מצב שהמודל יודע להציג. המסך
+      במערכת חוסם את המתג האחרון, כך שזה רק רשת ביטחון.
+   כל שורה: מפתח · שם בטבלה שבמערכת · cat/model · הקטגוריה (shelf/wall/free/cage/cab) · ערך הדגם · מק״ט שממנו התמונה לטבלה.
+   site.py קורא את הרשימה מכאן ל-catalog.json — שורה חדשה כאן מופיעה בטבלה בלי בנייה של המערכת */
+const PRODS = [
+  ['CAT-STORAGE','פתרונות אחסנה','cat','shelf','','ST-GEN-DS150'],
+  ['CAT-RIG-WALL','ריגים מעוגני קיר','cat','wall','','ST-WMR-1S'],
+  ['CAT-RIG-FLOOR','ריגים מעוגני רצפה','cat','free','','ST-FSR-1S'],
+  ['CAT-CAGES','כלובים עצמאיים','cat','cage','','W6153'],
+  ['CAT-CABLES','מערכות משולבות כבלים','cat','cab','','ST-W6150-S1'],
+  ['RIG-STEEL','ריג רצפה · 2 תחנות (Steel)','model','free','steel','ST-FSR-1S'],
+  ['RIG-HELIOS','ריג רצפה · תחנה אחת (Helios)','model','free','helios','W6001-S1-ISR'],
+  ['CAGE-W6153','כלוב עצמאי · Gladiator','model','cage','W6153','W6153'],
+  ['CAGE-W6153C','כלוב עצמאי · Gladiator PRO','model','cage','W6153C','W6153C']];
+const PROD_KEYS = new Set(PRODS.map(p=>p[0])), CAT_ORDER = ['shelf','wall','free','cage','cab'], RIG_CATS = ['wall','free','cage'];
+let PROD_OFF = new Set();
+const mdlOk = (cat, v) => { const p = PRODS.find(x=>x[2]==='model' && x[3]===cat && x[4]===v); return !p || !PROD_OFF.has(p[0]); };
+const catOk = c => { const p = PRODS.find(x=>x[2]==='cat' && x[3]===c); if(p && PROD_OFF.has(p[0])) return false;
+  const ms = PRODS.filter(x=>x[2]==='model' && x[3]===c); return !ms.length || ms.some(m=>!PROD_OFF.has(m[0])); };
+const catName = c => (PRODS.find(x=>x[2]==='cat' && x[3]===c) || [])[1] || '';
+const curCat = () => TAB!=='rig' ? 'shelf' : isCab() ? 'cab' : RIG.type;
+const freeModel = st => st && st.model==='helios' ? 'helios' : 'steel';
+const FREE_MODELS = [['steel','ריג 2 תחנות'],['helios','ריג 1 תחנה']];
+/* התכנון הזה יושב על מוצר כבוי? (לפריטי הסל ולהיסטוריית הביטול) */
+function designOff(kind, st){
+  if(!PROD_OFF.size) return false;
+  if(kind!=='rig') return !catOk('shelf');
+  const t = st && st.type;
+  if(t==='cab') return !catOk('cab');
+  if(t==='cage') return !catOk('cage') || !mdlOk('cage', CAGES.some(c=>c[0]===st.cage) ? st.cage : CAGES[0][0]);
+  if(t==='free') return !catOk('free') || !mdlOk('free', freeModel(st));
+  return !catOk('wall');
+}
+/* התכנון הפעיל עוד במצב הפתיחה של הקטגוריה שלו? (אז אין למשתמש מה להפסיד במעבר, ואין על מה להודיע) */
+function untouched(){
+  try{
+    if(TAB!=='rig'){ const d = fromPreset(PRESETS[2]); d.color = '9003'; return designKey('shelf', S)===designKey('shelf', d); }
+    if(isCab()) return designKey('rig', RIG)===designKey('rig', Object.assign(cabDefault(RIG.sub), {color:'9005'}));
+    const d = RIG.type==='cage' ? {type:'cage', cage:RIG.cage, units:['cage'], spans:[], color:'9005', acc:{}} : Object.assign(rigDefault(), {type:RIG.type, model:RIG.model});
+    return designKey('rig', RIG)===designKey('rig', d);
+  }catch(_){ return false; }
+}
+/* תכנון ריג שהוחנה במעבר כפוי (סקירה, 29/11/2026). ריג קיר/רצפה ("std") וכלוב ("cage") חולקים את אותו RIG, והמעבר ביניהם מוחק את
+   המבנה (תחנות ⇄ יחידות). במעבר רגיל יש "ביטול"; כשהמעבר כפוי — הקטגוריה כובתה במערכת — אין, ולכן תכנון שנגעו בו נשמר כאן
+   וחוזר כשנכנסים שוב למשפחה שלו (goCat). נשמר גם בדפדפן (saveDesign) */
+const PARK = {};
+const fam = t => t==='cage' ? 'cage' : 'std';
+const freshRig = to => to==='cage' ? {type:'cage', model:'steel', n:1, gaps:[], color:'9005', acc:{}, back:{}, units:['cage'], spans:[]} : Object.assign(rigDefault(), {type:to});
+/* מעבר כפוי לסוג ריג. מחזיר true כשהתכנון הקודם הוחנה */
+function forceRig(to){
+  setTab('rig'); if(RIG.type===to) return false;
+  let parked = false;
+  if(fam(RIG.type)!==fam(to)){
+    if(!untouched()){ PARK[fam(RIG.type)] = RIG; parked = true; }
+    const p = PARK[fam(to)]; delete PARK[fam(to)]; RIG = p || freshRig(to);
+  }
+  RIG.type = to; return parked;
+}
+/* ביטול לא מחזיר למוצר כבוי: צעדים כאלה יורדים מההיסטוריה. המצב האחרון שנרשם (LAST) נמחק רק אם הוא עצמו על מוצר כבוי — אחרת
+   הוא הצעד שהמשתמש עשה זה עתה, ו-track צריך לרשום אותו (סקירה, 29/11/2026: "ביטול" איבד את הצעד האחרון) */
+function histPurge(){
+  for(const K of Object.keys(HIST)){ const kind = K==='shelf' ? 'shelf' : 'rig', off = p=>{ try{ return designOff(kind, JSON.parse(p)); }catch(_){ return true; } };
+    HIST[K] = HIST[K].filter(p=>!off(p)); if(LAST[K]!==null && off(LAST[K])) LAST[K] = null; }
+}
+/* מה שהוצג בציור האחרון (או נטען מהדפדפן): הקטגוריה והדגם. הודעה על דגם כבוי — רק למי שראה אותו */
+let LASTVIEW = null;
+const viewNow = () => ({cat: curCat(), mdl: TAB!=='rig' ? '' : RIG.type==='free' ? freeModel(RIG) : RIG.type==='cage' ? cageOf()[0] : ''});
+/* מעביר את התכנון הפעיל למוצר זמין. מחזיר הודעה למשתמש, או '' — כשלא היה מה לתקן, וגם כשהמעבר שקט:
+   · קטגוריה: מודיעים כשנגעו בתכנון, או כשהגיעו בקישור ‎?cat=‎ לקטגוריה הזאת. מי שרק נכנס, או לחץ על "ריגים" כשסוג הריג שבברירת
+     המחדל כבוי, לא בחר בה.
+   · דגם: מודיעים רק למי שבחר בו (דגם שאינו ברירת המחדל) או עבד עליו (הוצג בציור הקודם, ונגעו בתכנון). כניסה לקטגוריה שדגם ברירת
+     המחדל שלה כבוי — בקישור, בתפריט או במעבר כפוי — מתוקנת בשקט (סקירה, 29/11/2026)
+   · עריכת פריט מהסל שנקטעה — מודיעים תמיד */
+let CAT_LINK = false, NAV_USED = false;   /* הגיעו עם קישור לקטגוריה מסוימת · בחרו קטגוריה בתפריט */
+function prodFix(){
+  if(!PROD_OFF.size) return '';
+  const c = curCat(), badFree = () => TAB==='rig' && RIG.type==='free' && !mdlOk('free', freeModel(RIG)), badCage = () => TAB==='rig' && RIG.type==='cage' && !mdlOk('cage', cageOf()[0]);
+  if(catOk(c) && !badFree() && !badCage()) return '';   /* הרוב המוחלט של הציורים: אין מה לתקן */
+  const touched = !untouched(), seen = LASTVIEW;
+  let msg = '', moved = false, catMoved = false;
+  if(!catOk(c)){
+    let to = (RIG_CATS.includes(c) && RIG_CATS.find(catOk)) || CAT_ORDER.find(catOk);
+    if(to){ moved = catMoved = true; let parked = false;
+      if(to==='shelf' || to==='cab') setTab(to);
+      else {
+        /* מגיעים לריגים מקטגוריה אחרת: אם סוג הריג שכבר שמור שם זמין — נשארים בו, כדי לא להפוך תכנון קיים לסוג אחר */
+        if(!RIG_CATS.includes(c)){ const rt = isCab() ? RSTORE.rig : RIG; if(rt && RIG_CATS.includes(rt.type) && catOk(rt.type)) to = rt.type; }
+        parked = forceRig(to) && RIG_CATS.includes(c);
+      }
+      if(touched || (CAT_LINK && !NAV_USED)) msg = `הקטגוריה "${catName(c)}" אינה זמינה כרגע` + (parked ? '. התכנון שלך נשמר, ויחכה לך כשהיא תחזור' : '');
+    }
+  }
+  if(badFree()){
+    const was = freeModel(RIG), to = FREE_MODELS.find(m=>mdlOk('free', m[0]));
+    if(to){ RIG.model = to[0]; moved = true;
+      if(!catMoved && (was!==FREE_MODELS[0][0] || (touched && seen && seen.cat==='free' && seen.mdl===was))) msg = `הדגם "${FREE_MODELS.find(m=>m[0]===was)[1]}" אינו זמין כרגע`; }
+  }
+  if(badCage()){
+    const was = cageOf(), to = CAGES.find(x=>mdlOk('cage', x[0]));
+    if(to){ RIG.cage = to[0]; moved = true;
+      if(!catMoved && (was[0]!==CAGES[0][0] || (touched && seen && seen.cat==='cage' && seen.mdl===was[0]))) msg = `הדגם "${was[1]}" אינו זמין כרגע`; }
+  }
+  if(!moved) return '';
+  sel = null; hot = -1; closePop(); closeMenu();   /* חלונית או תפריט שנפתחו על התכנון הקודם */
+  histPurge();
+  /* עריכת פריט מהסל שיושב על המוצר הכבוי — מסתיימת (הפריט עצמו נשאר בסל כמו שהיה), ומודיעים תמיד */
+  if(EDIT){ const it = CART.items.find(x=>x.id===EDIT.id); if(!it || designOff(it.kind, it.st)){ EDIT = null; msg = msg ? msg + '. עריכת הפריט מהסל הופסקה' : 'המתקן אינו זמין כרגע במודל, ועריכת הפריט מהסל הופסקה'; } }
+  return msg;
+}
 /* תוספת צביעה (רומן, 28/11/2026: "כל קורת צבע זה תוספת צביעה לפי 100 שח למטר רץ. קורה 231 סמ או קורה 180 סמ או 150 או 109 וכו.
    יש מקט C-RAL. צבע יחיד ללא תוספת תשלום זה שחור RAL9005"). שורה אחת: C-RAL, הכמות במטרים (סך אורך הקורות הצבועות) */
 const PAINT_SKU = 'C-RAL', PAINT_PER_M = 100;
@@ -3054,9 +3171,9 @@ function renderRigUI(){
     cs.querySelectorAll('button').forEach(b=>b.onclick=()=>{ closeNav(); setSub(b.dataset.k); render(); }); }   /* בחירה סוגרת את מגירת הקטגוריות — כמו שאר הכפתורים בה */
   /* שורת הדגם. ריג רצפה: "במקום steel — ריג 2 תחנות, במקום helios — ריג 1 תחנות" (Steel = שתי שורות, Helios = שורה אחת);
      כלובים: דגם הכלוב; כבלים: מעוגן קיר / עומד חופשי — עומד חופשי מוסיף קורה אחורית (ST-TUP231) לכל פולי. בריג קיר ובמגדלים אין בחירה */
-  const mopts = cb ? [['wall','מעוגן קיר'],['stand','עומד חופשי']] : cg ? CAGES.map(x=>[x[0], x[1]]) : [['steel','ריג 2 תחנות'],['helios','ריג 1 תחנה']];
+  const mopts = cb ? [['wall','מעוגן קיר'],['stand','עומד חופשי']] : cg ? CAGES.filter(x=>mdlOk('cage', x[0])).map(x=>[x[0], x[1]]) : FREE_MODELS.filter(m=>mdlOk('free', m[0]));   /* דגם שאינו מאושר אינו מוצע (PRODS) */
   const mcur = cb ? (rowWall() ? 'wall' : 'stand') : cg ? RIG.cage : (RIG.model||'steel');
-  $('rmodel').hidden = RIG.type==='wall' || (cb && RIG.sub==='multi');
+  $('rmodel').hidden = RIG.type==='wall' || (cb && RIG.sub==='multi') || (!cb && mopts.length < 2);   /* דגם יחיד — אין מה לבחור */
   $('rmodel').setAttribute('aria-label', cb ? 'עיגון' : cg ? 'דגם הכלוב' : 'דגם הריג המעוגן לרצפה');
   $('rmodel').innerHTML = mopts.map(([k,n])=>`<button type="button" data-k="${k}" aria-pressed="${k===mcur}">${n}</button>`).join('');
   $('rmodel').querySelectorAll('button').forEach(b=>b.onclick=()=>{ if(cb){ const was = rowWall(); RIG.wall = b.dataset.k==='wall'; const m = RIG.wall && !was ? cabToWall() : ''; if(m){ render(); note(m, RIG.wall); return; } } else if(cg) RIG.cage = b.dataset.k; else RIG.model = b.dataset.k; render(); });
@@ -3310,14 +3427,19 @@ function rearShelfN(){ if(TAB!=='rig') return 0; rigNorm(); return isRow() ? RIG
 /* תפריט הקטגוריות: סוגי הריגים מתחת ל"ריגים, כלובים ומתקנים" — תמיד גלויים, ולחיצה עוברת לקטגוריה ולסוג גם ממקום אחר
    (רומן, 29/11/2026: "ראשיות + תת-קטגוריות"). השמות מ-27–28/11 */
 const RIG_TYPES = [['wall','ריגים מעוגני קיר'],['free','ריגים מעוגני רצפה'],['cage','כלובים עצמאיים']];
-function goCat(tab, type){ setTab(tab); if(tab==='rig' && type && RIG_TYPES.some(x=>x[0]===type)) RIG.type = type; }
+function goCat(tab, type){ setTab(tab); if(tab!=='rig' || !type || !RIG_TYPES.some(x=>x[0]===type)) return;
+  /* תכנון שהוחנה במעבר כפוי (PARK) חוזר כשנכנסים שוב למשפחה שלו, והתכנון שהיה פתוח נשאר ב"ביטול" */
+  const f = fam(type), p = PARK[f]; if(p && catOk(type) && fam(RIG.type)!==f){ delete PARK[f]; RIG = p; }
+  RIG.type = type; }
 const TAB_NAMES = {shelf:'פתרונות אחסנה', rig:'ריגים, כלובים ומתקנים', cab:'מערכות משולבות כבלים'};
 function catLabel(){ const k = tabKey(); if(k==='rig'){ const t = RIG_TYPES.find(x=>x[0]===RIG.type); if(t) return t[1]; } return TAB_NAMES[k] || ''; }
 function renderCats(){
-  const onRig = tabKey()==='rig', rt = $('rtype');
+  const onRig = tabKey()==='rig', rt = $('rtype'), types = RIG_TYPES.filter(([k])=>catOk(k));   /* קטגוריה שאינה מאושרת אינה בתפריט (PRODS) */
   if(tabKey()!=='cab') $('csub').hidden = true;
-  rt.innerHTML = RIG_TYPES.map(([k, n])=>`<button type="button" data-k="${k}" aria-pressed="${onRig && RIG.type===k}">${n}</button>`).join('');
-  rt.querySelectorAll('button').forEach(b=>b.onclick=()=>{ closeNav(); if(onRig && RIG.type===b.dataset.k) return; goCat('rig', b.dataset.k); hideNote(); closeMenu(); render(); });
+  document.querySelectorAll('.tabs button').forEach(b=>{ const t = b.dataset.tab; b.hidden = t==='rig' ? !types.length : !catOk(t); });
+  rt.hidden = !types.length;
+  rt.innerHTML = types.map(([k, n])=>`<button type="button" data-k="${k}" aria-pressed="${onRig && RIG.type===k}">${n}</button>`).join('');
+  rt.querySelectorAll('button').forEach(b=>b.onclick=()=>{ closeNav(); NAV_USED = true; if(onRig && RIG.type===b.dataset.k) return; goCat('rig', b.dataset.k); hideNote(); closeMenu(); render(); });
   $('navlbl').textContent = catLabel();
 }
 /* מגירת הקטגוריות (רומן, 29/11/2026: "תפריט פאנל אמיתי ונסתר"): נפתחת מהכותרת, נסגרת בבחירה, ב-Esc, ב-✕ ובלחיצה על הרקע.
@@ -3344,9 +3466,11 @@ function closeNav(){
    גובר על הקטגוריה מהביקור הקודם, לא על התכנון עצמו */
 const CAT_LINKS = {storage:['shelf'], rigs:['rig'], 'rig-wall':['rig', 'wall'], 'rig-floor':['rig', 'free'], cages:['rig', 'cage'], cables:['cab']};
 function applyCat(){ let k = ''; try{ k = new URLSearchParams(location.search).get('cat') || ''; }catch(_){}
-  const c = own(CAT_LINKS, k) ? CAT_LINKS[k] : null; if(c) goCat(c[0], c[1]); return !!c; }
+  const c = own(CAT_LINKS, k) ? CAT_LINKS[k] : null; if(c){ goCat(c[0], c[1]); CAT_LINK = !(c[0]==='rig' && !c[1]);   /* ‎?cat=rigs‎ אינו מבקש סוג ריג מסוים */ } return !!c; }
 const HINT = {shelf:'לוחצים על מדף או רגל לעריכה · גוררים לסיבוב', rig:'לוחצים על "מתח" לשינוי המרווח · גוררים לסיבוב'};
+let PFIX = '';   /* ההודעה של prodFix בציור האחרון */
 function render(){
+  PFIX = prodFix();   /* לפני הכול: תכנון שיושב על מוצר שאינו מאושר עובר למוצר זמין */
   const rig = TAB==='rig', fk = focusKey();
   $('ctl-rig').hidden = !rig; $('ctl-shelf').hidden = rig; $('fillbtn').hidden = rig && !rearShelfN() && !((RIG.acc||{})['ST-WH'] > 0); $('listedit').hidden = rig; $('insp').hidden = !rig;
   if(V3.ok && !$('viewhint').hidden) $('viewhint').textContent = (rig && isRow() && (RIG.units||[]).length > 1 ? 'לוחצים על "מרווח" לרוחב, לחיבורים ולמדפים · גוררים לסיבוב' : rig && isRow() ? 'גוררים לסיבוב' : rig && RIG.n < 2 ? 'גוררים לסיבוב' : HINT[TAB]) + (COARSE ? ' · שתי אצבעות לזום' : ' · גלגלת לזום');   /* "מתח" קיים רק משתי תחנות */
@@ -3356,6 +3480,8 @@ function render(){
   else { normalize(); renderBuilder(); build3D(); }
   renderSummary(renderParts());
   track(); saveDesign(); focusBack(fk);
+  LASTVIEW = viewNow();
+  if(PFIX) note(PFIX);
 }
 
 /* ===== ממשק, גרסה 2 (27/11/2026): מצב תצוגה, תפריטים, תקציר ומחיר, שמירת התכנון =====
@@ -3538,7 +3664,7 @@ function renderSummary(t){
 
 /* ---------- שמירת התכנון: רענון הדף לא מוחק עבודה ---------- */
 const DESIGN_KEY = 'steel-design-v1';
-function saveDesign(){ LS.set(DESIGN_KEY, {v:1, tab:tabKey(), s:S, rig: isCab() ? RSTORE.rig : RIG, cab: isCab() ? RIG : RSTORE.cab, edit:EDIT}); }
+function saveDesign(){ LS.set(DESIGN_KEY, {v:1, tab:tabKey(), s:S, rig: isCab() ? RSTORE.rig : RIG, cab: isCab() ? RIG : RSTORE.cab, edit:EDIT, ...(PARK.std || PARK.cage ? {park:PARK} : {})}); }
 /* בדיקת תקינות לכל מצב שמגיע מבחוץ (אחסון, קישור משותף): שדה לא תקין ⇒ דוחים את כל המצב, לא מנחשים */
 function cleanShelf(o){
   if(!o || !Array.isArray(o.bays) || !o.bays.length || o.bays.length > MAX_BAYS) return null;
@@ -3595,6 +3721,9 @@ function loadDesign(){
   if(s) S = s; if(r && r.type!=='cab') RIG = r; if(c && c.type==='cab') RSTORE.cab = c;
   if(d.tab==='rig' || d.tab==='shelf' || d.tab==='cab') setTab(d.tab);
   if(d.edit && d.edit.id) EDIT = d.edit;
+  /* תכנון ריג שהוחנה כשהקטגוריה שלו כובתה (PARK, app.js) — עובר את אותה בדיקת תקינות, ורק למשפחה שלו */
+  if(d.park && typeof d.park==='object') for(const f of ['std', 'cage']){ const p = cleanRig(d.park[f]); if(p && p.type!=='cab' && fam(p.type)===f) PARK[f] = p; }
+  LASTVIEW = viewNow();   /* מה שהמשתמש ראה בביקור הקודם — כדי להודיע לו אם הדגם שעבד עליו כובה */
 }
 
 /* ---------- חיבור הכפתורים ---------- */
@@ -3606,7 +3735,7 @@ function modelsBanner(){
 }
 function uiInit(){
   modelsBanner();
-  document.querySelectorAll('.tabs button').forEach(b=>b.onclick=()=>{ closeNav(); if(tabKey()===b.dataset.tab) return; setTab(b.dataset.tab); hideNote(); closeMenu(); render(); });
+  document.querySelectorAll('.tabs button').forEach(b=>b.onclick=()=>{ closeNav(); NAV_USED = true; if(tabKey()===b.dataset.tab) return; setTab(b.dataset.tab); hideNote(); closeMenu(); render(); });
   $('navbtn').onclick = openNav; $('navcur').onclick = openNav; $('navclose').onclick = closeNav; $('navScrim').onclick = closeNav;
   $('presetsBtn').onclick = ()=>openMenu($('presetsBtn'), $('m-presets'));
   $('cornerBtn').onclick = ()=>openMenu($('cornerBtn'), $('m-corner'));
@@ -3713,6 +3842,8 @@ function addCurrent(asNew){
 }
 function editItem(id){
   const it = CART.items.find(x=>x.id===id); if(!it) return;
+  /* פריט שיושב על קטגוריה או דגם שאינם מאושרים כרגע נשאר בסל, אבל לא נפתח לעריכה — העריכה הייתה מעבירה אותו למוצר אחר */
+  if(designOff(it.kind, it.st)){ toast('המתקן הזה אינו זמין כרגע במודל, ולכן אי אפשר לערוך אותו'); return; }
   closeCart(); if(it.kind==='rig'){ setTab(it.st.type==='cab' ? 'cab' : 'rig'); RIG = structuredClone(it.st); } else { setTab('shelf'); S = structuredClone(it.st); }
   EDIT = {id, kind:it.kind}; sel = null; hot = -1; closePop(); closeMenu(); hideNote(); render();
   $('stagepanel').scrollIntoView({behavior:'smooth', block:'start'});
