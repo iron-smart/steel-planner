@@ -65,19 +65,26 @@ h1,h2,h3{font-family:var(--f-display);margin:0;text-wrap:balance}
 .brand .vr{width:1px;height:22px;background:rgba(255,255,255,.3)}
 .brand h1{font-size:19px;font-weight:700;color:#fff;white-space:nowrap;line-height:1.1}
 .tact{display:flex;align-items:center;gap:6px;margin-inline-start:auto}
-/* ---------- תפריט הקטגוריות (29/11/2026) ---------- */
-.cats{display:flex;flex-direction:column;gap:2px;padding:8px;position:sticky;top:12px;min-width:0}
+/* ---------- תפריט הקטגוריות: מגירה נסתרת שנפתחת מהכותרת (רומן, 29/11/2026: "אני רוצה תפריט פאנל אמיתי ונסתר") ---------- */
+.drawer.nav{inset-inline-end:auto;inset-inline-start:0;width:min(330px,88vw);animation-name:slideNav}
+@keyframes slideNav{from{transform:translateX(36px);opacity:.4}to{transform:none;opacity:1}}
+.cats{display:flex;flex-direction:column;gap:3px;padding:10px;overflow:auto;overscroll-behavior:contain;flex:1}
 .cats .tabs{display:contents}
-.cats .ch{order:0;padding:4px 10px 6px;font-size:12px;font-weight:600;color:var(--muted)}
-.cats button{all:unset;box-sizing:border-box;cursor:pointer;display:block;width:100%;padding:9px 12px;border-radius:9px;font-family:var(--f-display);font-weight:700;font-size:14.5px;line-height:1.25;color:var(--ink)}
+.cats button{all:unset;box-sizing:border-box;cursor:pointer;display:block;width:100%;padding:13px 14px;border-radius:10px;font-family:var(--f-display);font-weight:700;font-size:16px;line-height:1.25;color:var(--ink)}
 .cats button:hover{background:var(--surface-3)}
 .cats button:focus-visible{outline:2px solid var(--focus);outline-offset:1px}
 .cats .tabs button[aria-selected="true"]{background:var(--brand);color:#fff}
 .cats [data-tab="shelf"]{order:1}.cats [data-tab="rig"]{order:2}.cats #rtype{order:3}.cats [data-tab="cab"]{order:4}.cats #csub{order:5}
-.cats .csubs{display:flex;flex-direction:column;gap:2px;margin:2px 14px 6px 0;padding-inline-start:8px;border-inline-start:2px solid var(--line-2)}
+.cats .csubs{display:flex;flex-direction:column;gap:2px;margin:2px 16px 8px 0;padding-inline-start:8px;border-inline-start:2px solid var(--line-2)}
 .cats .csubs[hidden]{display:none}
-.cats .csubs button{font-family:inherit;font-weight:500;font-size:13.5px;padding:7px 10px;color:var(--ink-2)}
+.cats .csubs button{font-family:inherit;font-weight:500;font-size:15px;padding:11px 12px;color:var(--ink-2)}
 .cats .csubs button[aria-pressed="true"]{background:var(--accent-soft);color:var(--ink);font-weight:700}
+/* הקטגוריה הנוכחית בכותרת — לחיצה פותחת את התפריט. בטלפון נשאר רק כפתור התפריט */
+.navcur{all:unset;box-sizing:border-box;cursor:pointer;display:inline-flex;align-items:center;gap:6px;height:34px;padding:0 12px;border-radius:17px;background:rgba(255,255,255,.12);color:#fff;font-size:14px;font-weight:600;white-space:nowrap;min-width:0}
+.navcur:hover{background:rgba(255,255,255,.2)}
+.navcur:focus-visible{outline:2px solid #fff;outline-offset:1px}
+.navcur .ico{width:16px;height:16px}
+@media (max-width:820px){.navcur{display:none}}
 .tbtn{all:unset;cursor:pointer;box-sizing:border-box;height:40px;min-width:40px;padding:0 10px;border-radius:10px;display:inline-flex;align-items:center;justify-content:center;gap:8px;color:#fff;font-weight:600;font-size:14px}
 .tbtn:hover{background:rgba(255,255,255,.12)}
 .tbtn:focus-visible{outline:2px solid #fff;outline-offset:1px}
@@ -94,24 +101,12 @@ h1,h2,h3{font-family:var(--f-display);margin:0;text-wrap:balance}
 }
 
 /* ---------- פריסה ---------- */
-.work{display:grid;grid-template-columns:196px minmax(0,1fr) 372px;gap:14px;align-items:start}
-/* מתחת ל-1280 אין מקום לעמודה שלישית: הקטגוריות הופכות לשורה מעל ההדמיה — שלוש הראשיות, ומתחתן סוגי הריגים כשהקטגוריה שלהם פתוחה */
-@media (max-width:1279px){
-  .work{grid-template-columns:minmax(0,1fr) 372px}
-  .cats{grid-column:1 / -1;position:static;flex-direction:row;flex-wrap:wrap;gap:4px;padding:6px}
-  .cats .ch{display:none}
-  .cats .tabs button{flex:1 1 0;width:auto;min-width:0;text-align:center;padding:8px 6px;font-size:14px;display:grid;place-items:center}
-  .cats #rtype,.cats #csub{order:9;flex:1 0 100%;flex-direction:row;gap:4px;margin:0;padding:0;border:0;overflow-x:auto;scrollbar-width:none}
-  .cats .csubs::-webkit-scrollbar{display:none}
-  .cats:not(.rigon) #rtype{display:none}
-  .cats .csubs button{flex:1 0 auto;width:auto;text-align:center;white-space:nowrap}
-}
-@media (max-width:640px){ .cats .tabs button{font-size:13px;line-height:1.2;padding:7px 3px} .cats .csubs button{font-size:13px;padding:8px 10px} }
+.work{display:grid;grid-template-columns:minmax(0,1fr) 372px;gap:14px;align-items:start}
 .main{display:flex;flex-direction:column;gap:14px;min-width:0}
 .side{position:sticky;top:12px;min-width:0}
 @media (max-width:1099px){.work{grid-template-columns:minmax(0,1fr)}.side{position:static}
   /* מסך צר: התקציר מיד אחרי ההדמיה, ו"עריכה ברשימה" אחריו */
-  .main{display:contents}.cats{order:0}.stage{order:1}.side{order:2}#listedit{order:3}}
+  .main{display:contents}.stage{order:1}.side{order:2}#listedit{order:3}}
 @media (min-width:700px) and (max-width:1099px){
   .sum{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);column-gap:28px;align-items:start}
   .sum > *{grid-column:1}
@@ -471,10 +466,15 @@ details.card > summary::-webkit-details-marker{display:none}
 .empty b{display:block;color:var(--ink);font-size:16px;margin-bottom:4px}
 .fsec{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:14px}
 .fsec h3{font-size:15px;margin-bottom:2px}
+.hp{position:absolute;inset-inline-start:-9999px;width:1px;height:1px;opacity:0}
+.sentbox{display:flex;flex-direction:column;gap:2px;padding:12px 14px;border-radius:14px;background:var(--accent-soft);color:var(--ink);font-size:14px}
+.sentbox[hidden]{display:none}
+.sentbox b{font-family:var(--f-display);font-size:16px}
 .fsec p{margin:0 0 10px;font-size:12.5px;color:var(--muted)}
 .fgrid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 .fgrid .full{grid-column:1/-1}
 .fld{display:flex;flex-direction:column;gap:4px;min-width:0}
+.fld[hidden]{display:none}
 .fld span{font-size:12.5px;font-weight:600;color:var(--ink-2)}
 .fld span i{font-style:normal;color:var(--danger)}
 .fld input,.fld textarea,.fld select{width:100%;border:1px solid var(--line-2);border-radius:10px;background:var(--surface);color:var(--ink);padding:0 10px;height:40px;font-size:15px}
@@ -660,16 +660,19 @@ html.sales body{padding-bottom:0}
   <symbol id="i-print" viewBox="0 0 24 24"><path d="M7 9V3.5h10V9"/><rect x="3.5" y="9" width="17" height="8" rx="2"/><path d="M7 14h10v6.5H7z"/></symbol>
   <symbol id="i-share" viewBox="0 0 24 24"><circle cx="18" cy="5.5" r="2.5"/><circle cx="6" cy="12" r="2.5"/><circle cx="18" cy="18.5" r="2.5"/><path d="m8.2 10.8 7.6-4.1M8.2 13.2l7.6 4.1"/></symbol>
   <symbol id="i-send" viewBox="0 0 24 24"><path d="M21 3 10.5 13.5M21 3l-6.5 18-4-7.5L3 9.5z"/></symbol>
+  <symbol id="i-menu" viewBox="0 0 24 24"><path d="M4 6.5h16M4 12h16M4 17.5h16"/></symbol>
   <symbol id="i-user" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></symbol>
 </svg>
 
 <div class="app">
   <header class="top">
+    <button type="button" class="tbtn" id="navbtn" aria-label="תפריט הקטגוריות" aria-haspopup="dialog" aria-controls="nav" aria-expanded="false"><svg class="ico"><use href="#i-menu"/></svg></button>
     <div class="brand">
       <svg class="logo" viewBox="0 0 852.7 227.3" fill="currentColor" role="img" aria-label="IRON FITNESS"><path d="M24.3,202.5v-6.8H0v30.9h8.7V216h13.7v-6.8H8.8v-6.8h15.5V202.5z"/><rect x="138.8" y="195.8" width="8.7" height="30.9"/><path d="M270.9,226.7h8.7v-24h9.5v-6.9h-27.7v6.9h9.5V226.7z"/><path d="M423.7,195.8v16.5L410,195.8h-7.2v30.9h8.6v-16.5l13.7,16.5h7.2v-30.9H423.7z"/><path d="M557.6,219.9v-5.7h13.7v-6.5h-13.7v-5.2h15.6v-6.8h-24.3v30.9h24.8v-6.8h-16.1V219.9z"/><path d="M700,227.3c9.2,0,13.7-4.6,13.7-10c0-11.4-17.5-7.9-17.5-12.6c0-1.5,1.3-2.8,5-2.8c2.7,0,5.6,0.8,8.6,2.4 l2.7-6.5c-3.1-1.8-7.2-2.7-11.2-2.7c-9.2,0-13.7,4.5-13.7,10c0,11.5,17.6,7.9,17.6,12.8c0,1.5-1.4,2.5-5,2.5s-7.5-1.2-10.2-3 l-2.9,6.5C689.9,225.9,694.9,227.3,700,227.3z"/><path d="M839,227.3c9.2,0,13.7-4.6,13.7-10c0-11.4-17.5-7.9-17.5-12.6c0-1.5,1.3-2.8,5-2.8c2.7,0,5.6,0.8,8.6,2.4 l2.7-6.5c-3-1.8-7.2-2.7-11.2-2.7c-9.2,0-13.7,4.5-13.7,10c0,11.5,17.6,7.9,17.6,12.8c0,1.5-1.4,2.5-5,2.5s-7.5-1.2-10.2-3l-2.9,6.5 C828.9,225.9,834,227.3,839,227.3z"/><path fill-rule="evenodd" d="M62.1,3.7c0-2.1-1.7-3.7-3.7-3.7H3.7C1.7,0,0,1.7,0,3.7v164.4c0,2.1,1.7,3.7,3.7,3.7h54.7 c2.1,0,3.7-1.7,3.7-3.7C62.1,168.1,62.1,3.7,62.1,3.7z"/><path fill-rule="evenodd" d="M683.1,82.8c24.9,18.4,119.4,88.3,119.4,88.3c0.6,0.5,1.4,0.7,2.2,0.7H849c2.1,0,3.7-1.7,3.7-3.7V3.7 c0-2.1-1.7-3.7-3.7-3.7h-54.7c-2.1,0-3.7,1.7-3.7,3.7v85.7l-120-88.7C670,0.2,669.2,0,668.4,0h-43.7c-2.1,0-3.7,1.7-3.7,3.7v164.4 c0,2.1,1.7,3.7,3.7,3.7h54.7c2.1,0,3.7-1.7,3.7-3.7L683.1,82.8L683.1,82.8z"/><path fill-rule="evenodd" d="M118,0H90.7c-2,0-3.7,1.7-3.7,3.8v164.3c0,2.1,1.7,3.7,3.7,3.7h54.7c2.1,0,3.7-1.7,3.7-3.7V118h54.2l54.1,52.8 c0.7,0.7,1.6,1.1,2.6,1.1h70.5c1.5,0,2.9-0.9,3.4-2.3c0.6-1.4,0.2-3-0.8-4.1L284.5,118h2c18.1,0,32.8-14.7,32.8-32.8V32.7 c0-18.1-14.7-32.7-32.8-32.7H119.8C119.2,0,118.6,0,118,0L118,0z M258.5,52.2v13.7H149.2V52.2H258.5z"/><path fill-rule="evenodd" d="M463,0v50.9h-58V121h58v50.9h-86c-18.1,0-32.8-14.7-32.8-32.8V32.7c0-18,14.7-32.7,32.8-32.7H463z M476.5,0 h87.3c18.1,0,32.8,14.7,32.8,32.7V139c0,18.1-14.7,32.8-32.8,32.8h-87.3V121h59.3V50.9h-59.3V0z"/></svg>
       <span class="vr" aria-hidden="true"></span>
       <h1>מודל תכנון</h1>
     </div>
+    <button type="button" class="navcur" id="navcur" aria-haspopup="dialog" aria-controls="nav" aria-expanded="false"><span id="navlbl"></span><svg class="ico"><use href="#i-chev"/></svg></button>
     <div class="tact">
       <button type="button" class="tbtn" id="themebtn" aria-label="מצב תצוגה"><svg class="ico"><use href="#i-moon"/></svg></button>
       <button type="button" class="tbtn" id="acctbtn" hidden><svg class="ico"><use href="#i-user"/></svg><span class="tl">כניסה</span></button>
@@ -678,19 +681,6 @@ html.sales body{padding-bottom:0}
   </header>
 
   <div class="work">
-    <!-- הקטגוריות בתפריט צד (רומן, 29/11/2026: "תבנה את הקטגוריות האלו בפאנל צד ... אם אני ארצה לעלות לאתר לקטגוריה מסוימת אז
-         אני ארצה שיפנה ישר למוצרים הרלוונטיים"). עד אז — לשוניות בפס העליון, וסוג הריג (#rtype) בשורת הבקרה. הסדר בתצוגה נקבע ב-CSS
-         (order): תת־הקטגוריות של הריגים מיד מתחת לכותרת שלהן. קישור ישיר: ‎?cat=‎ (applyCat) -->
-    <nav class="card cats" id="cats" aria-label="קטגוריות">
-      <span class="ch">קטגוריות</span>
-      <div class="tabs" role="tablist" aria-label="סוג המתקן">
-        <button type="button" role="tab" data-tab="shelf" aria-controls="stagepanel" aria-selected="true">פתרונות אחסנה</button>
-        <button type="button" role="tab" data-tab="rig" aria-controls="stagepanel" aria-selected="false">ריגים, כלובים ומתקנים</button>
-        <button type="button" role="tab" data-tab="cab" aria-controls="stagepanel" aria-selected="false">מערכות משולבות כבלים</button>
-      </div>
-      <div class="csubs" id="rtype" role="group" aria-label="סוג הריג"></div>
-      <div class="csubs" id="csub" role="group" aria-label="סוג המערכת" hidden></div>
-    </nav>
     <div class="main">
       <section class="card stage" id="stagepanel" aria-label="בניית המתקן">
         <div class="ctl" id="ctl-shelf">
@@ -797,6 +787,25 @@ html.sales body{padding-bottom:0}
   </footer>
 </div>
 
+<!-- תפריט הקטגוריות — מגירה נסתרת מצד ימין (רומן, 29/11/2026: "אני רוצה תפריט פאנל אמיתי ונסתר"). נפתחת מכפתור התפריט או משם
+     הקטגוריה שבכותרת; בחירה סוגרת. הסדר נקבע ב-CSS (order): סוגי הריגים מיד מתחת לכותרת שלהם. קישור ישיר: ‎?cat=‎ (applyCat) -->
+<div class="scrim" id="navScrim" hidden></div>
+<aside class="drawer nav" id="nav" role="dialog" aria-modal="true" aria-labelledby="navTitle" hidden>
+  <div class="dr-h">
+    <h2 id="navTitle">קטגוריות</h2>
+    <button type="button" class="xclose" id="navclose" aria-label="סגירת התפריט"><svg class="ico"><use href="#i-x"/></svg></button>
+  </div>
+  <nav class="cats" id="cats" aria-label="קטגוריות">
+    <div class="tabs" role="tablist" aria-label="סוג המתקן">
+      <button type="button" role="tab" data-tab="shelf" aria-controls="stagepanel" aria-selected="true">פתרונות אחסנה</button>
+      <button type="button" role="tab" data-tab="rig" aria-controls="stagepanel" aria-selected="false">ריגים, כלובים ומתקנים</button>
+      <button type="button" role="tab" data-tab="cab" aria-controls="stagepanel" aria-selected="false">מערכות משולבות כבלים</button>
+    </div>
+    <div class="csubs" id="rtype" role="group" aria-label="סוג הריג"></div>
+    <div class="csubs" id="csub" role="group" aria-label="סוג המערכת" hidden></div>
+  </nav>
+</aside>
+
 <!-- הסל -->
 <div class="scrim" id="scrim" hidden></div>
 <aside class="drawer" id="cart" role="dialog" aria-modal="true" aria-labelledby="cartTitle" hidden>
@@ -814,9 +823,9 @@ html.sales body{padding-bottom:0}
     </div>
     <section class="fsec" id="cartForm" hidden>
       <h3>פרטים להצעת המחיר</h3>
-      <p>הפרטים יופיעו בבקשה שתשלחו לאיש המכירות.</p>
+      <p>הפרטים נשלחים לאיש המכירות יחד עם הסל.</p>
       <div class="fgrid">
-        <label class="fld full" data-f="store"><span>שם החנות <i>*</i></span><input id="f-store" autocomplete="organization"></label>
+        <label class="fld full" data-f="store"><span><span id="lbl-store">שם החנות</span> <i>*</i></span><input id="f-store" autocomplete="organization"></label>
         <label class="fld" data-f="contact"><span>איש קשר</span><input id="f-contact" autocomplete="name"></label>
         <label class="fld" data-f="phone"><span>טלפון <i>*</i></span><input id="f-phone" type="tel" inputmode="tel" autocomplete="tel" dir="ltr"></label>
         <label class="fld" data-f="email"><span>דוא״ל</span><input id="f-email" type="email" inputmode="email" autocomplete="email" dir="ltr"></label>
@@ -824,7 +833,10 @@ html.sales body{padding-bottom:0}
         <label class="fld full" data-f="delivery"><span>אספקה</span><select id="f-delivery"><option value="">לא נבחר</option><option>משלוח</option><option>משלוח והתקנה</option><option>איסוף עצמי</option></select></label>
         <label class="fld full" data-f="notes"><span>הערות</span><textarea id="f-notes" rows="2"></textarea></label>
       </div>
+      <!-- מלכודת לרובוטים: שדה שאדם אינו רואה ואינו מגיע אליו במקלדת. מלא ⇒ השרת מתעלם מהבקשה -->
+      <input id="f-hp" class="hp" tabindex="-1" autocomplete="off" aria-hidden="true">
     </section>
+    <div class="sentbox" id="cartSent" role="status" hidden><b>הבקשה נשלחה</b><span>מספר בקשה <bdi dir="ltr" id="cartSentRef"></bdi>. איש מכירות יחזור אליך.</span></div>
     <textarea class="copy" id="shareFallback" hidden readonly aria-label="קישור לסל להעתקה"></textarea>
   </div>
   <div class="dr-f" id="cartFoot" hidden>
@@ -3039,7 +3051,7 @@ function renderRigUI(){
      מערכות משולבות כבלים (#csub) — מוצגות רק כשיש יותר מאחת */
   { const cs = $('csub'), L = cb ? CAB_SUBS.filter(s=>CAB_SHOW.includes(s[0]) || s[0]===RIG.sub) : [];
     cs.innerHTML = L.map(s=>`<button type="button" data-k="${s[0]}" aria-pressed="${s[0]===RIG.sub}">${s[1]}</button>`).join(''); cs.hidden = L.length < 2;
-    cs.querySelectorAll('button').forEach(b=>b.onclick=()=>{ setSub(b.dataset.k); render(); }); }
+    cs.querySelectorAll('button').forEach(b=>b.onclick=()=>{ closeNav(); setSub(b.dataset.k); render(); }); }   /* בחירה סוגרת את מגירת הקטגוריות — כמו שאר הכפתורים בה */
   /* שורת הדגם. ריג רצפה: "במקום steel — ריג 2 תחנות, במקום helios — ריג 1 תחנות" (Steel = שתי שורות, Helios = שורה אחת);
      כלובים: דגם הכלוב; כבלים: מעוגן קיר / עומד חופשי — עומד חופשי מוסיף קורה אחורית (ST-TUP231) לכל פולי. בריג קיר ובמגדלים אין בחירה */
   const mopts = cb ? [['wall','מעוגן קיר'],['stand','עומד חופשי']] : cg ? CAGES.map(x=>[x[0], x[1]]) : [['steel','ריג 2 תחנות'],['helios','ריג 1 תחנה']];
@@ -3299,16 +3311,36 @@ function rearShelfN(){ if(TAB!=='rig') return 0; rigNorm(); return isRow() ? RIG
    (רומן, 29/11/2026: "ראשיות + תת-קטגוריות"). השמות מ-27–28/11 */
 const RIG_TYPES = [['wall','ריגים מעוגני קיר'],['free','ריגים מעוגני רצפה'],['cage','כלובים עצמאיים']];
 function goCat(tab, type){ setTab(tab); if(tab==='rig' && type && RIG_TYPES.some(x=>x[0]===type)) RIG.type = type; }
+const TAB_NAMES = {shelf:'פתרונות אחסנה', rig:'ריגים, כלובים ומתקנים', cab:'מערכות משולבות כבלים'};
+function catLabel(){ const k = tabKey(); if(k==='rig'){ const t = RIG_TYPES.find(x=>x[0]===RIG.type); if(t) return t[1]; } return TAB_NAMES[k] || ''; }
 function renderCats(){
-  const onRig = tabKey()==='rig', rt = $('rtype'); $('cats').classList.toggle('rigon', onRig);
+  const onRig = tabKey()==='rig', rt = $('rtype');
   if(tabKey()!=='cab') $('csub').hidden = true;
   rt.innerHTML = RIG_TYPES.map(([k, n])=>`<button type="button" data-k="${k}" aria-pressed="${onRig && RIG.type===k}">${n}</button>`).join('');
-  rt.querySelectorAll('button').forEach(b=>b.onclick=()=>{ if(onRig && RIG.type===b.dataset.k) return; goCat('rig', b.dataset.k); hideNote(); closeMenu(); render(); });
-  /* בשורה נגללת (מסך צר): הסוג שנבחר נכנס לתוך השורה — גלילה של השורה בלבד, לא של הדף */
-  const on = rt.querySelector('[aria-pressed="true"]'); if(on && rt.scrollWidth > rt.clientWidth + 2){ const a = on.getBoundingClientRect(), r = rt.getBoundingClientRect(); if(a.left < r.left) rt.scrollLeft += a.left - r.left - 8; else if(a.right > r.right) rt.scrollLeft += a.right - r.right + 8; }
+  rt.querySelectorAll('button').forEach(b=>b.onclick=()=>{ closeNav(); if(onRig && RIG.type===b.dataset.k) return; goCat('rig', b.dataset.k); hideNote(); closeMenu(); render(); });
+  $('navlbl').textContent = catLabel();
+}
+/* מגירת הקטגוריות (רומן, 29/11/2026: "תפריט פאנל אמיתי ונסתר"): נפתחת מהכותרת, נסגרת בבחירה, ב-Esc, ב-✕ ובלחיצה על הרקע.
+   הפוקוס חוזר לכפתור שפתח */
+let navReturn = null;
+function navIsOpen(){ return !$('nav').hidden; }
+function openNav(){
+  if(navIsOpen()) return;
+  if(V3.full) setFull(false);
+  closeMenu(); closePop(); hideToast();
+  navReturn = document.activeElement;
+  $('navScrim').hidden = false; $('nav').hidden = false; document.documentElement.classList.add('lock');
+  $('navbtn').setAttribute('aria-expanded', 'true'); $('navcur').setAttribute('aria-expanded', 'true');
+  const cur = $('cats').querySelector('[aria-pressed="true"]') || $('cats').querySelector('[aria-selected="true"]') || $('navclose'); cur.focus({preventScroll:true});
+}
+function closeNav(){
+  if(!navIsOpen()) return;
+  $('navScrim').hidden = true; $('nav').hidden = true; if(!V3.full) document.documentElement.classList.remove('lock');
+  $('navbtn').setAttribute('aria-expanded', 'false'); $('navcur').setAttribute('aria-expanded', 'false');
+  const r = navReturn && document.contains(navReturn) && navReturn.getClientRects().length ? navReturn : $('navbtn'); r.focus({preventScroll:true});
 }
 /* קישור ישיר לקטגוריה (רומן, 29/11/2026: "אם אני ארצה לעלות לאתר לקטגוריה מסוימת אז אני ארצה שיפנה ישר למוצרים הרלוונטיים"):
-   ‎?cat=storage | rigs | rig-wall | rig-floor | cages | cables. נפתח על הקטגוריה, והשאר זמינות בתפריט. ערך אחר — מתעלמים.
+   ‎?cat=storage | rigs | rig-wall | rig-floor | cages | cables. נפתח על הקטגוריה, והשאר זמינות בתפריט (המגירה נשארת סגורה). ערך אחר — מתעלמים.
    גובר על הקטגוריה מהביקור הקודם, לא על התכנון עצמו */
 const CAT_LINKS = {storage:['shelf'], rigs:['rig'], 'rig-wall':['rig', 'wall'], 'rig-floor':['rig', 'free'], cages:['rig', 'cage'], cables:['cab']};
 function applyCat(){ let k = ''; try{ k = new URLSearchParams(location.search).get('cat') || ''; }catch(_){}
@@ -3384,10 +3416,11 @@ function closeMenu(refocus){ if(!MENU) return; const {btn, el} = MENU; MENU = nu
 document.addEventListener('pointerdown', e=>{ if(MENU && !MENU.el.contains(e.target) && !MENU.btn.contains(e.target)) closeMenu(); }, true);
 window.addEventListener('resize', ()=>placeMenu());
 window.addEventListener('scroll', ()=>placeMenu(), true);
-/* Esc: קודם התפריט, אחר כך הסל וחלון הכניסה; רק אם אין אף אחד מהם — החלונית שעל ההדמיה והמסך המלא (app.js) */
+/* Esc: קודם התפריט, אחר כך מגירת הקטגוריות, הסל וחלון הכניסה; רק אם אין אף אחד מהם — החלונית שעל ההדמיה והמסך המלא (app.js) */
 document.addEventListener('keydown', e=>{
   if(e.key!=='Escape') return;
   if(MENU){ closeMenu(true); e.stopImmediatePropagation(); e.preventDefault(); }
+  else if(navIsOpen()){ closeNav(); e.stopImmediatePropagation(); e.preventDefault(); }
   else if(!$('acctModal').hidden){ acctClose(); e.stopImmediatePropagation(); e.preventDefault(); }
   else if(!$('cart').hidden){ closeCart(); e.stopImmediatePropagation(); e.preventDefault(); }
 }, true);
@@ -3573,7 +3606,8 @@ function modelsBanner(){
 }
 function uiInit(){
   modelsBanner();
-  document.querySelectorAll('.tabs button').forEach(b=>b.onclick=()=>{ if(tabKey()===b.dataset.tab) return; setTab(b.dataset.tab); hideNote(); closeMenu(); render(); });
+  document.querySelectorAll('.tabs button').forEach(b=>b.onclick=()=>{ closeNav(); if(tabKey()===b.dataset.tab) return; setTab(b.dataset.tab); hideNote(); closeMenu(); render(); });
+  $('navbtn').onclick = openNav; $('navcur').onclick = openNav; $('navclose').onclick = closeNav; $('navScrim').onclick = closeNav;
   $('presetsBtn').onclick = ()=>openMenu($('presetsBtn'), $('m-presets'));
   $('cornerBtn').onclick = ()=>openMenu($('cornerBtn'), $('m-corner'));
   $('colorBtn').onclick = ()=>openMenu($('colorBtn'), $('m-color'));
@@ -3601,7 +3635,7 @@ function uiInit(){
    הוא נשמר בדפדפן, ואפשר לשתף אותו בקישור שמכיל את כל הסל (ואת פרטי החנות) — בלי שרת. */
 const CART_KEY = 'steel-cart-v1';
 const PUBLIC_URL = 'https://build.ironfitness.co.il/';   /* מ-29/11/2026 — הדומיין שלנו (GitHub Pages, HTTPS). עד אז raw.githack; קישורים ישנים ממשיכים לעבוד שם */
-let CART = {items:[], info:{store:'', contact:'', phone:'', email:'', city:'', delivery:'', notes:''}, ref:null};
+let CART = {items:[], info:{store:'', contact:'', phone:'', email:'', city:'', delivery:'', notes:''}, ref:null, sent:null};
 /* גבול לכל שדה. עד 27/11/2026 כל השדות נחתכו בשקט ב-400 תווים — גם ההערות (סוקר); עכשיו גם maxlength בשדה עצמו */
 const INFO_MAX = {store:120, contact:80, phone:30, email:120, city:60, delivery:40, notes:1500};
 const DELIVERY = ['משלוח', 'משלוח והתקנה', 'איסוף עצמי'];
@@ -3620,6 +3654,7 @@ function loadCart(){
   CART.items = c.items.slice(0, 50).map(cleanItem).filter(Boolean);
   if(c.info) for(const k of Object.keys(CART.info)) CART.info[k] = infoVal(k, c.info[k]);
   CART.ref = c.ref && REF_RE.test(c.ref.ref) && typeof c.ref.sig==='string' ? {ref:c.ref.ref, sig:c.ref.sig} : null;
+  CART.sent = c.sent && typeof c.sent.sig==='string' && REF_RE.test(c.sent.ref) && Number.isFinite(c.sent.at) ? {sig:c.sent.sig, ref:c.sent.ref, at:c.sent.at} : null;
 }
 function cleanItem(x){
   if(!x || (x.kind!=='shelf' && x.kind!=='rig')) return null;
@@ -3714,7 +3749,7 @@ function closeCart(){
 /* הפוקוס נשאר בתוך המגירה (Tab מחזיר להתחלה) */
 document.addEventListener('keydown', e=>{
   if(e.key!=='Tab') return;
-  const box = !$('acctModal').hidden ? $('acctModal') : !$('cart').hidden ? $('cart') : null; if(!box) return;
+  const box = !$('acctModal').hidden ? $('acctModal') : !$('cart').hidden ? $('cart') : !$('nav').hidden ? $('nav') : null; if(!box) return;
   const sel = 'button,input,textarea,select,[tabindex]:not([tabindex="-1"])';
   /* "ביטול" שבהודעה התחתונה (אחרי הסרה) יושב מחוץ למגירה — בלעדיו לא היה אפשר להגיע אליו במקלדת (סוקר, 27/11/2026) */
   const f = [...box.querySelectorAll(sel), ...(box===$('cart') && !$('toast').hidden ? $('toast').querySelectorAll('button') : [])].filter(x=>!x.disabled && x.getClientRects().length);
@@ -3747,12 +3782,15 @@ function renderCart(){
   for(const k of Object.keys(CART.info)){ const f = $('f-' + k); if(f && document.activeElement!==f) f.value = CART.info[k]; }
   $('cartTot').textContent = money(T.sum);
   /* "לחנות": במצב "מחיר לצרכן" התקציר מראה מחיר אחר, והסל תמיד במחירון החנות (סוקר, 27/11/2026) */
-  $('cartTotLbl').textContent = T.quote ? 'סה״כ חלקי לחנות, לפני מע״מ' : 'סה״כ לחנות, לפני מע״מ';
+  /* בלי כניסה אין "חנות": אלה מחירי האתר, והסכום הגדול נשאר לפני מע״מ כשמתחתיו הסכום כולל מע״מ (29/11/2026) */
+  $('cartTotLbl').textContent = `סה״כ${T.quote ? ' חלקי' : ''}${SESSION ? ' לחנות' : ''}, לפני מע״מ`;
   $('cartTotSub').textContent = `${money(T.sum + T.vat)} כולל מע״מ`;
   $('cartWarn').hidden = !T.quote; $('cartWarn').textContent = T.quote ? quoteNote(T) : '';
   /* בטלפון הפעולה הטבעית היא שיתוף (וואטסאפ) — הוא ראשי, וההדפסה משנית. מחובר: "שליחה לאיש המכירות" ראשי */
-  const sharePrimary = !CAN_SEND && COARSE && !!navigator.share;
-  $('cartSend').hidden = !CAN_SEND; $('cartPrint').classList.toggle('cta', !CAN_SEND && !sharePrimary);
+  const send = canSend(), sharePrimary = !send && COARSE && !!navigator.share;
+  $('cartSend').hidden = !send; $('cartPrint').classList.toggle('cta', !send && !sharePrimary); paintSend();
+  /* בלי כניסה זה לקוח פרטי או עסק שעוד לא מוכר: "שם מלא", בלי שדה איש קשר. מחובר — "שם החנות" */
+  $('lbl-store').textContent = SESSION ? 'שם החנות' : 'שם מלא'; document.querySelector('#cartForm .fld[data-f="contact"]').hidden = !SESSION;
   $('cartShare').classList.toggle('cta', sharePrimary); $('cartShare').style.order = sharePrimary ? '-1' : '';
   if(keep){
     const items = [...$('cartItems').children], el = items.find(x=>x.dataset.id===keep.id);
@@ -3767,7 +3805,7 @@ function saveInfo(){ for(const k of Object.keys(CART.info)){ const f = $('f-' + 
 function checkInfo(){
   saveInfo();
   const errs = [];
-  if(!CART.info.store) errs.push(['store', 'חסר שם החנות']);
+  if(CART.info.store.length < 2) errs.push(['store', SESSION ? 'חסר שם החנות' : 'חסר שם']);
   const d = CART.info.phone.replace(/\D/g, '');
   if(d.length < 9 || d.length > 12) errs.push(['phone', d ? 'מספר טלפון לא תקין' : 'חסר טלפון']);
   if(CART.info.email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(CART.info.email)) errs.push(['email', 'כתובת דוא״ל לא תקינה']);
@@ -3924,9 +3962,9 @@ window.addEventListener('beforeprint', ()=>{ if(!ownPrint) $('printdoc').innerHT
    · צוות: המערכת פותחת את המודל עם ‎#s=<אסימון>‎ (12 שעות; נשמר ללשונית בלבד ונמחק מהכתובת) ⇒ ששת המחירונים, ובורר ביניהם.
    · בלי כניסה, או כשהשרת לא עונה — מחירי האתר שבדף. מחירון אחר אינו בדף בשום צורה.
    🔴 מה שחוזר מהשרת הוא נתון: מחיר רק למק״ט שבמודל ורק מספר (priceNum); שם הלקוח דרך esc.
-   הכפתור "שליחה לאיש המכירות" נשאר כבוי (CAN_SEND) — אין עדיין שרת שמקבל את הסל */
+   "שליחה לאיש המכירות" — sendCart למטה (planner-cart) */
 const LOGIN_URL = 'https://hjibpfavkjqocjvffsbq.supabase.co/functions/v1/planner-login';
-const TOK_KEY = 'planner_tok', STAFF_PL_KEY = 'planner_pl', TOK_RE = /^[0-9a-f]{64}$/, CAN_SEND = false;
+const TOK_KEY = 'planner_tok', STAFF_PL_KEY = 'planner_pl', TOK_RE = /^[0-9a-f]{64}$/, CAN_SEND = true;
 const ACCOUNT = {user:null, busy:false};
 const loginUrl = () => window.LOGIN_TEST_URL || (location.protocol === 'file:' ? '' : LOGIN_URL);
 const priceNum = m => { const o = {}; if(m && typeof m==='object') for(const k of Object.keys(m)) if(own(D, k) && typeof m[k]==='number' && isFinite(m[k]) && m[k] >= 0) o[k] = m[k]; return o; };
@@ -4008,7 +4046,49 @@ function acctMenu(){
   const u = ACCOUNT.user;
   toast(u.staff ? 'מחובר: צוות איירון' : `מחובר: ${u.store} · מחירון ${u.priceList}`, 'יציאה', acctLogout);
 }
-async function sendCart(){ if(!CAN_SEND) return; }
+/* ---------- שליחה לאיש המכירות (רומן, 29/11/2026: "את 1 תבנה גם") ----------
+   הסל נשלח ל-planner-cart, שפותחת ליד במערכת דרך מנגנון הלידים הרגיל, עם רשימת המק"טים. נשלחים מק"טים, שמות וכמויות —
+   לא מחירים: הסכום מחושב בשרת מהמחירון בפריוריטי. מי שמחובר — האסימון נשלח, והשרת מוסיף את מספר הלקוח.
+   אותו סל אינו נשלח פעמיים (CART.sent לפי תוכן הסל); שינוי בסל מאפשר שליחה חדשה.
+   בקובץ מקומי (בדיקות) אין שליחה, אלא אם הוגדר window.CART_TEST_URL */
+const CART_URL = 'https://hjibpfavkjqocjvffsbq.supabase.co/functions/v1/planner-cart';
+const cartUrl = () => window.CART_TEST_URL || (location.protocol === 'file:' ? '' : CART_URL);
+const canSend = () => CAN_SEND && !SALES && !!cartUrl();
+let SENDING = false;
+const sentNow = () => !!(CART.sent && CART.sent.sig === itemsSig());
+function paintSend(){
+  const b = $('cartSend'), done = sentNow(), box = $('cartSent');
+  b.disabled = SENDING || done; b.lastChild.textContent = SENDING ? 'שולח…' : done ? 'הבקשה נשלחה' : 'שליחה לאיש המכירות';
+  box.hidden = !done || !canSend(); if(done) $('cartSentRef').textContent = CART.sent.ref;
+}
+function cartPayload(link){
+  const items = CART.items.map(it=>{ const info = designInfo(it.kind, it.st);
+    return {title: (info.kind + ' · ' + info.title).slice(0, 160), spec: String(info.spec || '').slice(0, 240), dims: it.dims ? dimsText(it.dims).slice(0, 120) : '', qty: it.qty,
+      lines: partsFor(it.kind, it.st).filter(r=>r.q > 0).slice(0, 80).map(r=>({sku: r.sku, name: String(r.name || '').slice(0, 120), qty: Math.round(r.q*100)/100}))}; });
+  const f = CART.info, o = {name: f.store, phone: f.phone, email: f.email, city: f.city, delivery: f.delivery, notes: f.notes, ref: cartRef(), items, hp: $('f-hp').value};
+  if(SESSION && f.contact) o.contact = f.contact;
+  if(link && link.length <= 1900) o.link = link;
+  const t = tokGet(); if(SESSION && t) o.token = t;
+  if(window.CART_TEST_FLAG === true) o.is_test = true;
+  return o;
+}
+async function sendCart(){
+  if(!canSend() || SENDING || !CART.items.length || sentNow()) return;
+  if(!checkInfo()) return;
+  SENDING = true; paintSend();
+  let st = 0, j = null;
+  try{
+    let link = ''; try{ link = await cartLink(false); }catch(_){}
+    const ac = typeof AbortController === 'function' ? new AbortController() : null, tm = ac ? setTimeout(()=>ac.abort(), 25000) : 0;
+    try{ const r = await fetch(cartUrl(), {method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify(cartPayload(link)), cache:'no-store', signal: ac ? ac.signal : undefined});
+      st = r.status; try{ j = await r.json(); }catch(_){} }
+    finally { clearTimeout(tm); }
+  }catch(_){ st = 0; }
+  SENDING = false;
+  if(st === 200 && j && j.ok === true){ CART.sent = {sig: itemsSig(), ref: cartRef(), at: Date.now()}; CART.ref = {ref: CART.sent.ref, sig: CART.sent.sig}; saveCart(); paintSend(); toast('הבקשה נשלחה. איש מכירות יחזור אליך'); $('cartSent').scrollIntoView({block:'nearest'}); return; }
+  paintSend();
+  toast(st === 429 ? 'נשלחו יותר מדי בקשות. אפשר לנסות שוב בעוד שעה' : st === 400 ? 'הבקשה לא התקבלה — כדאי לבדוק את השם והטלפון' : 'השליחה לא הצליחה. אפשר לנסות שוב, או לשתף את הסל');
+}
 
 function cartInit(){
   loadCart(); paintCart();
