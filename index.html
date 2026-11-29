@@ -1399,6 +1399,8 @@ const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>'
 const own = (o, k) => typeof k==='string' && Object.prototype.hasOwnProperty.call(o, k);
 
 function price(sku, pl){
+  /* תוספת הצביעה נקבעת כאן (100 ₪ למטר רץ, רומן 28/11/2026) ולא במחירון: בפריוריטי C-RAL הוא 0 או חסר — אחרי כניסה הצביעה הייתה יוצאת חינם / "לפי הצעה" */
+  if(sku===PAINT_SKU) return PAINT_PER_M;
   if(pl==='אתר'){ const r = D[sku]; return r ? r.p['אתר'] : null; }
   const m = !SESSION ? null : SESSION.kind==='staff' ? SESSION.lists[pl] : SESSION.pl===pl ? SESSION.prices : null, v = m && own(m, sku) ? m[sku] : null;
   return typeof v==='number' ? v : null; }
