@@ -1804,15 +1804,23 @@ function drawDims(){
   const zf = cp.z >= cz ? mx.z + off : mn.z - off, xs = cp.x >= cx ? mx.x + off : mn.x - off, xo = cp.x >= cx ? mn.x - off : mx.x + off;
   cam.updateMatrixWorld();
   const P = (x, y, z) => { const v = new THREE.Vector3(x, y, z); if(v.clone().applyMatrix4(cam.matrixWorldInverse).z > -1) return null; v.project(cam); return [(v.x*0.5 + 0.5)*w, (-v.y*0.5 + 0.5)*h]; };
-  const L = [[P(mn.x, y0, zf), P(mx.x, y0, zf), s.x, 'w'], [P(xs, y0, mn.z), P(xs, y0, mx.z), s.z, 'd'], [P(xo, mn.y, zf), P(xo, mx.y, zf), s.y, 'h']];
+  const L = [[P(mn.x, y0, zf), P(mx.x, y0, zf), s.x, 'w'], [P(xs, y0, mn.z), P(xs, y0, mx.z), s.z, 'd'], null];
   /* חיתוך הקו לגבולות הבמה (Liang–Barsky; סקירה, 30/11/2026: בזום פנימה הקווים יצאו מהבמה והמספרים נשארו בודדים בשוליים).
      קצה שנחתך — בלי חץ (המידה ממשיכה מחוץ לתמונה); קו שלא נשאר ממנו 40px — לא מצויר; המספר באמצע החלק הגלוי, ורק אם שם יש לו מקום */
   const clip = (p, q) => { let t0 = 0, t1 = 1; const dx = q[0] - p[0], dy = q[1] - p[1];
     for(const [pp, qq] of [[-dx, p[0] - 2], [dx, w - 2 - p[0]], [-dy, p[1] - 2], [dy, h - 2 - p[1]]]){
       if(pp === 0){ if(qq < 0) return null; continue; } const t = qq/pp; if(pp < 0){ if(t > t1) return null; if(t > t0) t0 = t; } else { if(t < t0) return null; if(t < t1) t1 = t; } }
     return [[p[0] + t0*dx, p[1] + t0*dy], [p[0] + t1*dx, p[1] + t1*dy], t0 > 0, t1 < 1]; };
+  /* הגובה — בפינה האנכית שהכי גלויה על המסך (בטלפון הפינה הקבועה נפלה על שולי הבמה, והמספר לא צויר); בשוויון — הפינה הקדמית
+     בצד השני, כמו קודם. לא בפינה שבה נפגשים הרוחב והעומק */
+  { let best = null, bl = -1;
+    for(const [x, z] of [[xo, zf], [xo, cp.z >= cz ? mn.z - off : mx.z + off], [xs, cp.z >= cz ? mn.z - off : mx.z + off]]){
+      const p = P(x, mn.y, z), q = P(x, mx.y, z); if(!p || !q) continue; const c = clip(p, q); const l = c ? Math.hypot(c[1][0] - c[0][0], c[1][1] - c[0][1]) : 0;
+      const mid = c ? [(c[0][0] + c[1][0])/2, (c[0][1] + c[1][1])/2] : null, roomy = mid && mid[0] >= 16 && mid[0] <= w - 16;
+      const score = l + (roomy ? 1e4 : 0); if(score > bl + 0.5){ bl = score; best = [p, q, s.y, 'h']; } }
+    L[2] = best; }
   let out = '';
-  for(const [p0, q0, n, k] of L){
+  for(const it of L){ if(!it) continue; const [p0, q0, n, k] = it;
     if(!p0 || !q0) continue; const c = clip(p0, q0); if(!c) continue;
     const [p, q, cs, ce] = c, len = Math.hypot(q[0] - p[0], q[1] - p[1]); if(len < 40) continue;
     const r = v => v.toFixed(1), mx2 = (p[0] + q[0])/2, my2 = (p[1] + q[1])/2;
