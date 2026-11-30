@@ -245,8 +245,10 @@ h1,h2,h3{font-family:var(--f-display);margin:0;text-wrap:balance}
 #overlay{position:absolute;inset:0;pointer-events:none;overflow:hidden}
 /* המידות על המודל (drawDims) — מתחת לכפתורי ＋, לא נלחצות */
 .dimsvg{position:absolute;left:0;top:0;pointer-events:none;overflow:hidden}
-.dimsvg .dl{stroke:#2b4152;stroke-opacity:.62;stroke-width:1;stroke-dasharray:4 3;fill:none}
-.dimsvg .dt{font:600 11px var(--f-body,system-ui);fill:#1d3343;text-anchor:middle;dominant-baseline:central;paint-order:stroke;stroke:rgba(244,247,250,.92);stroke-width:3.5px;stroke-linejoin:round;font-variant-numeric:tabular-nums}
+/* 30/11/2026 (רומן: "תעשה את המידות החיצוניות יותר מינימליסטיות ותוסיף ס״מ"): קו דק ובהיר יותר, מקווקו עדין, חץ קטן */
+.dimsvg .dl{stroke:#3d5262;stroke-opacity:.42;stroke-width:.75;stroke-dasharray:2.5 3;fill:none}
+.dimsvg .dt{font:500 10.5px var(--f-body,system-ui);fill:#2b4152;fill-opacity:.85;text-anchor:middle;dominant-baseline:central;paint-order:stroke;stroke:rgba(244,247,250,.9);stroke-width:3px;stroke-linejoin:round;font-variant-numeric:tabular-nums}
+.dimsvg .du{font-size:9px;fill-opacity:.75}
 /* בזמן סיבוב הכפתורים נעלמים (וחוזרים כשמרימים את האצבע); "עריכה" כבוי — מבט נקי */
 #overlay .plus,#overlay .limb{touch-action:none;transition:opacity .12s}
 #overlay.mv .plus,#overlay.mv .limb{opacity:0;pointer-events:none}
@@ -1825,9 +1827,9 @@ function drawDims(){
     const [p, q, cs, ce] = c, len = Math.hypot(q[0] - p[0], q[1] - p[1]); if(len < 40) continue;
     const r = v => v.toFixed(1), mx2 = (p[0] + q[0])/2, my2 = (p[1] + q[1])/2;
     out += `<line class="dl" data-d="${k}" x1="${r(p[0])}" y1="${r(p[1])}" x2="${r(q[0])}" y2="${r(q[1])}"${cs ? '' : ' marker-start="url(#dimA)"'}${ce ? '' : ' marker-end="url(#dimA)"'}/>`;
-    if(len >= 64 && mx2 >= 16 && mx2 <= w - 16 && my2 >= 10 && my2 <= h - 28) out += `<text class="dt" data-d="${k}" x="${r(mx2)}" y="${r(my2)}">${Math.round(n)}</text>`;
+    if(len >= 80 && mx2 >= 26 && mx2 <= w - 26 && my2 >= 10 && my2 <= h - 28) out += `<text class="dt" data-d="${k}" data-n="${Math.round(n)}" x="${r(mx2)}" y="${r(my2)}">${Math.round(n)}<tspan class="du"> ס״מ</tspan></text>`;   /* "272 ס״מ" — היחידה קטנה ובהירה יותר */
   }
-  out = '<defs><marker id="dimA" viewBox="0 0 8 8" refX="7.4" refY="4" markerWidth="7" markerHeight="7" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M0.6,1 L7.4,4 L0.6,7" fill="none" stroke="#2b4152" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round"/></marker></defs>' + out;
+  out = '<defs><marker id="dimA" viewBox="0 0 8 8" refX="7.4" refY="4" markerWidth="5" markerHeight="5" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M0.8,1.4 L7.4,4 L0.8,6.6" fill="none" stroke="#3d5262" stroke-opacity=".55" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"/></marker></defs>' + out;
   if(svg._k === out + w + 'x' + h) return;
   svg._k = out + w + 'x' + h; svg.setAttribute('width', w); svg.setAttribute('height', h); svg.setAttribute('viewBox', `0 0 ${w} ${h}`); svg.innerHTML = out;
 }
