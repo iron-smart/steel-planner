@@ -68,6 +68,10 @@ h1,h2,h3{font-family:var(--f-display);margin:0;text-wrap:balance}
 /* ---------- תפריט הקטגוריות: מגירה נסתרת שנפתחת מהכותרת (רומן, 29/11/2026: "אני רוצה תפריט פאנל אמיתי ונסתר") ---------- */
 .drawer.nav{inset-inline-end:auto;inset-inline-start:0;width:min(330px,88vw);animation-name:slideNav}
 @keyframes slideNav{from{transform:translateX(36px);opacity:.4}to{transform:none;opacity:1}}
+/* מסך רחב (navMode): המגירה דוחפת את התכנון הצידה — העמוד כולו זז שמאלה ברוחבה, בלי רקע מעומעם. מתחת לרקע של הסל ושל חלון
+   הכניסה (z 80), כדי שכשהם פתוחים היא לא תישאר לחיצה מעליהם */
+html.navpush .app{margin-inline-start:330px}
+html.navpush .drawer.nav{z-index:75;box-shadow:none;border-inline-end:1px solid var(--line)}
 .cats{display:flex;flex-direction:column;gap:3px;padding:10px;overflow:auto;overscroll-behavior:contain;flex:1}
 .cats .tabs{display:contents}
 .cats button{all:unset;box-sizing:border-box;cursor:pointer;display:block;width:100%;padding:13px 14px;border-radius:10px;font-family:var(--f-display);font-weight:700;font-size:16px;line-height:1.25;color:var(--ink)}
@@ -245,9 +249,11 @@ h1,h2,h3{font-family:var(--f-display);margin:0;text-wrap:balance}
 #overlay{position:absolute;inset:0;pointer-events:none;overflow:hidden}
 /* המידות על המודל (drawDims) — מתחת לכפתורי ＋, לא נלחצות */
 .dimsvg{position:absolute;left:0;top:0;pointer-events:none;overflow:hidden}
-/* 30/11/2026 (רומן: "תעשה את המידות החיצוניות יותר מינימליסטיות ותוסיף ס״מ"): קו דק ובהיר יותר, מקווקו עדין, חץ קטן */
-.dimsvg .dl{stroke:#3d5262;stroke-opacity:.42;stroke-width:.75;stroke-dasharray:2.5 3;fill:none}
-.dimsvg .dt{font:500 10.5px var(--f-body,system-ui);fill:#2b4152;fill-opacity:.85;text-anchor:middle;dominant-baseline:central;paint-order:stroke;stroke:rgba(244,247,250,.9);stroke-width:3px;stroke-linejoin:round;font-variant-numeric:tabular-nums}
+/* 30/11/2026 (רומן: "תעשה את המידות החיצוניות יותר מינימליסטיות ותוסיף ס״מ"): קו דק ובהיר יותר, מקווקו עדין, חץ קטן.
+   ובאותו יום (רומן: "תעשה את המידות אפורות שיהיה פחות בולט"): קו, חץ ומספר באפור ניטרלי, בלי הכחול; ההילה סביב המספר
+   חלשה — רק שהקו מאחור לא יחתוך את הספרות, בלי "תווית" לבנה. הבמה בהירה בשתי ערכות הנושא, ולכן צבע אחד מספיק */
+.dimsvg .dl{stroke:#6e7174;stroke-opacity:.45;stroke-width:.75;stroke-dasharray:2.5 3;fill:none}
+.dimsvg .dt{font:400 10.5px var(--f-body,system-ui);fill:#5c5f62;fill-opacity:.8;text-anchor:middle;dominant-baseline:central;paint-order:stroke;stroke:rgba(232,234,236,.4);stroke-width:2.5px;stroke-linejoin:round;font-variant-numeric:tabular-nums}
 .dimsvg .du{font-size:9px;fill-opacity:.75}
 /* בזמן סיבוב הכפתורים נעלמים (וחוזרים כשמרימים את האצבע); "עריכה" כבוי — מבט נקי */
 #overlay .plus,#overlay .limb{touch-action:none;transition:opacity .12s}
@@ -1829,7 +1835,7 @@ function drawDims(){
     out += `<line class="dl" data-d="${k}" x1="${r(p[0])}" y1="${r(p[1])}" x2="${r(q[0])}" y2="${r(q[1])}"${cs ? '' : ' marker-start="url(#dimA)"'}${ce ? '' : ' marker-end="url(#dimA)"'}/>`;
     if(len >= 80 && mx2 >= 26 && mx2 <= w - 26 && my2 >= 10 && my2 <= h - 28) out += `<text class="dt" data-d="${k}" data-n="${Math.round(n)}" x="${r(mx2)}" y="${r(my2)}">${Math.round(n)}<tspan class="du"> ס״מ</tspan></text>`;   /* "272 ס״מ" — היחידה קטנה ובהירה יותר */
   }
-  out = '<defs><marker id="dimA" viewBox="0 0 8 8" refX="7.4" refY="4" markerWidth="5" markerHeight="5" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M0.8,1.4 L7.4,4 L0.8,6.6" fill="none" stroke="#3d5262" stroke-opacity=".55" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"/></marker></defs>' + out;
+  out = '<defs><marker id="dimA" viewBox="0 0 8 8" refX="7.4" refY="4" markerWidth="5" markerHeight="5" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M0.8,1.4 L7.4,4 L0.8,6.6" fill="none" stroke="#6e7174" stroke-opacity=".5" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"/></marker></defs>' + out;
   if(svg._k === out + w + 'x' + h) return;
   svg._k = out + w + 'x' + h; svg.setAttribute('width', w); svg.setAttribute('height', h); svg.setAttribute('viewBox', `0 0 ${w} ${h}`); svg.innerHTML = out;
 }
@@ -3268,7 +3274,7 @@ function renderRigUI(){
      מערכות משולבות כבלים (#csub) — מוצגות רק כשיש יותר מאחת */
   { const cs = $('csub'), L = cb ? CAB_SUBS.filter(s=>CAB_SHOW.includes(s[0]) || s[0]===RIG.sub) : [];
     cs.innerHTML = L.map(s=>`<button type="button" data-k="${s[0]}" aria-pressed="${s[0]===RIG.sub}">${s[1]}</button>`).join(''); cs.hidden = L.length < 2;
-    cs.querySelectorAll('button').forEach(b=>b.onclick=()=>{ closeNav(); setSub(b.dataset.k); render(); }); }   /* בחירה סוגרת את מגירת הקטגוריות — כמו שאר הכפתורים בה */
+    cs.querySelectorAll('button').forEach(b=>b.onclick=()=>{ navPicked(); setSub(b.dataset.k); render(); }); }   /* בחירה סוגרת את מגירת הקטגוריות (בשכבה) — כמו שאר הכפתורים בה */
   /* שורת הדגם. ריג רצפה: "במקום steel — ריג 2 תחנות, במקום helios — ריג 1 תחנות" (Steel = שתי שורות, Helios = שורה אחת);
      כלובים: דגם הכלוב; כבלים: מעוגן קיר / עומד חופשי — עומד חופשי מוסיף קורה אחורית (ST-TUP231) לכל פולי. בריג קיר ובמגדלים אין בחירה */
   const mopts = cb ? [['wall','מעוגן קיר'],['stand','עומד חופשי']] : cg ? CAGES.filter(x=>mdlOk('cage', x[0])).map(x=>[x[0], x[1]]) : FREE_MODELS.filter(m=>mdlOk('free', m[0]));   /* דגם שאינו מאושר אינו מוצע (PRODS) */
@@ -3542,25 +3548,45 @@ function renderCats(){
   document.querySelectorAll('.tabs button').forEach(b=>{ const t = b.dataset.tab; b.hidden = t==='rig' ? !types.length : !catOk(t); });
   rt.hidden = !types.length;
   rt.innerHTML = types.map(([k, n])=>`<button type="button" data-k="${k}" aria-pressed="${onRig && RIG.type===k}">${n}</button>`).join('');
-  rt.querySelectorAll('button').forEach(b=>b.onclick=()=>{ closeNav(); NAV_USED = true; if(onRig && RIG.type===b.dataset.k) return; goCat('rig', b.dataset.k); hideNote(); closeMenu(); render(); });
+  rt.querySelectorAll('button').forEach(b=>b.onclick=()=>{ navPicked(); NAV_USED = true; if(onRig && RIG.type===b.dataset.k) return; goCat('rig', b.dataset.k); hideNote(); closeMenu(); render(); });
   $('navlbl').textContent = catLabel();
 }
 /* מגירת הקטגוריות (רומן, 29/11/2026: "תפריט פאנל אמיתי ונסתר"): נפתחת מהכותרת, נסגרת בבחירה, ב-Esc, ב-✕ ובלחיצה על הרקע.
    הפוקוס חוזר לכפתור שפתח */
 let navReturn = null;
 function navIsOpen(){ return !$('nav').hidden; }
+/* 30/11/2026 (רומן: "תפריט צד נפתח ברקע לא על התכנון או לחילופין דוחף את התכנון הצידה"): במסך רחב המגירה דוחפת את התכנון
+   הצידה ואינה מכסה אותו — בלי רקע מעומעם ובלי נעילת גלילה, ובחירה אינה סוגרת: רואים את התכנון מתחלף לצד התפריט. כפתור התפריט
+   בכותרת פותח וסוגר. בטלפון אין רוחב לדחוף, ולכן שם היא נשארת שכבה מעל התכנון, כמו קודם */
+const NAV_PUSH = matchMedia('(min-width: 900px)');
+function navPush(){ return NAV_PUSH.matches; }
+function navMode(){
+  const open = navIsOpen(), push = navPush(), root = document.documentElement;
+  root.classList.toggle('navpush', open && push);
+  $('navScrim').hidden = !open || push; $('nav').setAttribute('aria-modal', String(!push));
+  if(open && !push) root.classList.add('lock');
+  else if(!V3.full && $('cart').hidden && $('acctModal').hidden) root.classList.remove('lock');   /* הסל וחלון הכניסה נועלים בעצמם */
+}
+NAV_PUSH.addEventListener('change', ()=>{ if(navIsOpen()) navMode(); });
+/* בחירה מהמגירה: בשכבה (טלפון) סוגרת; בדחיפה נשארת פתוחה, והפוקוס חוזר לקטגוריה הנבחרת (הציור מחליף את כפתורי הסוגים) */
+function navPicked(){
+  if(!navPush()){ closeNav(); return; }
+  requestAnimationFrame(()=>{ if(!navIsOpen() || $('nav').contains(document.activeElement)) return;
+    const c = $('cats').querySelector('[aria-pressed="true"]') || $('cats').querySelector('[aria-selected="true"]'); if(c) c.focus({preventScroll:true}); });
+}
+function toggleNav(){ if(navIsOpen()) closeNav(); else openNav(); }
 function openNav(){
   if(navIsOpen()) return;
   if(V3.full) setFull(false);
   closeMenu(); closePop(); hideToast();
   navReturn = document.activeElement;
-  $('navScrim').hidden = false; $('nav').hidden = false; document.documentElement.classList.add('lock');
+  $('nav').hidden = false; navMode();
   $('navbtn').setAttribute('aria-expanded', 'true'); $('navcur').setAttribute('aria-expanded', 'true');
   const cur = $('cats').querySelector('[aria-pressed="true"]') || $('cats').querySelector('[aria-selected="true"]') || $('navclose'); cur.focus({preventScroll:true});
 }
 function closeNav(){
   if(!navIsOpen()) return;
-  $('navScrim').hidden = true; $('nav').hidden = true; if(!V3.full) document.documentElement.classList.remove('lock');
+  $('nav').hidden = true; navMode();
   $('navbtn').setAttribute('aria-expanded', 'false'); $('navcur').setAttribute('aria-expanded', 'false');
   const r = navReturn && document.contains(navReturn) && navReturn.getClientRects().length ? navReturn : $('navbtn'); r.focus({preventScroll:true});
 }
@@ -3648,13 +3674,15 @@ function closeMenu(refocus){ if(!MENU) return; const {btn, el} = MENU; MENU = nu
 document.addEventListener('pointerdown', e=>{ if(MENU && !MENU.el.contains(e.target) && !MENU.btn.contains(e.target)) closeMenu(); }, true);
 window.addEventListener('resize', ()=>placeMenu());
 window.addEventListener('scroll', ()=>placeMenu(), true);
-/* Esc: קודם התפריט, אחר כך מגירת הקטגוריות, הסל וחלון הכניסה; רק אם אין אף אחד מהם — החלונית שעל ההדמיה והמסך המלא (app.js) */
+/* Esc: קודם התפריט, אחר כך מגירת הקטגוריות, הסל וחלון הכניסה; רק אם אין אף אחד מהם — החלונית שעל ההדמיה והמסך המלא (app.js).
+   מגירה שדוחפת את התכנון (מסך רחב) אינה חלון מעל — הסל וחלון הכניסה נסגרים לפניה */
 document.addEventListener('keydown', e=>{
   if(e.key!=='Escape') return;
   if(MENU){ closeMenu(true); e.stopImmediatePropagation(); e.preventDefault(); }
-  else if(navIsOpen()){ closeNav(); e.stopImmediatePropagation(); e.preventDefault(); }
+  else if(navIsOpen() && !navPush()){ closeNav(); e.stopImmediatePropagation(); e.preventDefault(); }
   else if(!$('acctModal').hidden){ acctClose(); e.stopImmediatePropagation(); e.preventDefault(); }
   else if(!$('cart').hidden){ closeCart(); e.stopImmediatePropagation(); e.preventDefault(); }
+  else if(navIsOpen()){ closeNav(); e.stopImmediatePropagation(); e.preventDefault(); }
 }, true);
 
 /* ---------- מה מתוכנן: שם, תיאור קצר ותיאור מלא (לתקציר, לסל ולהדפסה) ----------
@@ -3847,8 +3875,8 @@ function modelsBanner(){
 }
 function uiInit(){
   modelsBanner();
-  document.querySelectorAll('.tabs button').forEach(b=>b.onclick=()=>{ closeNav(); NAV_USED = true; if(tabKey()===b.dataset.tab) return; setTab(b.dataset.tab); hideNote(); closeMenu(); render(); });
-  $('navbtn').onclick = openNav; $('navcur').onclick = openNav; $('navclose').onclick = closeNav; $('navScrim').onclick = closeNav;
+  document.querySelectorAll('.tabs button').forEach(b=>b.onclick=()=>{ navPicked(); NAV_USED = true; if(tabKey()===b.dataset.tab) return; setTab(b.dataset.tab); hideNote(); closeMenu(); render(); });
+  $('navbtn').onclick = toggleNav; $('navcur').onclick = toggleNav; $('navclose').onclick = closeNav; $('navScrim').onclick = closeNav;
   $('presetsBtn').onclick = ()=>openMenu($('presetsBtn'), $('m-presets'));
   $('cornerBtn').onclick = ()=>openMenu($('cornerBtn'), $('m-corner'));
   $('colorBtn').onclick = ()=>openMenu($('colorBtn'), $('m-color'));
@@ -3992,7 +4020,7 @@ function closeCart(){
 /* הפוקוס נשאר בתוך המגירה (Tab מחזיר להתחלה) */
 document.addEventListener('keydown', e=>{
   if(e.key!=='Tab') return;
-  const box = !$('acctModal').hidden ? $('acctModal') : !$('cart').hidden ? $('cart') : !$('nav').hidden ? $('nav') : null; if(!box) return;
+  const box = !$('acctModal').hidden ? $('acctModal') : !$('cart').hidden ? $('cart') : !$('nav').hidden && !navPush() ? $('nav') : null; if(!box) return;   /* מגירה שדוחפת (מסך רחב) אינה חלון: Tab יוצא ממנה לתכנון */
   const sel = 'button,input,textarea,select,[tabindex]:not([tabindex="-1"])';
   /* "ביטול" שבהודעה התחתונה (אחרי הסרה) יושב מחוץ למגירה — בלעדיו לא היה אפשר להגיע אליו במקלדת (סוקר, 27/11/2026) */
   const f = [...box.querySelectorAll(sel), ...(box===$('cart') && !$('toast').hidden ? $('toast').querySelectorAll('button') : [])].filter(x=>!x.disabled && x.getClientRects().length);
