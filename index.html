@@ -2152,11 +2152,14 @@ function drawDims(){
     return [[p[0] + t0*dx, p[1] + t0*dy], [p[0] + t1*dx, p[1] + t1*dy], t0 > 0, t1 < 1]; };
   /* הגובה — בפינה האנכית שהכי גלויה על המסך (בטלפון הפינה הקבועה נפלה על שולי הבמה, והמספר לא צויר); בשוויון — הפינה הקדמית
      בצד השני, כמו קודם. לא בפינה שבה נפגשים הרוחב והעומק */
-  { let best = null, bl = -1;
+  { let best = null, bl = -1; const bx = [1e9, -1e9];
+    for(let i=0;i<8;i++){ const v = P(i&1?mx.x:mn.x, i&2?mx.y:mn.y, i&4?mx.z:mn.z); if(v){ bx[0] = Math.min(bx[0], v[0]); bx[1] = Math.max(bx[1], v[0]); } }   /* רוחב המתקן על המסך */
     for(const [x, z] of [[xo, zf], [xo, cp.z >= cz ? mn.z - off : mx.z + off], [xs, cp.z >= cz ? mn.z - off : mx.z + off]]){
       const p = P(x, mn.y, z), q = P(x, mx.y, z); if(!p || !q) continue; const c = clip(p, q); const l = c ? Math.hypot(c[1][0] - c[0][0], c[1][1] - c[0][1]) : 0;
-      const mid = c ? [(c[0][0] + c[1][0])/2, (c[0][1] + c[1][1])/2] : null, roomy = mid && mid[0] >= 16 && mid[0] <= w - 16;
-      const score = l + (roomy ? 1e4 : 0); if(score > bl + 0.5){ bl = score; best = [p, q, s.y, 'h']; } }
+      const mid = c ? [(c[0][0] + c[1][0])/2, (c[0][1] + c[1][1])/2] : null, roomy = mid && mid[0] >= 4 && mid[0] <= w - 4;   /* המספר נדחף פנימה (spot) — מספיק שהקו בתוך הבמה */
+      /* פינה בשולי המתקן על המסך ולא באמצעו (סקירה, 02/12/2026: בטלפון, כשהמתקן ממלא את הרוחב, הקו נבחר בפינה האחורית שבאמצע — והמספר ישב על המדפים) */
+      const outer = mid && (mid[0] <= bx[0] + 6 || mid[0] >= bx[1] - 6);
+      const score = l + (roomy ? 1e4 : 0) + (outer ? 5e3 : 0); if(score > bl + 0.5){ bl = score; best = [p, q, s.y, 'h']; } }
     L[2] = best; }
   /* המספר (סקירה, 01/12/2026): בטלפון הקו של הגובה נופל בשולי הבמה והמספר לא צויר בכלל, ובריג קיר הוא ישב מתחת ל"＋ תחנה".
      עכשיו נבדקות נקודות לאורך החלק הגלוי של הקו, מהאמצע החוצה — הראשונה שבה התווית כולה בתוך הבמה ולא מתחת לכפתור שעל ההדמיה
