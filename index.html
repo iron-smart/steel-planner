@@ -236,6 +236,56 @@ html.navpush .drawer.nav{z-index:75;box-shadow:none;border-inline-end:1px solid 
 .hc-t b{font-size:13.5px;font-weight:600;line-height:1.3;overflow:hidden;text-overflow:ellipsis;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
 .hc-t small{font-size:12px;color:var(--muted)}
 .hc-p{font-size:13px;font-weight:700;white-space:nowrap;font-variant-numeric:tabular-nums}
+/* שלב 2 (02/12/2026): קירות, פתחים, מבנה, ריצוף, מידות, טקסט, רקע, כלים */
+.hp-wl{fill:transparent;cursor:pointer}
+.hp-wl:hover{fill:rgba(106,159,133,.35)}
+.hp-wl.sel{fill:rgba(106,159,133,.8)}
+.hp-gap{stroke:none}
+.hp-win,.hp-door{fill:none;stroke:#2b2e33;vector-effect:non-scaling-stroke}
+.hp-win{fill:#fff}
+.hp-mir{stroke:#6c9fb5;stroke-linecap:round}
+.hp-ophit{fill:transparent;cursor:grab}
+.hp-op.sel .hp-ophit{fill:rgba(106,159,133,.4)}
+.hp-op.sel .hp-door,.hp-op.sel .hp-win{stroke:#2f7a5a}
+.hp-col{fill:url(#hp-hatch);stroke:#2b2e33;vector-effect:non-scaling-stroke}
+.hp-stairs{fill:#e6e3dc;stroke:#2b2e33;vector-effect:non-scaling-stroke}
+.hp-step{stroke:#55595e;fill:none;vector-effect:non-scaling-stroke}
+.hp-glass{fill:rgba(127,178,200,.55);stroke:#4f8aa3;vector-effect:non-scaling-stroke}
+.hp-fx{cursor:grab}
+.hp-fx.sel > :first-child{stroke:#2f7a5a;stroke-width:3px}
+.hp-zn{stroke:rgba(0,0,0,.35);stroke-dasharray:6 4;stroke-width:1px;vector-effect:non-scaling-stroke;cursor:grab}
+.hp-zn.sel{stroke:#2f7a5a;stroke-dasharray:none;stroke-width:2px}
+.hp-zt{fill:#1d1f22;text-anchor:middle;font-weight:700;pointer-events:none;paint-order:stroke;stroke:rgba(255,255,255,.85);stroke-width:3px;vector-effect:non-scaling-stroke}
+.hp-dm{color:#1f6f8b;cursor:pointer}
+.hp-dm line{stroke-width:1.4px}
+.hp-dm.sel{color:#2f7a5a}
+.hp-nt{fill:#1b1d20;text-anchor:middle;font-weight:600;cursor:grab;paint-order:stroke;stroke:#fff;stroke-width:3px;stroke-linejoin:round;vector-effect:non-scaling-stroke}
+.hp-nt.sel{fill:#2f7a5a}
+.hp-h{fill:#fff;stroke:#2f7a5a;stroke-width:2px;vector-effect:non-scaling-stroke;cursor:move}
+.hp-h.on{fill:#2f7a5a}
+.hp-hs,.hp-hs circle{fill:#2f7a5a;stroke:#fff;stroke-width:1.5px;vector-effect:non-scaling-stroke;cursor:copy}
+.hp-hs path{stroke:#fff;fill:none;vector-effect:non-scaling-stroke}
+.hp-draw{fill:none;stroke:#2f7a5a;stroke-dasharray:8 5;vector-effect:non-scaling-stroke;pointer-events:none}
+.hp-draw.cal{stroke:#c26a1b}
+.hp-dv{fill:#2f7a5a;pointer-events:none}
+.hp-dv.first{fill:#fff;stroke:#2f7a5a;stroke-width:2px;vector-effect:non-scaling-stroke}
+.hp-dl{fill:#2f7a5a;text-anchor:middle;font-weight:700;pointer-events:none;paint-order:stroke;stroke:#fff;stroke-width:3px;vector-effect:non-scaling-stroke}
+.hallplan.tool{cursor:crosshair}
+.hhint{position:absolute;top:10px;inset-inline-end:10px;max-width:min(620px,calc(100% - 210px));z-index:4;display:flex;flex-wrap:wrap;align-items:center;gap:8px;padding:8px 10px;border-radius:12px;background:var(--surface);color:var(--ink);box-shadow:var(--sh2);border:1px solid var(--line-2);font-size:13px;line-height:1.4}
+.hhint .vbtn{box-shadow:none;border:1px solid var(--line-2);background:var(--surface)}
+.hhint input{width:86px;height:32px;border:1px solid var(--line-2);border-radius:8px;background:var(--surface);color:var(--ink);padding:0 6px;font:inherit}
+@media (max-width:760px){.hhint{top:54px;inset-inline:10px;max-width:none}}
+.hsel select{height:32px;border:1px solid var(--line-2);border-radius:8px;background:var(--surface);color:var(--ink);padding:0 6px;font:inherit}
+.hsel .hs-txt input{width:min(260px,52vw)}
+.hsel input[type=range]{width:110px;height:auto;padding:0;border:0}
+.hsel .vbtn[aria-pressed="true"]{background:var(--seg-on);color:var(--seg-on-ink);border-color:transparent}
+.hsel .vbtn:disabled{opacity:.45;cursor:default}
+#m-hfx{width:min(360px,calc(100vw - 24px));max-width:none}
+#m-hfx .hf-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
+#m-hfx .hf-grid button{all:unset;box-sizing:border-box;cursor:pointer;text-align:center;padding:9px 6px;border-radius:10px;border:1px solid var(--line-2);font-size:13.5px;font-weight:600;color:var(--ink)}
+#m-hfx .hf-grid button:hover,#m-hfx .hf-grid button:focus-visible{background:var(--surface-2)}
+#m-hroom #hr-shape button{padding-inline:10px}
+#m-hroom .hint{margin:2px 0 6px;max-width:300px}
 .vseg{display:inline-flex;gap:2px;padding:3px;border-radius:11px;background:rgba(255,255,255,.8);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);box-shadow:0 1px 4px rgba(0,0,0,.12)}
 .vseg button,.vbtn{all:unset;pointer-events:auto;cursor:pointer;box-sizing:border-box;height:32px;padding:0 11px;border-radius:8px;font-size:13.5px;font-weight:600;color:#0b2233;display:inline-flex;align-items:center;gap:6px;white-space:nowrap}
 .vseg button[aria-pressed="true"]{background:#002d48;color:#fff}
@@ -258,6 +308,8 @@ html.navpush .drawer.nav{z-index:75;box-shadow:none;border-inline-end:1px solid 
 .smsg{position:absolute;top:56px;left:50%;transform:translateX(-50%);z-index:6;width:max-content;max-width:calc(100% - 24px);display:flex;align-items:center;gap:12px;background:#061827;color:#fff;border-radius:12px;padding:9px 14px;font-size:13.5px;line-height:1.35;box-shadow:0 6px 20px rgba(0,0,0,.35)}
 .smsg button{all:unset;cursor:pointer;font-weight:700;text-decoration:underline;white-space:nowrap;padding:4px 2px}
 .smsg button:focus-visible{outline:2px solid #fff;outline-offset:2px}
+/* בתוכנית האולם ההודעה יושבת מעל הקיר העליון: היא לא תופסת לחיצות (רק "ביטול" שבה), אחרת גרירת פינה שם נבלעה (hallplantest, 02/12/2026) */
+.cv.hplan .smsg{pointer-events:none}.cv.hplan .smsg button{pointer-events:auto}
 .fsbuy{position:absolute;bottom:14px;left:50%;transform:translateX(-50%);z-index:5;display:flex;align-items:center;gap:14px;background:rgba(255,255,255,.94);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);border-radius:14px;padding:6px 6px 6px 14px;box-shadow:0 6px 24px rgba(0,0,0,.25);color:#0b2233;white-space:nowrap}
 .fsbuy b{font:700 18px var(--f-display);font-variant-numeric:tabular-nums}
 .fsbuy small{display:block;font-size:11.5px;opacity:.75}
@@ -665,6 +717,15 @@ textarea.copy{width:100%;min-height:90px;font:12.5px/1.45 var(--f-body);border:1
 .pd-mini td{padding:1.5px 4px;border-top:1px solid #eef1f3}
 .pd-mini td.q{text-align:left;font-variant-numeric:tabular-nums;white-space:nowrap}
 .pd-mini .sk{font-family:var(--f-mono);font-size:8.3pt;direction:ltr;text-align:right;color:#444;white-space:nowrap}
+/* תוכנית האולם בהדפסה (hallPrintPlan, 02/12/2026): שרטוט וקטורי בקנה מידה, ומקרא של המספרים */
+.pd-plan{border:1px solid #dde3e8;border-radius:8px;padding:8px;margin:0 0 8px;break-inside:avoid}
+.pd-plan .ttl{display:flex;justify-content:space-between;gap:8px;font-weight:700;font-size:10.5pt;margin-bottom:6px}
+.pd-plan .ttl span:last-child{font-variant-numeric:tabular-nums;font-weight:600;color:#333}
+.pd-plan svg{display:block;margin:0 auto;color:#333;font-family:var(--f-body)}
+.pd-psvg .hp-dim text,.pd-psvg .hp-zt,.pd-psvg .hp-nt{stroke:#fff}
+.pd-scale{display:flex;align-items:center;gap:6px;font-size:8.5pt;color:#444;margin:6px 0 2px}
+.pd-scale i{display:inline-block;height:2mm;border:1.2px solid #222;border-top:0}
+.pd-leg th{text-align:right;font-size:8.3pt;color:#555;font-weight:700;padding:1.5px 4px}
 .pd-t{width:100%;border-collapse:collapse;font-size:9.6pt}
 .pd-t th{background:#002d48;color:#fff;font-weight:700;text-align:right;padding:5px 6px;font-size:9pt}
 .pd-t td{padding:4px 6px;border-bottom:1px solid #e3e8ec;vertical-align:top}
@@ -765,11 +826,12 @@ html.sales body{padding-bottom:0}
           <!-- האביזרים מתחת להדמיה — ב-1440×900 מחוץ למסך, ואין שום רמז שהם שם (סוקר, 27/11/2026) -->
           <button type="button" class="dd" id="accBtn" aria-controls="insp">אביזרים<span class="mut" id="accN"></span><svg class="ico chev"><use href="#i-chev"/></svg></button>
         </div>
-        <!-- תכנון אולם (hall.js, 01/12/2026): תוכנית/תלת־ממד, החדר, הוספת מוצר -->
+        <!-- תכנון אולם (hall.js, 01/12/2026 · שלב 2 02/12/2026): תוכנית/תלת־ממד, החדר, הוספת מוצר, הוספת מבנה (דלת, חלון, עמוד, ריצוף, מידה, טקסט, רקע) -->
         <div class="ctl" id="ctl-hall" hidden>
           <div class="seg" id="hview" role="group" aria-label="תצוגה"><button type="button" data-hv="plan" aria-pressed="true">תוכנית</button><button type="button" data-hv="3d" aria-pressed="false">תלת־ממד</button></div>
           <button type="button" class="dd" id="hroomBtn" aria-haspopup="dialog" aria-expanded="false" aria-controls="m-hroom">חדר</button>
           <button type="button" class="btn cta" id="haddBtn" aria-haspopup="dialog" aria-expanded="false" aria-controls="m-hcat">＋ מוצר</button>
+          <button type="button" class="dd" id="hfxBtn" aria-haspopup="dialog" aria-expanded="false" aria-controls="m-hfx">＋ מבנה<svg class="ico chev"><use href="#i-chev"/></svg></button>
         </div>
         <div class="view">
           <div class="cv">
@@ -777,6 +839,8 @@ html.sales body{padding-bottom:0}
             <svg class="dimsvg" id="dimsvg" aria-hidden="true"></svg>
             <svg class="hallplan" id="hallplan" tabindex="0" role="application" aria-label="תוכנית האולם: גוררים מוצר להזזה, R לסיבוב, Delete להסרה" hidden></svg>
             <div class="hsel" id="hsel" hidden></div>
+            <div class="hhint" id="hhint" role="status" hidden></div>
+            <input type="file" id="hbgFile" accept="image/png,image/jpeg,image/webp,application/pdf" hidden>
             <div id="overlay"></div>
             <div id="poplayer"></div>
             <div class="smsg" id="stagemsg" role="status" hidden></div>
@@ -810,11 +874,24 @@ html.sales body{padding-bottom:0}
           <button class="mi" type="button" role="menuitem" data-dims="0"><b>בלי מידות</b><small>ההדמיה בלבד</small></button>
         </div>
         <div class="menu" id="m-hroom" role="dialog" aria-label="מידות החדר" hidden>
+          <div class="mrow"><span>צורה</span><div class="seg" id="hr-shape" role="group" aria-label="צורת החדר"><button type="button" data-sh="rect">מלבן</button><button type="button" data-sh="L">צורת L</button><button type="button" data-sh="draw">שרטוט</button></div></div>
+          <p class="hint" id="hr-note" hidden>חדר בצורה חופשית: רוחב ועומק מותחים את כל הצורה. קיר בודד — בוחרים אותו בתוכנית.</p>
           <div class="mrow"><span>רוחב (ס״מ)</span><input type="number" inputmode="numeric" id="hr-w" min="150" max="5000" step="10"></div>
           <div class="mrow"><span>עומק (ס״מ)</span><input type="number" inputmode="numeric" id="hr-d" min="150" max="5000" step="10"></div>
           <div class="mrow"><span>גובה תקרה (ס״מ)</span><input type="number" inputmode="numeric" id="hr-h" min="200" max="1000" step="10"></div>
           <div class="mrow"><span>עובי קיר (ס״מ)</span><div class="seg" id="hr-t" role="group" aria-label="עובי הקיר"></div></div>
           <div class="mrow"><span>רצפה</span><select id="hr-floor" aria-label="רצפה"></select></div>
+          <div class="mrow"><span>צבע הקירות</span><select id="hr-wc" aria-label="צבע הקירות"></select></div>
+          <div class="mrow"><span>שטח</span><b id="hr-area"></b></div>
+        </div>
+        <div class="menu" id="m-hfx" role="dialog" aria-label="הוספת מבנה" hidden>
+          <div class="hf-grid">
+            <button type="button" data-hf="door">דלת</button><button type="button" data-hf="window">חלון</button><button type="button" data-hf="mirror">מראה</button>
+            <button type="button" data-hf="col">עמוד</button><button type="button" data-hf="colr">עמוד עגול</button><button type="button" data-hf="stairs">מדרגות</button>
+            <button type="button" data-hf="glass">קיר זכוכית</button><button type="button" data-hf="zone">אזור ריצוף</button><button type="button" data-hf="dim">קו מידה</button>
+            <button type="button" data-hf="note">טקסט</button><button type="button" data-hf="bg">תוכנית רקע</button>
+          </div>
+          <p class="hint">דלת, חלון ומראה נכנסים לקיר שנבחר בתוכנית (או לקיר הארוך). פריטי מבנה אינם ברשימת הציוד.</p>
         </div>
         <div class="menu" id="m-hcat" role="dialog" aria-label="הוספת מוצר" hidden>
           <input type="search" id="hc-q" placeholder="חיפוש לפי שם או מק״ט" aria-label="חיפוש מוצר" autocomplete="off">
@@ -3901,7 +3978,7 @@ function renderSummary(t){
   $('addcart').textContent = label; $('mbAdd').textContent = label; $('fsAdd').textContent = label;
   $('addnew').hidden = !editing; $('sumEditing').hidden = !editing;
   [$('addcart'), $('mbAdd'), $('fsAdd')].forEach(b=>{ b.disabled = empty; b.title = empty ? (TAB==='hall' ? 'אין מוצרים באולם' : 'אין מדפים בתכנון') : ''; });
-  $('dims').textContent = TAB==='hall' ? `רוחב ${HALL.w} · עומק ${HALL.d} · תקרה ${HALL.h} ס״מ` : V3.ok ? dimsText(boxDims(V3.dbox)) : '';
+  $('dims').textContent = TAB==='hall' ? hallDimsText() : V3.ok ? dimsText(boxDims(V3.dbox)) : '';
 }
 
 /* ---------- שמירת התכנון: רענון הדף לא מוחק עבודה ---------- */
@@ -4072,6 +4149,8 @@ function addCurrent(asNew){
   const kind = TAB, st = canonDesign(kind, structuredClone(kind==='rig' ? RIG : kind==='hall' ? HALL : S));
   if(kind==='shelf' && !shelfTotal()){ note('אין מדפים בתכנון'); return; }
   if(kind==='hall' && !HALL.items.length){ note('אין מוצרים באולם'); return; }
+  /* מוצר שחוצה קיר (או גדול מהחדר) לא נכנס לסל — האפיון, סעיף 6 (שלב 2, 02/12/2026) */
+  if(kind==='hall' && hallBlocked(HALL)){ note('יש מוצר שחוצה קיר או גדול מהחדר — מזיזים אותו לתוך החדר לפני ההוספה לסל'); return; }
   /* לחיצה כפולה הוסיפה 2 (סוקר, 27/11/2026): אותו עיצוב בתוך חצי שנייה נספר פעם אחת — גם אחרי "עדכון בסל" */
   const key = JSON.stringify(st), now = Date.now();
   if(lastAdd.k === kind + key + asNew && now - lastAdd.t < 500) return;
@@ -4294,7 +4373,7 @@ async function buildPrint(){
       <div class="ttl"><span>${n+1}. ${esc(info.kind)} · ${esc(info.title)}${it.qty > 1 ? ` × ${it.qty}` : ''}</span><span>${t.quote ? 'חלקי ' : ''}${money(t.sum*it.qty)}</span></div>
       <div class="sp">${designLines(it.kind, it.st).map(esc).join('<br>')}${it.dims ? '<br>מידות: ' + esc(dimsText(it.dims)) : ''}</div>
       ${mini}
-      ${anchorNote(it.kind, it.st) ? `<div class="pd-warn"><svg class="ico" aria-hidden="true"><use href="#i-warn"/></svg>${esc(anchorNote(it.kind, it.st))}</div>` : ''}</div></div>`;
+      ${anchorNote(it.kind, it.st) ? `<div class="pd-warn"><svg class="ico" aria-hidden="true"><use href="#i-warn"/></svg>${esc(anchorNote(it.kind, it.st))}</div>` : ''}</div></div>${it.kind==='hall' ? hallPrintPlan(it.st) : ''}`;
   }).join('');
   const L = cartLines();
   let k = 0;
@@ -4482,77 +4561,180 @@ function cartInit(){
   $('acctScrim').onclick = acctClose;
   for(const k of Object.keys(CART.info)){ const f = $('f-' + k); if(!f) continue; f.maxLength = INFO_MAX[k]; f.addEventListener('change', saveInfo); f.addEventListener('input', ()=>clearErr(f.closest('.fld'))); }
 }
-/* ===== תכנון אולם — שלב 1 (01/12/2026) =====
-   רומן: "המטרה היא לבנות מערכת שלנו פנימית באיירון שדומה לfloorplanner" · "מאשר מיגרציה, תתחיל לבנות שלב 1".
-   האפיון: "מסמכי איפיון/תכנון-אולם-אפיון-גרסה-1.md". שלב 1 = חדר מלבני, הנחת מוצרי איירון, תוכנית מלמעלה, תלת־ממד, חוקי קיר וחפיפה,
-   רשימת ציוד ומחיר, סל ושליחה לאיש המכירות.
+/* ===== תכנון אולם — שלב 1 (01/12/2026) · שלב 2 (02/12/2026) =====
+   רומן: "המטרה היא לבנות מערכת שלנו פנימית באיירון שדומה לfloorplanner" · "מאשר מיגרציה, תתחיל לבנות שלב 1" · "תתחיל את שלב 2".
+   האפיון: "מסמכי איפיון/תכנון-אולם-אפיון-גרסה-1.md".
+   שלב 1 = חדר מלבני, הנחת מוצרי איירון, תוכנית מלמעלה, תלת־ממד, חוקי קיר וחפיפה, רשימת ציוד ומחיר, סל ושליחה לאיש המכירות.
+   שלב 2 (האפיון, סעיף 13) = חדר בצורה חופשית (שרטוט נקודה־נקודה, גרירת פינות, פיצול קיר, הקלדת אורך), דלתות, חלונות ומראות על הקירות,
+   עמודים, מדרגות וקיר זכוכית, אזורי ריצוף ובמה, צבע קירות, קווי מידה, טקסט, תוכנית רקע עם כיול בשתי נקודות, ותוכנית וקטורית בהדפסה.
    · הקטלוג (HCAT, hall_data.js) נוצר מ-126 המודלים שיוצאו מ-Floorplanner (hall/catalog.py). רק מוצרי איירון (רומן: "רק מוצרי איירון").
    · המודל של כל מוצר נטען רק כשמניחים אותו (site/hall/m/<key>.json, אותו פורמט של mdl.js); עד אז — קופסה במידות.
    · גלוי רק לצוות שנכנס מהמערכת (רומן, 02/12/2026: "תפרסם אבל כרגע רק שאני בלבד אראה. ורק אחרי השלב הבא"): כניסת צוות =
      "מודל תכנון" בתפריט ה-CRM ⇒ ‎#s=<אסימון>‎ ⇒ planner-login עונה kind:'staff' ⇒ hallEnable (sessApply ב-cart.js).
      נמדד 02/12/2026: רק רומן יכול לפתוח כניסת צוות (admin יחיד, crm.planner בלי שורות). לקוח, ‎?mode=sales‎ ובלי כניסה — אין קטגוריה.
      ‎?hall‎ מ-01/12 כבר לא פותח דבר. ⚠️ זה שער תצוגה בלבד: הקוד והמודלים (site/hall) ציבוריים במאגר — המודלים של איירון (רומן: "המודלים הם שלי").
-   מערכת הצירים: ס״מ. החדר מ-(0,0) עד (w,d) — x ימינה, z "למטה" בתוכנית (כמו ב-three). r = זווית סביב y במעלות, כמו rotation.y. */
+   מערכת הצירים: ס״מ. x ימינה, z "למטה" בתוכנית (כמו ב-three). r = זווית סביב y במעלות, כמו rotation.y.
+   · החדר = מצולע (poly) של פינות הקירות מבפנים, בכיוון אחד (שטח חיובי ב-hArea), ומוזז כך שהמלבן החוסם מתחיל ב-(0,0).
+     w,d = המלבן החוסם — ממשיכים לשמש את המצלמה, את קווי המידה ואת התכנונים של שלב 1 (תכנון בלי poly ⇒ מלבן w×d).
+     קיר i = מ-poly[i] ל-poly[i+1]; n = הנורמל פנימה (לתוך החדר).
+   · פתח (ops) יושב על קיר: מספר הקיר (wl) ומרחק המרכז שלו מתחילת הקיר (at). פיצול קיר ומחיקת פינה מחברים אותו מחדש לפי המקום (hReattach).
+   · תוכנית הרקע (HBG) בזיכרון החלון בלבד: לא בסל, לא בקישור ולא בביטול — תמונה של מגה־בייטים. PDF עוד לא: ה-CSP של האתר לא מאפשר טעינת pdf.js. */
 let HALL_ON = false;                  /* נדלק רק בכניסת צוות (hallEnable) */
 const HALL_BASE = typeof window.HALL_BASE==='string' ? window.HALL_BASE : 'hall/';
 const HK = {}; for(const p of HCAT) HK[p.k] = p;
 /* המק"טים שנשלחים לכניסה (planner-login) כדי לקבל גם את המחירים של מוצרי האולם במחירון של הלקוח — רק בתבנית שהשרת מקבל */
 const HSKUS = [...new Set(HCAT.flatMap(p=>(p.ps || []).map(x=>x[0])))].filter(s=>/^[A-Za-z0-9][A-Za-z0-9-]{0,39}$/.test(s));
 const HSKU_SET = new Set(HSKUS);      /* priceNum (cart.js): מחיר מהשרת נשמר גם למק"ט של האולם שאינו ב-D */
-const HFLOORS = [['rubber', 'גומי שחור', '#3a3d42'], ['grey', 'גומי אפור', '#7a8087'], ['wood', 'פרקט', '#b48c5c'], ['concrete', 'בטון', '#a8a7a2']];
+/* חיפויי רצפה — רשימה סגורה (האפיון, סעיף 3: 108 חומרים ב-Floorplanner מוחלפים ברשימה קצרה) */
+const HFLOORS = [['rubber', 'גומי שחור', '#3a3d42'], ['grey', 'גומי אפור', '#7a8087'], ['wood', 'פרקט', '#b48c5c'], ['concrete', 'בטון', '#a8a7a2'], ['grass', 'דשא סינתטי', '#4f8a3c'], ['tile', 'אריח', '#d9d6cf']];
+const HWCOL = [['white', 'לבן', '#e4e2dd'], ['light', 'אפור בהיר', '#c4c5c2'], ['dark', 'אפור כהה', '#6d7074'], ['black', 'שחור', '#33363a']];
 const HWALLS = [10, 15, 20];          /* עובי הקיר בפרויקטים של איירון ב-Floorplanner: 20 / 10 / 15 (נספר, 01/12/2026) */
 const H_LIM = {w:[150, 5000], d:[150, 5000], h:[200, 1000]};
 const H_SNAP = 10;                    /* ס״מ: קרוב לקיר מזה — נצמד */
 const H_MAX = 200;                    /* מוצרים בתכנון אחד */
-const hallDefault = () => ({v:1, w:800, d:600, h:280, t:15, floor:'rubber', items:[]});
+const H_GRID = 5;                     /* ס״מ: נקודה בשרטוט נצמדת לרשת הזו */
+const H_CAP = {poly:40, zpoly:24, ops:60, fx:60, zones:20, dims:40, notes:40};
+/* דלת 98×220 — "כמעט כל הדלתות 98×220" (1,635 דלתות ב-202 הפרויקטים, האפיון סעיף 3) */
+const HOPS = {door:{n:'דלת', p:'דלתות', w:98, h:220, sill:0}, window:{n:'חלון', p:'חלונות', w:120, h:120, sill:90}, mirror:{n:'מראה', p:'מראות', w:200, h:180, sill:20}};
+const HFX = {col:{n:'עמוד', p:'עמודים', w:40, d:40}, colr:{n:'עמוד עגול', p:'עמודים עגולים', w:40, d:40}, stairs:{n:'מדרגות', p:'מדרגות', w:100, d:250, h:100}, glass:{n:'קיר זכוכית', p:'קירות זכוכית', w:200, d:2}};
+const hRectPoly = (w, d) => [[0, 0], [w, 0], [w, d], [0, d]];
+const hallDefault = () => ({v:2, w:800, d:600, h:280, t:15, floor:'rubber', wc:'white', poly:hRectPoly(800, 600), ops:[], fx:[], zones:[], dims:[], notes:[], items:[]});
 let HALL = hallDefault(), HSEL = null, HVIEW = 'plan';
+/* HX — מה שנבחר בתוכנית כשזה לא מוצר: {t:'wall'|'vtx', i} · {t:'op'|'fx'|'zn'|'dm'|'nt', id} · {t:'zv', id, i} · {t:'bg'}.
+   HTOOL — כלי פעיל: 'draw' (שרטוט חדר) · 'dim' (קו מידה) · 'note' (טקסט) · 'cal' (כיול הרקע). HDRAW — הנקודות שלו. HU — ס״מ לפיקסל בתוכנית */
+let HX = null, HTOOL = null, HDRAW = null, HBG = null, HU = 1, HVB = null;
 const HGEO = {}, HLOAD = {};
 const hNum = (v, a, b, def) => { v = Math.round(+v); return Number.isFinite(v) ? Math.max(a, Math.min(b, v)) : def; };
 const hRot = r => { r = Math.round((+r || 0)*10)/10 % 360; return r < 0 ? r + 360 : r; };
 const hid = () => Math.random().toString(36).slice(2, 9);
+const r1 = v => Math.round(v*10)/10;
+const hFin = v => v!==null && v!=='' && typeof v!=='boolean' && Number.isFinite(+v);
+const hCol = (L, k, i) => (L.find(x=>x[0]===k) || L[0])[i];
+/* טקסט חופשי בתוכנית: בלי תווי בקרה ובלי תווי כיווניות (שמסובבים את התצוגה), עד 60 תווים */
+const H_CTRL = new RegExp('[\\x00-\\x1f\\x7f' + [0x200b, 0x200c, 0x200d, 0x200e, 0x200f, 0x202a, 0x202b, 0x202c, 0x202d, 0x202e, 0x2066, 0x2067, 0x2068, 0x2069].map(c=>String.fromCharCode(c)).join('') + ']', 'g');
+const hText = s => String(s == null ? '' : s).replace(H_CTRL, '').trim().slice(0, 60);
+
+/* ---------- גאומטריה של המצולע ---------- */
+function hArea(P){ let a = 0; for(let i=0;i<P.length;i++){ const p = P[i], q = P[(i+1)%P.length]; a += p[0]*q[1] - q[0]*p[1]; } return a/2; }
+function hWalls(st){ const P = st.poly, n = P.length;
+  return P.map((a, i)=>{ const b = P[(i+1)%n], dx = b[0] - a[0], dz = b[1] - a[1], L = Math.hypot(dx, dz) || 1; return {i, a, b, L, ux:dx/L, uz:dz/L, nx:-dz/L, nz:dx/L}; }); }
+function hSegD(x, z, a, b){ const dx = b[0] - a[0], dz = b[1] - a[1], L2 = dx*dx + dz*dz || 1, t = Math.max(0, Math.min(1, ((x - a[0])*dx + (z - a[1])*dz)/L2));
+  return Math.hypot(x - a[0] - t*dx, z - a[1] - t*dz); }
+function hPIP(P, x, z){ let c = false; for(let i=0, j=P.length-1; i<P.length; j=i++){ const a = P[i], b = P[j]; if((a[1] > z) !== (b[1] > z) && x < (b[0] - a[0])*(z - a[1])/(b[1] - a[1]) + a[0]) c = !c; } return c; }
+function hInPoly(P, x, z, tol){ if(hPIP(P, x, z)) return true; for(let i=0;i<P.length;i++) if(hSegD(x, z, P[i], P[(i+1)%P.length]) <= tol) return true; return false; }
+const hOr = (a, b, c) => (b[0] - a[0])*(c[1] - a[1]) - (b[1] - a[1])*(c[0] - a[0]);
+/* שני קטעים נחתכים — גם נגיעה של קצה בקטע השני נחשבת (פינה שיושבת על קיר אחר = חדר שבור) */
+function hSegX(a, b, c, d){ const d1 = hOr(c, d, a), d2 = hOr(c, d, b), d3 = hOr(a, b, c), d4 = hOr(a, b, d), e = 1e-6;
+  if(((d1 > e && d2 < -e) || (d1 < -e && d2 > e)) && ((d3 > e && d4 < -e) || (d3 < -e && d4 > e))) return true;
+  const on = (p, q, r) => Math.min(p[0], q[0]) - e <= r[0] && r[0] <= Math.max(p[0], q[0]) + e && Math.min(p[1], q[1]) - e <= r[1] && r[1] <= Math.max(p[1], q[1]) + e;
+  return (Math.abs(d1) <= e && on(c, d, a)) || (Math.abs(d2) <= e && on(c, d, b)) || (Math.abs(d3) <= e && on(a, b, c)) || (Math.abs(d4) <= e && on(a, b, d)); }
+/* מצולע תקין: לפחות 3 פינות, כל קיר minE ס״מ לפחות, אין קירות שחוצים זה את זה ואין קיר שחוזר על עצמו (זווית 0). פינה באמצע קיר ישר — מותרת (פיצול) */
+function hSimple(P, minE){ const n = P.length; minE = minE || 20; if(n < 3) return false;
+  for(let i=0;i<n;i++){ const a = P[i], b = P[(i+1)%n]; if(!Number.isFinite(a[0]) || !Number.isFinite(a[1]) || Math.hypot(b[0] - a[0], b[1] - a[1]) < minE) return false; }
+  if(Math.abs(hArea(P)) < minE*minE) return false;
+  for(let i=0;i<n;i++) for(let j=i+2;j<n;j++){ if(i===0 && j===n-1) continue; if(hSegX(P[i], P[(i+1)%n], P[j], P[(j+1)%n])) return false; }
+  for(let i=0;i<n;i++){ const a = P[(i-1+n)%n], b = P[i], c = P[(i+1)%n], ux = b[0] - a[0], uz = b[1] - a[1], vx = c[0] - b[0], vz = c[1] - b[1];
+    if(Math.abs(ux*vz - uz*vx) < 1e-6*Math.hypot(ux, uz)*Math.hypot(vx, vz) && ux*vx + uz*vz < 0) return false; }
+  return true; }
+function hBox(P){ const xs = P.map(p=>p[0]), zs = P.map(p=>p[1]); return [Math.min(...xs), Math.min(...zs), Math.max(...xs), Math.max(...zs)]; }
+function hCentroid(P){ let a = 0, x = 0, z = 0;
+  for(let i=0;i<P.length;i++){ const p = P[i], q = P[(i+1)%P.length], c = p[0]*q[1] - q[0]*p[1]; a += c; x += (p[0] + q[0])*c; z += (p[1] + q[1])*c; }
+  return Math.abs(a) < 1e-9 ? P[0].slice() : [x/(3*a), z/(3*a)]; }
+const hIsRect = st => st.poly.length===4 && hWalls(st).every(w=>Math.abs(w.ux) < 1e-9 || Math.abs(w.uz) < 1e-9);
+const hAreaM = st => Math.abs(hArea(st.poly))/1e4;
+/* נקודה בתוך החדר, קרובה למרכז (בחדר בצורת L מרכז המלבן החוסם יכול להיות בחוץ) */
+function hInner(st){ const c = hCentroid(st.poly); if(hPIP(st.poly, c[0], c[1])) return c;
+  let best = null, bd = 1e18; for(let x=5; x<st.w; x+=10) for(let z=5; z<st.d; z+=10){ const d = (x - c[0])**2 + (z - c[1])**2; if(d < bd && hPIP(st.poly, x, z)){ bd = d; best = [x, z]; } } return best || c; }
+function hNearWall(st, x, z){ let best = null, bd = 1e18; for(const w of hWalls(st)){ const d = hSegD(x, z, w.a, w.b); if(d < bd){ bd = d; best = w; } } return best; }
+/* קו החוץ של הקירות: לכל פינה — החיתוך של שני הקווים שבעובי t מחוץ לקירות (מיטר), עד 4t כדי שזווית חדה לא תשלח חוד לאין־סוף */
+function hOuter(st){ const W = hWalls(st), n = W.length, t = st.t;
+  return W.map((nx, i)=>{ const pv = W[(i-1+n)%n], p = st.poly[i], p1 = [p[0] - pv.nx*t, p[1] - pv.nz*t], p2 = [p[0] - nx.nx*t, p[1] - nx.nz*t], cr = pv.ux*nx.uz - pv.uz*nx.ux;
+    if(Math.abs(cr) < 1e-6) return p2;
+    const s = ((p2[0] - p1[0])*nx.uz - (p2[1] - p1[1])*nx.ux)/cr; let o = [p1[0] + pv.ux*s, p1[1] + pv.uz*s];
+    const dx = o[0] - p[0], dz = o[1] - p[1], L = Math.hypot(dx, dz); if(L > 4*t) o = [p[0] + dx/L*4*t, p[1] + dz/L*4*t];
+    return o; }); }
+
+/* ---------- נרמול: כיוון אחד, והמלבן החוסם מ-(0,0) ---------- */
+function hOrient(st){ if(hArea(st.poly) >= 0) return; const n = st.poly.length, W = hWalls(st);
+  st.poly = st.poly.slice().reverse();
+  /* קיר m הישן (p_m→p_m+1) הוא עכשיו קיר n-2-m, בכיוון ההפוך */
+  for(const o of st.ops){ const L = W[o.wl] ? W[o.wl].L : 0; o.wl = ((n - 2 - o.wl) % n + n) % n; o.at = L - o.at; } }
+function hShift(st){ const P = st.poly, mx = Math.min(...P.map(p=>p[0])), mz = Math.min(...P.map(p=>p[1]));
+  if(Math.abs(mx) > 1e-9 || Math.abs(mz) > 1e-9){ const sh = q => { q[0] = r1(q[0] - mx); q[1] = r1(q[1] - mz); };
+    P.forEach(sh); st.zones.forEach(z=>z.poly.forEach(sh)); st.dims.forEach(d=>{ sh(d.a); sh(d.b); });
+    for(const o of [...st.items, ...st.fx, ...st.notes]){ o.x = r1(o.x - mx); o.z = r1(o.z - mz); }
+    if(st===HALL && HBG){ HBG.x -= mx; HBG.z -= mz; } }
+  st.w = r1(Math.max(...P.map(p=>p[0]))); st.d = r1(Math.max(...P.map(p=>p[1]))); }
+function hNorm(st){ hOrient(st); for(const z of st.zones) if(hArea(z.poly) < 0) z.poly.reverse(); hShift(st); }
+
+/* ---------- פתחים על הקירות ---------- */
+function hOpClamp(st, o){ const w = hWalls(st)[o.wl]; if(!w || w.L < 30) return false;
+  o.w = Math.max(20, Math.min(o.w, Math.floor(w.L - 4))); o.at = r1(Math.max(o.w/2, Math.min(w.L - o.w/2, o.at)));
+  o.h = Math.max(20, Math.min(o.h, st.h - (o.k==='door' ? 0 : 5)));
+  o.sill = o.k==='door' ? 0 : Math.max(0, Math.min(o.sill, st.h - o.h)); return true; }
+function hOpXY(st, o){ const w = hWalls(st)[o.wl]; return w ? [w.a[0] + w.ux*o.at, w.a[1] + w.uz*o.at] : null; }
+const hOpCenters = st => st.ops.map(o=>{ const q = hOpXY(st, o); return q ? [q[0], q[1], o] : null; }).filter(Boolean);
+/* אחרי שינוי בקירות: כל פתח נצמד לקיר הקרוב למקום שבו היה. רחוק מכל קיר (קיר שנמחק) — יורד */
+function hReattach(st, list){ st.ops = [];
+  for(const [x, z, o] of list){ const w = hNearWall(st, x, z); if(!w || hSegD(x, z, w.a, w.b) > st.t + 30) continue;
+    o.wl = w.i; o.at = (x - w.a[0])*w.ux + (z - w.a[1])*w.uz; if(hOpClamp(st, o)) st.ops.push(o); } }
+/* ריבוע הפתיחה של דלת לתוך החדר (רוחב הדלת × רוחב הדלת) — מוצר בתוכו חוסם אותה */
+function hDoorRects(st){ const W = hWalls(st);
+  return st.ops.filter(o=>o.k==='door' && !o.out).map(o=>{ const w = W[o.wl]; if(!w) return null;
+    return {o, C:rectC(w.a[0] + w.ux*o.at + w.nx*o.w/2, w.a[1] + w.uz*o.at + w.nz*o.w/2, o.w, o.w, Math.atan2(-w.uz, w.ux)*180/Math.PI)}; }).filter(Boolean); }
 
 /* ---------- בדיקת תקינות לכל מצב שמגיע מבחוץ (סל, קישור, ביטול) — כמו cleanRig/cleanShelf ---------- */
 function cleanHall(o){
   if(!o || typeof o!=='object' || !Array.isArray(o.items) || o.items.length > H_MAX) return null;
-  const st = {v:1, w:hNum(o.w, ...H_LIM.w, 800), d:hNum(o.d, ...H_LIM.d, 600), h:hNum(o.h, ...H_LIM.h, 280),
-    t: HWALLS.includes(o.t) ? o.t : 15, floor: HFLOORS.some(f=>f[0]===o.floor) ? o.floor : 'rubber', items:[]};
-  const seen = new Set();
+  const h = hNum(o.h, ...H_LIM.h, 280);
+  let poly;
+  if(Array.isArray(o.poly)){
+    if(o.poly.length < 3 || o.poly.length > H_CAP.poly) return null;
+    poly = []; for(const q of o.poly){ if(!Array.isArray(q) || !hFin(q[0]) || !hFin(q[1])) return null; poly.push([r1(+q[0]), r1(+q[1])]); }
+    if(!hSimple(poly)) return null;
+    const b = hBox(poly); if(b[2] - b[0] > H_LIM.w[1] || b[3] - b[1] > H_LIM.d[1] || b[2] - b[0] < 100 || b[3] - b[1] < 100) return null;
+  } else poly = hRectPoly(hNum(o.w, ...H_LIM.w, 800), hNum(o.d, ...H_LIM.d, 600));   /* תכנון של שלב 1: מלבן */
+  const st = {v:2, w:0, d:0, h, t: HWALLS.includes(o.t) ? o.t : 15, floor: HFLOORS.some(f=>f[0]===o.floor) ? o.floor : 'rubber',
+    wc: HWCOL.some(f=>f[0]===o.wc) ? o.wc : 'white', poly, ops:[], fx:[], zones:[], dims:[], notes:[], items:[]};
+  const seen = new Set(), idOf = x => { const id = typeof x.id==='string' && /^[a-z0-9]{1,12}$/.test(x.id) && !seen.has(x.id) ? x.id : hid(); seen.add(id); return id; };
+  const arr = (k, cap) => o[k]==null ? [] : Array.isArray(o[k]) && o[k].length <= cap ? o[k] : null;
+  const ops = arr('ops', H_CAP.ops), fx = arr('fx', H_CAP.fx), zones = arr('zones', H_CAP.zones), dims = arr('dims', H_CAP.dims), notes = arr('notes', H_CAP.notes);
+  if(!ops || !fx || !zones || !dims || !notes) return null;
   for(const x of o.items){
-    if(!x || !own(HK, x.k) || !Number.isFinite(+x.x) || !Number.isFinite(+x.z)) return null;
-    let id = typeof x.id==='string' && /^[a-z0-9]{1,12}$/.test(x.id) && !seen.has(x.id) ? x.id : hid(); seen.add(id);
-    st.items.push({id, k:x.k, x:Math.round(+x.x*10)/10, z:Math.round(+x.z*10)/10, r:hRot(x.r), y:hNum(x.y, 0, st.h, 0)});
+    if(!x || !own(HK, x.k) || !hFin(x.x) || !hFin(x.z)) return null;
+    st.items.push({id:idOf(x), k:x.k, x:r1(+x.x), z:r1(+x.z), r:hRot(x.r), y:hNum(x.y, 0, st.h, 0)});
   }
+  for(const x of ops){ if(!x || !own(HOPS, x.k) || !Number.isInteger(x.wl) || x.wl < 0 || x.wl >= poly.length || !hFin(x.at)) return null; const d = HOPS[x.k];
+    st.ops.push({id:idOf(x), k:x.k, wl:x.wl, at:r1(+x.at), w:hNum(x.w, 20, 2000, d.w), h:hNum(x.h, 20, 1000, d.h), sill:hNum(x.sill, 0, 1000, d.sill), flip:x.flip===true, out:x.out===true}); }
+  for(const x of fx){ if(!x || !own(HFX, x.k) || !hFin(x.x) || !hFin(x.z)) return null; const d = HFX[x.k];
+    st.fx.push({id:idOf(x), k:x.k, x:r1(+x.x), z:r1(+x.z), r:hRot(x.r), w:hNum(x.w, 5, 2000, d.w), d:x.k==='colr' ? hNum(x.w, 5, 2000, d.w) : hNum(x.d, x.k==='glass' ? 1 : 5, 2000, d.d), h:x.k==='stairs' ? hNum(x.h, 20, h, d.h) : 0}); }
+  for(const x of zones){ if(!x || !Array.isArray(x.poly) || x.poly.length < 3 || x.poly.length > H_CAP.zpoly) return null;
+    const P = []; for(const q of x.poly){ if(!Array.isArray(q) || !hFin(q[0]) || !hFin(q[1])) return null; P.push([r1(+q[0]), r1(+q[1])]); }
+    if(!hSimple(P, 10)) return null;
+    st.zones.push({id:idOf(x), poly:P, mat: HFLOORS.some(f=>f[0]===x.mat) ? x.mat : 'grass', raise:hNum(x.raise, 0, 60, 0)}); }
+  for(const x of dims){ if(!x || !Array.isArray(x.a) || !Array.isArray(x.b) || ![x.a[0], x.a[1], x.b[0], x.b[1]].every(hFin)) return null;
+    const a = [r1(+x.a[0]), r1(+x.a[1])], b = [r1(+x.b[0]), r1(+x.b[1])]; if(Math.hypot(b[0] - a[0], b[1] - a[1]) < 5) continue; st.dims.push({id:idOf(x), a, b}); }
+  for(const x of notes){ if(!x || !hFin(x.x) || !hFin(x.z)) return null; const s = hText(x.s); if(!s) continue; st.notes.push({id:idOf(x), x:r1(+x.x), z:r1(+x.z), s}); }
+  hNorm(st);
+  st.ops = st.ops.filter(x=>hOpClamp(st, x));
   st.items.forEach(it=>hClamp(st, it));
   return st;
 }
 
-/* ---------- גאומטריה ---------- */
+/* ---------- גאומטריה של מוצר ---------- */
 const hP = it => HK[it.k];
+function rectC(x, z, w, d, r, pad){ const a = r*Math.PI/180, c = Math.cos(a), s = Math.sin(a), W = w/2 + (pad||0), Dd = d/2 + (pad||0);
+  /* rotation.y של three: x' = x·cos + z·sin, z' = −x·sin + z·cos */
+  return [[-W, -Dd], [W, -Dd], [W, Dd], [-W, Dd]].map(([u, v])=>[x + u*c + v*s, z - u*s + v*c]); }
 /* חצי הרוחב וחצי העומק של המלבן החוסם אחרי הסיבוב */
 function hHalf(it){ const p = hP(it), a = it.r*Math.PI/180, c = Math.abs(Math.cos(a)), s = Math.abs(Math.sin(a));
   return [(p.w*c + p.d*s)/2, (p.w*s + p.d*c)/2]; }
 /* פינות טביעת הרגל על הרצפה (x, z) */
-function hCorners(it, pad){ const p = hP(it), a = it.r*Math.PI/180, c = Math.cos(a), s = Math.sin(a), w = p.w/2 + (pad||0), d = p.d/2 + (pad||0);
-  /* rotation.y של three: x' = x·cos + z·sin, z' = −x·sin + z·cos */
-  return [[-w, -d], [w, -d], [w, d], [-w, d]].map(([x, z])=>[it.x + x*c + z*s, it.z - x*s + z*c]); }
-/* נשאר בתוך החדר. מוצר גדול מהחדר — במרכז (ומסומן) */
-function hClamp(st, it){ const [hx, hz] = hHalf(it);
-  it.x = 2*hx >= st.w ? st.w/2 : Math.max(hx, Math.min(st.w - hx, it.x));
-  it.z = 2*hz >= st.d ? st.d/2 : Math.max(hz, Math.min(st.d - hz, it.z)); }
-/* מוצר קיר: נצמד לקיר הקרוב, הגב לקיר והחזית לחדר. הגב שלו ב-z המינימלי של המודל (hallpack.py), ולכן:
-   קיר עליון (z=0) ⇒ 0° · שמאלי (x=0) ⇒ 90° · תחתון (z=d) ⇒ 180° · ימני (x=w) ⇒ 270° */
-function hWallSnap(st, it){ const p = hP(it), dist = [it.z, it.x, st.d - it.z, st.w - it.x], k = dist.indexOf(Math.min(...dist));
-  it.r = [0, 90, 180, 270][k];
-  if(k===0) it.z = p.d/2; else if(k===2) it.z = st.d - p.d/2; else if(k===1) it.x = p.d/2; else it.x = st.w - p.d/2;
-  hClamp(st, it); }
-/* מוצר רצפה: קרוב לקיר מ-H_SNAP ⇒ צמוד אליו */
-function hSnap(st, it){ const [hx, hz] = hHalf(it);
-  if(it.x - hx < H_SNAP) it.x = hx; else if(st.w - it.x - hx < H_SNAP) it.x = st.w - hx;
-  if(it.z - hz < H_SNAP) it.z = hz; else if(st.d - it.z - hz < H_SNAP) it.z = st.d - hz; }
-function hPlace(st, it){ if(hP(it).lv==='w') hWallSnap(st, it); else { hSnap(st, it); hClamp(st, it); } }
-/* חפיפה בין שני מלבנים מסובבים (ציר מפריד). טולרנס 1 ס״מ — נגיעה אינה חפיפה. pad — מרווח נוסף סביב a (בחיפוש מקום למוצר חדש) */
-function hOverlap(a, b, pad){
-  const A = hCorners(a, pad), B = hCorners(b);
+function hCorners(it, pad){ const p = hP(it); return rectC(it.x, it.z, p.w, p.d, it.r, pad); }
+const fxC = (f, pad) => rectC(f.x, f.z, f.w, f.d, f.r, pad);
+const fxTop = (st, f) => f.k==='stairs' ? Math.min(f.h || 100, st.h) : st.h;
+/* חפיפה בין שני מלבנים מסובבים (ציר מפריד). טולרנס 1 ס״מ — נגיעה אינה חפיפה */
+function sat(A, B){
   for(const P of [A, B]) for(let i=0;i<2;i++){
     const ex = P[i+1][0] - P[i][0], ez = P[i+1][1] - P[i][1], L = Math.hypot(ex, ez) || 1, nx = -ez/L, nz = ex/L;
     const pa = A.map(q=>q[0]*nx + q[1]*nz), pb = B.map(q=>q[0]*nx + q[1]*nz);
@@ -4560,22 +4742,59 @@ function hOverlap(a, b, pad){
   }
   return true;
 }
-/* החוקים (אפיון, סעיף 6): חפיפה · גבוה מהתקרה · גדול מהחדר. מוצר "נערם" (פלטות, משקולות, מדפים שנתלים על מתקן) אינו נבדק בחפיפה */
+/* pad — מרווח נוסף סביב a (בחיפוש מקום למוצר חדש) */
+function hOverlap(a, b, pad){ return sat(hCorners(a, pad), hCorners(b)); }
+/* נקודה בתוך מלבן (פינות בסדר של rectC), במרחק m לפחות מהשפה */
+function cvxIn(C, x, z, m){ for(let i=0;i<4;i++){ const a = C[i], b = C[(i+1)%4], L = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1; if(hOr(a, b, [x, z])/L < m) return false; } return true; }
+/* המלבן כולו בתוך החדר: כל הפינות שלו בפנים, ואף פינה של החדר לא חודרת לתוכו (פינה פנימית של חדר בצורת L) */
+function hRectIn(st, C){ const P = st.poly; for(const q of C) if(!hInPoly(P, q[0], q[1], 0.6)) return false; for(const v of P) if(cvxIn(C, v[0], v[1], 0.6)) return false; return true; }
+/* במה: מוצר רצפה שהמרכז שלו על אזור מוגבה — עומד בגובה הבמה */
+function hRaise(st, x, z){ let r = 0; for(const zn of st.zones) if(zn.raise > 0 && hPIP(zn.poly, x, z)) r = Math.max(r, zn.raise); return r; }
+const hBase = (st, it) => it.y + (hP(it).lv==='w' ? 0 : hRaise(st, it.x, it.z));
+/* נשאר בתוך המלבן החוסם של החדר. מוצר גדול מהחדר — במרכז (ומסומן) */
+function hClamp(st, it){ const [hx, hz] = hHalf(it);
+  it.x = 2*hx >= st.w ? st.w/2 : Math.max(hx, Math.min(st.w - hx, it.x));
+  it.z = 2*hz >= st.d ? st.d/2 : Math.max(hz, Math.min(st.d - hz, it.z)); }
+/* מוצר קיר: נצמד לקיר הקרוב, הגב לקיר והחזית לחדר. הגב שלו ב-z המינימלי של המודל (hallpack.py), ולכן r = atan2(n) של הקיר:
+   במלבן — קיר עליון ⇒ 0° · שמאלי ⇒ 90° · תחתון ⇒ 180° · ימני ⇒ 270° (כמו בשלב 1), ובחדר חופשי — כל זווית */
+function hWallSnap(st, it){ const p = hP(it), w = hNearWall(st, it.x, it.z); if(!w) return;
+  let s = (it.x - w.a[0])*w.ux + (it.z - w.a[1])*w.uz; s = w.L <= p.w ? w.L/2 : Math.max(p.w/2, Math.min(w.L - p.w/2, s));
+  it.x = r1(w.a[0] + w.ux*s + w.nx*p.d/2); it.z = r1(w.a[1] + w.uz*s + w.nz*p.d/2);
+  it.r = hRot(Math.atan2(w.nx, w.nz)*180/Math.PI); }
+/* מוצר רצפה: קרוב לקיר מ-H_SNAP ⇒ צמוד אליו; חודר לקיר ⇒ נדחף חזרה. רק קיר שהמוצר "מולו" (ההיטל שלו על הקיר חופף לקיר) */
+function hSnap(st, it){ const p = hP(it), big = Math.max(p.w, p.d), W = hWalls(st);
+  for(let k=0;k<2;k++) for(const w of W){ const C = hCorners(it), ss = C.map(q=>(q[0] - w.a[0])*w.ux + (q[1] - w.a[1])*w.uz);
+    if(Math.max(...ss) <= 1 || Math.min(...ss) >= w.L - 1) continue;
+    const m = Math.min(...C.map(q=>(q[0] - w.a[0])*w.nx + (q[1] - w.a[1])*w.nz));
+    if(m < H_SNAP && m > -big){ it.x -= w.nx*m; it.z -= w.nz*m; } } }
+function hPlace(st, it){ if(hP(it).lv==='w') hWallSnap(st, it); else { hSnap(st, it); hClamp(st, it); } }
+
+/* ---------- החוקים (אפיון, סעיף 6) ----------
+   חפיפה · גבוה מהתקרה (כולל במה) · גדול מהחדר · חוצה קיר · על עמוד/מבנה · חוסם דלת · מוצר קיר על דלת או חלון.
+   מוצר "נערם" (פלטות, משקולות, מדפים שנתלים על מתקן) אינו נבדק בחפיפה בין מוצרים */
 function hallCheck(st){
   st = st || HALL; const bad = {}, add = (id, k)=>{ (bad[id] = bad[id] || new Set()).add(k); };
-  const its = st.items;
-  for(const it of its){ const p = hP(it), [hx, hz] = hHalf(it);
-    if(it.y + p.h > st.h + 0.5) add(it.id, 'tall');
-    if(2*hx > st.w + 0.5 || 2*hz > st.d + 0.5) add(it.id, 'big'); }
-  for(let i=0;i<its.length;i++) for(let j=i+1;j<its.length;j++){ const a = its[i], b = its[j], pa = hP(a), pb = hP(b);
+  const its = st.items, fxs = st.fx.map(f=>({C:fxC(f), h:fxTop(st, f)})), doors = hDoorRects(st), base = new Map(its.map(it=>[it.id, hBase(st, it)]));
+  for(const it of its){ const p = hP(it), [hx, hz] = hHalf(it), C = hCorners(it), b0 = base.get(it.id);
+    if(b0 + p.h > st.h + 0.5) add(it.id, 'tall');
+    if(2*hx > st.w + 0.5 || 2*hz > st.d + 0.5) add(it.id, 'big'); else if(!hRectIn(st, C)) add(it.id, 'out');
+    for(const x of fxs) if(b0 < x.h - 1 && sat(C, x.C)){ add(it.id, 'fx'); break; }
+    for(const dr of doors) if(b0 < dr.o.h - 1 && sat(C, dr.C)){ add(it.id, 'door'); break; }
+    if(p.lv==='w'){ const w = hNearWall(st, it.x, it.z), s = w ? (it.x - w.a[0])*w.ux + (it.z - w.a[1])*w.uz : 0;
+      if(w) for(const o of st.ops){ if(o.wl!==w.i || o.k==='mirror') continue; const lo = o.k==='door' ? 0 : o.sill;
+        if(Math.abs(s - o.at) < (p.w + o.w)/2 - 1 && b0 < lo + o.h - 1 && b0 + p.h > lo + 1){ add(it.id, 'op'); break; } } }
+  }
+  for(let i=0;i<its.length;i++) for(let j=i+1;j<its.length;j++){ const a = its[i], b = its[j], pa = hP(a), pb = hP(b), ya = base.get(a.id), yb = base.get(b.id);
     if(pa.lv==='s' || pb.lv==='s') continue;
-    if(a.y >= b.y + pb.h - 1 || b.y >= a.y + pa.h - 1) continue;      /* זה מעל זה (מוצר קיר מעל ספסל) */
+    if(ya >= yb + pb.h - 1 || yb >= ya + pa.h - 1) continue;      /* זה מעל זה (מוצר קיר מעל ספסל) */
     if(hOverlap(a, b)){ add(a.id, 'overlap'); add(b.id, 'overlap'); } }
   return bad;
 }
-const H_WHY = {overlap:'חופף למוצר אחר', tall:'גבוה מהתקרה', big:'גדול מהחדר'};
+const H_WHY = {overlap:'חופף למוצר אחר', tall:'גבוה מהתקרה', big:'גדול מהחדר', out:'חוצה קיר', fx:'על עמוד או מבנה', door:'חוסם דלת', op:'על דלת או חלון'};
+/* מוצר שחוצה קיר לא נכנס לסל (האפיון, סעיף 6). שאר הסימונים — מוסברים ולא חוסמים */
+const hallBlocked = st => Object.values(hallCheck(st)).some(s=>s.has('out') || s.has('big'));
 
-/* ---------- רשימת הציוד: שורה לכל מק"ט בפריוריטי, עם כמות ---------- */
+/* ---------- רשימת הציוד: שורה לכל מק"ט בפריוריטי, עם כמות. פריטי מבנה (דלת, עמוד, ריצוף) אינם ברשימה ---------- */
 function hallParts(st){
   st = st || HALL; const m = [], add = (sku, name, q, img, note)=>{ const r = m.find(x=>x.sku===sku && x.name===name); if(r) r.q += q; else m.push(Object.assign({sku, name, q, img}, note ? {note} : {})); };
   for(const it of st.items){ const p = hP(it), img = HALL_BASE + 'i/' + p.k + '.jpg';
@@ -4585,33 +4804,50 @@ function hallParts(st){
   return m;
 }
 function hallInfo(st){
-  st = st || HALL; const n = st.items.length, a = st.w*st.d/1e4;
-  return {kind:'תכנון אולם' + RLM, title: (n ? cnt(n, 'מוצר אחד', 'מוצרים') : 'אולם ריק') + ' · ' + fmtM(st.w) + '×' + fmtM(st.d) + ' מ׳',
-    spec: [`שטח ${a.toFixed(1)} מ״ר`, `תקרה ${st.h} ס״מ`, (HFLOORS.find(f=>f[0]===st.floor) || HFLOORS[0])[1]].join(' · ')};
+  st = st || HALL; const n = st.items.length, a = hAreaM(st);
+  return {kind:'תכנון אולם' + RLM, title: (n ? cnt(n, 'מוצר אחד', 'מוצרים') : 'אולם ריק') + ' · ' + (hIsRect(st) ? fmtM(st.w) + '×' + fmtM(st.d) + ' מ׳' : a.toFixed(1) + ' מ״ר'),
+    spec: [`שטח ${a.toFixed(1)} מ״ר`, `תקרה ${st.h} ס״מ`, hCol(HFLOORS, st.floor, 1)].join(' · ')};
 }
 const fmtM = cm => (cm/100).toFixed(cm % 100 ? (cm % 10 ? 2 : 1) : 0);
 function hallLines(st){
-  st = st || HALL; const bad = hallCheck(st), out = [`חדר ${st.w}×${st.d} ס״מ (פנים), תקרה ${st.h} ס״מ, קירות ${st.t} ס״מ · רצפה: ${(HFLOORS.find(f=>f[0]===st.floor) || HFLOORS[0])[1]}`];
+  st = st || HALL; const bad = hallCheck(st), W = hWalls(st), floor = hCol(HFLOORS, st.floor, 1), wc = hCol(HWCOL, st.wc, 1);
+  const out = [hIsRect(st) ? `חדר ${st.w}×${st.d} ס״מ (פנים), תקרה ${st.h} ס״מ, קירות ${st.t} ס״מ · רצפה: ${floor}${st.wc!=='white' ? ' · קירות: ' + wc : ''}`
+    : `חדר בצורה חופשית: ${W.length} קירות (${W.map(w=>Math.round(w.L)).join(' · ')} ס״מ), שטח ${hAreaM(st).toFixed(1)} מ״ר, תקרה ${st.h} ס״מ, קירות ${st.t} ס״מ · רצפה: ${floor}${st.wc!=='white' ? ' · קירות: ' + wc : ''}`];
+  const os = Object.keys(HOPS).map(k=>{ const L = st.ops.filter(o=>o.k===k); return L.length ? `${HOPS[k].p} ${L.length} (${[...new Set(L.map(o=>o.w + '×' + o.h))].join(', ')})` : ''; }).filter(Boolean);
+  if(os.length) out.push(os.join(' · '));
+  const fs = Object.keys(HFX).map(k=>{ const L = st.fx.filter(f=>f.k===k); return L.length ? `${HFX[k].p} ${L.length}` : ''; }).filter(Boolean);
+  if(fs.length) out.push(fs.join(' · '));
+  if(st.zones.length) out.push('אזורי ריצוף: ' + st.zones.map(z=>`${hCol(HFLOORS, z.mat, 1)} ${(Math.abs(hArea(z.poly))/1e4).toFixed(1)} מ״ר${z.raise ? ` (במה ${z.raise} ס״מ)` : ''}`).join(' · '));
   const by = new Map(); for(const it of st.items){ const p = hP(it); by.set(p.k, (by.get(p.k) || 0) + 1); }
   for(const [k, q] of by){ const p = HK[k]; out.push(`${p.n} (${p.sku})${q > 1 ? ' ×' + q : ''} · ${Math.round(p.w)}×${Math.round(p.d)}×${Math.round(p.h)} ס״מ${p.ps ? '' : ' · מק״ט לבדיקה'}`); }
+  if(st.notes.length) out.push('הערות בתוכנית: ' + st.notes.map(n=>n.s).join(' · '));
   const nb = Object.keys(bad).length; if(nb) out.push(`⚠ ${cnt(nb, 'מוצר אחד מסומן', 'מוצרים מסומנים')}: ` + [...new Set(Object.values(bad).flatMap(s=>[...s]))].map(k=>H_WHY[k]).join(', '));
   return out;
 }
+/* השורה מתחת להדמיה (ui.js) */
+function hallDimsText(){ return hIsRect(HALL) ? `רוחב ${HALL.w} · עומק ${HALL.d} · תקרה ${HALL.h} ס״מ` : `${hWalls(HALL).length} קירות · שטח ${hAreaM(HALL).toFixed(1)} מ״ר · תקרה ${HALL.h} ס״מ`; }
 
-/* ---------- הוספה ---------- */
-/* מקום פנוי: סורקים את החדר ברשת של 10 ס״מ מהמרכז החוצה, עם 40 ס״מ מעבר סביב המוצר; אין — בלי המעבר; אין גם כך — המרכז (ויסומן כחופף) */
+/* ---------- הוספת מוצר ---------- */
+/* מקום פנוי: סורקים את החדר ברשת של 10 ס״מ מהמרכז החוצה, עם 40 ס״מ מעבר סביב המוצר; אין — בלי המעבר; אין גם כך — המרכז (ויסומן כחופף).
+   פנוי = בתוך החדר, לא על מוצר אחר, לא על עמוד/מבנה ולא בפתיחה של דלת */
+function hFree(st, t, pad){
+  const p = hP(t); hPlace(st, t); if(!hRectIn(st, hCorners(t))) return false;
+  const C = hCorners(t, pad), b0 = hBase(st, t);
+  if(st.items.some(o=>{ const q = hP(o), bo = hBase(st, o); return q.lv!=='s' && p.lv!=='s' && !(b0 >= bo + q.h - 1 || bo >= b0 + p.h - 1) && sat(C, hCorners(o)); })) return false;
+  if(st.fx.some(f=>sat(C, fxC(f))) || hDoorRects(st).some(d=>sat(C, d.C))) return false;
+  return true;
+}
 function hallAdd(k){
   const p = HK[k]; if(!p) return;
   if(HALL.items.length >= H_MAX){ note(`אפשר להניח עד ${H_MAX} מוצרים בתכנון אחד`); return; }
-  const it = {id:hid(), k, x:HALL.w/2, z:HALL.d/2, r:0, y: p.lv==='w' && p.h < 150 ? Math.max(0, Math.min(HALL.h - p.h, 180 - p.h)) : 0};
-  const free = (t, pad) => { hPlace(HALL, t); return !HALL.items.some(o=>{ const q = hP(o); return q.lv!=='s' && p.lv!=='s' && !(t.y >= o.y + q.h - 1 || o.y >= t.y + p.h - 1) && hOverlap(t, o, pad); }); };
-  let ok = free(it, 40);
+  const c = hInner(HALL), it = {id:hid(), k, x:c[0], z:c[1], r:0, y: p.lv==='w' && p.h < 150 ? Math.max(0, Math.min(HALL.h - p.h, 180 - p.h)) : 0};
+  let ok = hFree(HALL, it, 40);
   if(!ok){ const cand = [];
-    for(let x=0; x<=HALL.w; x+=10) for(let z=0; z<=HALL.d; z+=10) cand.push([x, z, Math.hypot(x - HALL.w/2, z - HALL.d/2)]);
+    for(let x=0; x<=HALL.w; x+=10) for(let z=0; z<=HALL.d; z+=10) if(hInPoly(HALL.poly, x, z, 1)) cand.push([x, z, Math.hypot(x - c[0], z - c[1])]);
     cand.sort((a, b)=>a[2] - b[2]);
-    for(const pad of [40, 0]){ for(const [x, z] of cand){ const t = Object.assign({}, it, {x, z}); if(free(t, pad)){ Object.assign(it, t); ok = true; break; } } if(ok) break; }
-    if(!ok){ it.x = HALL.w/2; it.z = HALL.d/2; hPlace(HALL, it); } }
-  HALL.items.push(it); HSEL = it.id; hallLoad(k);
+    for(const pad of [40, 0]){ for(const [x, z] of cand){ const t = Object.assign({}, it, {x, z}); if(hFree(HALL, t, pad)){ Object.assign(it, t); ok = true; break; } } if(ok) break; }
+    if(!ok){ it.x = c[0]; it.z = c[1]; hPlace(HALL, it); } }
+  HALL.items.push(it); HSEL = it.id; HX = null; hallLoad(k);
   closeMenu(); render(); note(ok ? `נוסף: ${p.n}` : `נוסף: ${p.n} — אין מקום פנוי, וחופף למוצר אחר`);
 }
 function hallRemove(id){ const i = HALL.items.findIndex(x=>x.id===id); if(i < 0) return; const p = hP(HALL.items[i]); HALL.items.splice(i, 1); if(HSEL===id) HSEL = null; render(); note(`הוסר: ${p.n}`, true); }
@@ -4620,6 +4856,135 @@ function hallRotate(id, by){ const it = HALL.items.find(x=>x.id===id); if(!it) r
   if(p.lv==='w'){ note('מוצר קיר מסתובב עם הקיר — גוררים אותו לקיר אחר'); return; }
   it.r = hRot(it.r + by); hPlace(HALL, it); render(); }
 const hSel = () => HALL.items.find(x=>x.id===HSEL) || null;
+
+/* ---------- מבנה: פתחים, עמודים, אזורי ריצוף ---------- */
+function hxSelect(t, id, i){ HX = {t, id, i}; HSEL = null; }
+function hxObj(){ if(!HX) return null; const L = {op:HALL.ops, fx:HALL.fx, zn:HALL.zones, zv:HALL.zones, dm:HALL.dims, nt:HALL.notes}[HX.t]; return L ? L.find(o=>o.id===HX.id) || null : null; }
+function hallAddOp(k){ const d = HOPS[k]; if(HALL.ops.length >= H_CAP.ops){ note(`אפשר עד ${H_CAP.ops} פתחים`); return; }
+  const W = hWalls(HALL), w = HX && HX.t==='wall' && W[HX.i] ? W[HX.i] : W.reduce((a, b)=>b.L > a.L ? b : a);
+  const o = {id:hid(), k, wl:w.i, at:w.L/2, w:Math.min(d.w, Math.floor(w.L - 4)), h:d.h, sill:d.sill, flip:false, out:false};
+  const busy = HALL.ops.filter(x=>x.wl===w.i), fits = at => busy.every(x=>Math.abs(x.at - at) >= (x.w + o.w)/2 + 5);
+  if(!fits(o.at)){ let best = null; for(let s = o.w/2 + 5; s <= w.L - o.w/2 - 5; s += 5) if(fits(s) && (best===null || Math.abs(s - w.L/2) < Math.abs(best - w.L/2))) best = s; if(best!==null) o.at = best; }
+  if(!hOpClamp(HALL, o)){ note('הקיר קצר מדי לפתח'); return; }
+  HALL.ops.push(o); hxSelect('op', o.id); HVIEW = 'plan'; closeMenu(); render(); note(`נוסף: ${d.n} — גוררים לאורך הקירות`);
+}
+function hallAddFx(k){ const d = HFX[k]; if(HALL.fx.length >= H_CAP.fx){ note(`אפשר עד ${H_CAP.fx} פריטי מבנה`); return; }
+  const c = hInner(HALL), f = {id:hid(), k, x:r1(c[0]), z:r1(c[1]), r:0, w:d.w, d:d.d, h:d.h || 0};
+  const free = g => hRectIn(HALL, fxC(g)) && !HALL.items.some(it=>hP(it).lv!=='s' && sat(fxC(g, 20), hCorners(it))) && !HALL.fx.some(x=>sat(fxC(g, 20), fxC(x)));
+  if(!free(f)){ const cand = []; for(let x=0; x<=HALL.w; x+=10) for(let z=0; z<=HALL.d; z+=10) cand.push([x, z, Math.hypot(x - c[0], z - c[1])]);
+    cand.sort((a, b)=>a[2] - b[2]); for(const [x, z] of cand){ if(free(Object.assign({}, f, {x, z}))){ f.x = x; f.z = z; break; } } }
+  HALL.fx.push(f); hxSelect('fx', f.id); HVIEW = 'plan'; closeMenu(); render(); note(`נוסף: ${d.n} — גוררים למקום`);
+}
+function hallAddZone(){ if(HALL.zones.length >= H_CAP.zones){ note(`אפשר עד ${H_CAP.zones} אזורי ריצוף`); return; }
+  const c = hInner(HALL), s = Math.max(60, Math.min(200, HALL.w/2, HALL.d/2))/2, x = r1(c[0]), z = r1(c[1]);
+  const zn = {id:hid(), poly:[[x - s, z - s], [x + s, z - s], [x + s, z + s], [x - s, z + s]], mat:'grass', raise:0};
+  HALL.zones.push(zn); hxSelect('zn', zn.id); HVIEW = 'plan'; closeMenu(); render(); note('נוסף אזור ריצוף — גוררים אותו, ואת הפינות שלו לצורה');
+}
+function hxRemove(){ if(!HX) return; const t = HX.t;
+  if(t==='vtx'){ hDelVertex(HX.i); return; }
+  if(t==='zv'){ const z = hxObj(); if(!z || z.poly.length <= 3){ note('לאזור צריכות להישאר שלוש פינות לפחות'); return; }
+    const P = z.poly.filter((_, i)=>i!==HX.i); if(!hSimple(P, 10)){ note('אי אפשר למחוק את הפינה — הצורה תישבר'); return; } z.poly = P; HX = {t:'zn', id:z.id}; render(); return; }
+  if(t==='wall') return;
+  if(t==='bg'){ hBgDrop(); return; }
+  const key = {op:'ops', fx:'fx', zn:'zones', dm:'dims', nt:'notes'}[t], arr = HALL[key], i = arr.findIndex(o=>o.id===HX.id); if(i < 0) return;
+  const o = arr[i], name = t==='op' ? HOPS[o.k].n : t==='fx' ? HFX[o.k].n : t==='zn' ? 'אזור ריצוף' : t==='dm' ? 'קו מידה' : 'טקסט';
+  arr.splice(i, 1); HX = null; render(); note(`הוסר: ${name}`, true);
+}
+
+/* ---------- עריכת החדר ---------- */
+/* מחליפים את מצולע החדר. how='keep' — אותם קירות (גרירת פינה, אורך קיר): הפתחים נשארים על הקיר שלהם.
+   אחרת (פיצול, מחיקת פינה, צורה מוכנה, שרטוט) — כל פתח נצמד לקיר הקרוב למקום שבו היה. מוצר קיר נצמד שוב לקיר הקרוב */
+function hSetPoly(P, how){ P = P.map(q=>[r1(q[0]), r1(q[1])]);
+  if(P.length > H_CAP.poly || !hSimple(P)) return false;
+  const b = hBox(P); if(b[2] - b[0] > H_LIM.w[1] || b[3] - b[1] > H_LIM.d[1] || b[2] - b[0] < 100 || b[3] - b[1] < 100) return false;
+  const cs = how==='keep' ? null : hOpCenters(HALL);
+  HALL.poly = P; hOrient(HALL);
+  if(cs) hReattach(HALL, cs); else HALL.ops = HALL.ops.filter(o=>hOpClamp(HALL, o));
+  for(const z of HALL.zones) if(hArea(z.poly) < 0) z.poly.reverse();
+  hShift(HALL);
+  HALL.items.forEach(it=>{ if(hP(it).lv==='w') hWallSnap(HALL, it); });
+  return true; }
+function hSplitWall(i, pt){ const w = hWalls(HALL)[i]; if(!w) return;
+  let s = pt ? (pt[0] - w.a[0])*w.ux + (pt[1] - w.a[1])*w.uz : w.L/2; s = Math.round(s/H_GRID)*H_GRID;
+  if(s < 20 || s > w.L - 20){ note('הקיר קצר מדי לפיצול'); return; }
+  if(HALL.poly.length >= H_CAP.poly){ note(`אפשר עד ${H_CAP.poly} פינות`); return; }
+  const P = HALL.poly.map(q=>q.slice()); P.splice(i + 1, 0, [w.a[0] + w.ux*s, w.a[1] + w.uz*s]);
+  if(!hSetPoly(P)){ note('אי אפשר לפצל כאן'); return; }
+  HX = {t:'vtx', i:i + 1}; HSEL = null; render(); note('נוספה פינה — גוררים אותה לצורת הקיר', true); }
+function hDelVertex(i){ if(HALL.poly.length <= 3){ note('לחדר צריכות להישאר שלוש פינות לפחות'); return; }
+  const P = HALL.poly.filter((_, j)=>j!==i); if(!hSetPoly(P)){ note('אי אפשר למחוק את הפינה — הקירות ייחתכו'); return; }
+  HX = null; render(); note('הפינה נמחקה', true); }
+/* אורך קיר מוקלד: סוף הקיר והקיר שאחריו זזים יחד בכיוון הקיר — במלבן זה מרחיב את החדר והקיר הבא נשאר ישר */
+function hWallLen(i, L){ const W = hWalls(HALL), w = W[i], n = HALL.poly.length; if(!w) return;
+  L = hNum(L, 30, 5000, Math.round(w.L)); const dl = L - w.L; if(Math.abs(dl) < 0.05) return;
+  const P = HALL.poly.map(q=>q.slice()), mv = j => { P[j] = [P[j][0] + w.ux*dl, P[j][1] + w.uz*dl]; };
+  mv((i + 1)%n); if(n > 3) mv((i + 2)%n);
+  if(!hSetPoly(P, 'keep')){ note('האורך הזה שובר את החדר — הקירות ייחתכו'); render(); return; }
+  render(); }
+/* מידות החדר מהתפריט: המצולע נמתח לרוחב/לעומק החדשים. פתח נשאר באותו מקום יחסי על הקיר שלו */
+function hScale(kx, kz){ const W0 = hWalls(HALL), P = HALL.poly.map(q=>[q[0]*kx, q[1]*kz]);
+  if(!hSimple(P)){ note('במידה הזו קיר בחדר קצר מ-20 ס״מ'); return false; }
+  const rel = HALL.ops.map(o=>[o, W0[o.wl] ? o.at/W0[o.wl].L : 0.5]);
+  HALL.poly = P.map(q=>[r1(q[0]), r1(q[1])]); const W1 = hWalls(HALL);
+  for(const [o, f] of rel) if(W1[o.wl]) o.at = W1[o.wl].L*f;
+  HALL.ops = HALL.ops.filter(o=>hOpClamp(HALL, o)); hShift(HALL); return true; }
+function hShape(k){ const w = HALL.w, d = HALL.d, s = v => Math.round(v/10)*10;
+  const P = k==='L' ? [[0, 0], [w, 0], [w, s(d/2)], [s(w/2), s(d/2)], [s(w/2), d], [0, d]] : hRectPoly(w, d);
+  if(!hSetPoly(P)){ note('אי אפשר ליצור את הצורה הזו'); return; }
+  HX = null; HALL.items.forEach(it=>hPlace(HALL, it)); closeMenu(); render(); note(k==='L' ? 'החדר בצורת L — גוררים פינות לשינוי' : 'החדר מלבני', true); }
+
+/* ---------- כלים בתוכנית: שרטוט חדר, קו מידה, טקסט, כיול הרקע ---------- */
+function hToolStart(k){ HTOOL = k; HDRAW = {pts:[], cur:null}; HX = k==='cal' ? {t:'bg'} : null; HSEL = null; HVIEW = 'plan'; closeMenu();
+  if(k==='draw'){ const B = hallBounds(HALL, true), cx = (B[0] + B[2])/2, cz = (B[1] + B[3])/2, hw = Math.max(B[2] - B[0], 600)*0.75, hd = Math.max(B[3] - B[1], 450)*0.75; HDRAW.vb = [cx - hw, cz - hd, cx + hw, cz + hd]; }
+  render(); const s = $('hallplan'); if(s) s.focus({preventScroll:true}); }
+function hToolEnd(){ HTOOL = null; HDRAW = null; render(); }
+/* הצמדה של נקודה: לפינה קיימת (10 פיקסלים), אחרת לרשת של 5 ס״מ, ולאותו x/z של פינה קיימת (קיר ישר) */
+function hSnapPt(p, ref){ const tol = 10*HU;
+  for(const q of ref) if(Math.hypot(q[0] - p[0], q[1] - p[1]) < tol) return [q[0], q[1]];
+  let x = Math.round(p[0]/H_GRID)*H_GRID, z = Math.round(p[1]/H_GRID)*H_GRID, bx = tol, bz = tol;
+  for(const q of ref){ if(Math.abs(q[0] - p[0]) < bx){ bx = Math.abs(q[0] - p[0]); x = q[0]; } if(Math.abs(q[1] - p[1]) < bz){ bz = Math.abs(q[1] - p[1]); z = q[1]; } }
+  return [x, z]; }
+const hRefPts = () => HALL.poly.concat(...HALL.zones.map(z=>z.poly), ...HALL.fx.map(f=>fxC(f)), HALL.dims.flatMap(d=>[d.a, d.b]));
+function hDrawEnd(){ const pts = []; for(const q of HDRAW.pts) if(!pts.length || Math.hypot(q[0] - pts[pts.length-1][0], q[1] - pts[pts.length-1][1]) >= 10) pts.push(q);
+  while(pts.length > 3 && Math.hypot(pts[0][0] - pts[pts.length-1][0], pts[0][1] - pts[pts.length-1][1]) < 10) pts.pop();
+  if(pts.length < 3){ note('צריך לפחות שלוש פינות'); return; }
+  if(!hSetPoly(pts)){ note('הקירות חוצים זה את זה, או שקיר קצר מ-20 ס״מ — מתקנים את הנקודות'); return; }
+  HTOOL = null; HDRAW = null; HX = null; HALL.items.forEach(it=>hPlace(HALL, it)); render(); note(`החדר שורטט: ${hWalls(HALL).length} קירות, ${hAreaM(HALL).toFixed(1)} מ״ר`, true); }
+function hToolClick(p){
+  if(HTOOL==='draw'){ const q = hSnapPt(p, HDRAW.pts.concat(HALL.poly));
+    if(HDRAW.pts.length >= 3 && Math.hypot(q[0] - HDRAW.pts[0][0], q[1] - HDRAW.pts[0][1]) < 12*HU){ hDrawEnd(); return; }
+    if(HDRAW.pts.length >= H_CAP.poly){ note(`אפשר עד ${H_CAP.poly} פינות`); return; }
+    HDRAW.pts.push(q); hallPlan(); return; }
+  if(HTOOL==='dim'){ const q = hSnapPt(p, hRefPts()); HDRAW.pts.push(q);
+    if(HDRAW.pts.length===2){ const [a, b] = HDRAW.pts; if(Math.hypot(b[0] - a[0], b[1] - a[1]) < 5){ HDRAW.pts.pop(); return; }
+      if(HALL.dims.length >= H_CAP.dims){ note(`אפשר עד ${H_CAP.dims} קווי מידה`); hToolEnd(); return; }
+      const dm = {id:hid(), a, b}; HALL.dims.push(dm); HTOOL = null; HDRAW = null; hxSelect('dm', dm.id); render(); note(`נוסף קו מידה: ${Math.round(Math.hypot(b[0] - a[0], b[1] - a[1]))} ס״מ`); return; }
+    hallPlan(); return; }
+  if(HTOOL==='note'){ if(HALL.notes.length >= H_CAP.notes){ note(`אפשר עד ${H_CAP.notes} טקסטים`); hToolEnd(); return; }
+    const nt = {id:hid(), x:r1(p[0]), z:r1(p[1]), s:'טקסט'}; HALL.notes.push(nt); HTOOL = null; HDRAW = null; hxSelect('nt', nt.id); render();
+    const i = document.querySelector('#hsel input[data-k="s"]'); if(i){ i.focus(); i.select(); } return; }
+  if(HTOOL==='cal'){ if(HDRAW.pts.length < 2){ HDRAW.pts.push([p[0], p[1]]); hallPlan(); if(HDRAW.pts.length===2){ const i = $('hcal-d'); if(i) i.focus(); } } }
+}
+
+/* ---------- תוכנית רקע ---------- */
+function hBgDrop(){ if(HBG && HBG.src.startsWith('blob:')) URL.revokeObjectURL(HBG.src); HBG = null; if(HX && HX.t==='bg') HX = null; if(HTOOL==='cal'){ HTOOL = null; HDRAW = null; } render(); note('תוכנית הרקע הוסרה'); }
+function hBgFile(f){
+  if(!f) return;
+  if(/pdf/i.test(f.type) || /\.pdf$/i.test(f.name)){ note('PDF עוד לא נתמך כרקע — שומרים את העמוד כתמונה (PNG או JPG) ומעלים אותה'); return; }
+  if(!/^image\/(png|jpeg|webp)$/.test(f.type)){ note('אפשר להעלות תמונה מסוג PNG, JPG או WEBP'); return; }
+  if(f.size > 15e6){ note('התמונה גדולה מ-15MB'); return; }
+  const url = URL.createObjectURL(f), im = new Image();
+  im.onload = ()=>{ if(HBG && HBG.src.startsWith('blob:')) URL.revokeObjectURL(HBG.src);
+    HBG = {src:url, iw:im.naturalWidth, ih:im.naturalHeight, x:0, z:0, s:HALL.w/Math.max(1, im.naturalWidth), a:0.5, mv:false};
+    HX = {t:'bg'}; HSEL = null; HVIEW = 'plan'; render(); note('תוכנית הרקע נטענה — מכיילים אותה בשתי נקודות שהמרחק ביניהן ידוע'); };
+  im.onerror = ()=>{ URL.revokeObjectURL(url); note('לא הצלחנו לקרוא את התמונה'); };
+  im.src = url;
+}
+/* כיול: המרחק האמיתי בין שתי הנקודות ⇒ קנה המידה של התמונה, סביב הנקודה הראשונה (היא נשארת במקום) */
+function hCalApply(dist){ if(!HBG || !HDRAW || HDRAW.pts.length < 2) return; const [a, b] = HDRAW.pts, m = Math.hypot(b[0] - a[0], b[1] - a[1]); dist = +dist;
+  if(!(dist >= 1 && dist <= 100000) || m < 1){ note('מקלידים את המרחק בס״מ'); return; }
+  const k = dist/m; HBG.s *= k; HBG.x = a[0] + (HBG.x - a[0])*k; HBG.z = a[1] + (HBG.z - a[1])*k;
+  HTOOL = null; HDRAW = null; HX = {t:'bg'}; render(); note(`הרקע כויל: ${Math.round(dist)} ס״מ בין שתי הנקודות`); }
 
 /* ---------- טעינת המודלים (רק של מה שמונח) ---------- */
 function hallLoad(k){
@@ -4637,129 +5002,386 @@ let hRebuildT = 0;
 function hallRebuildSoon(){ clearTimeout(hRebuildT); hRebuildT = setTimeout(()=>{ if(TAB==='hall') build3D(); }, 40); }
 
 /* ---------- תלת־ממד: נקרא מתוך build3D כשהלשונית היא האולם ---------- */
+/* מנסרה מאונכת מעל מצולע (ס״מ), עם אינדקס ופאות שטוחות — הציור בתוכנה (softRender) קורא index ו-userData.rgb של החומר.
+   כיוון כל משולש נבדק מול הנורמל שהוא אמור להיות, ולכן לא משנה באיזה כיוון המצולע הגיע */
+function hPrism(P, y0, y1, bottom){
+  const A = hArea(P) >= 0 ? P : P.slice().reverse(), n = A.length, pos = [], idx = [];
+  const face = (V, T, N) => { const b = pos.length/3; for(const v of V) pos.push(v[0], v[1], v[2]);
+    for(let [i, j, k] of T){ const a = V[i], c = V[j], e = V[k], ux = c[0] - a[0], uy = c[1] - a[1], uz = c[2] - a[2], vx = e[0] - a[0], vy = e[1] - a[1], vz = e[2] - a[2];
+      if((uy*vz - uz*vy)*N[0] + (uz*vx - ux*vz)*N[1] + (ux*vy - uy*vx)*N[2] < 0) [j, k] = [k, j]; idx.push(b + i, b + j, b + k); } };
+  const T = n===3 ? [[0, 1, 2]] : n===4 && hIsConvex(A) ? [[0, 1, 2], [0, 2, 3]] : THREE.ShapeUtils.triangulateShape(A.map(p=>new THREE.Vector2(p[0], p[1])), []);
+  face(A.map(p=>[p[0], y1, p[1]]), T, [0, 1, 0]);
+  if(bottom) face(A.map(p=>[p[0], y0, p[1]]), T, [0, -1, 0]);
+  for(let i=0;i<n;i++){ const a = A[i], b = A[(i+1)%n], dx = b[0] - a[0], dz = b[1] - a[1], L = Math.hypot(dx, dz) || 1;
+    face([[a[0], y0, a[1]], [b[0], y0, b[1]], [b[0], y1, b[1]], [a[0], y1, a[1]]], [[0, 1, 2], [0, 2, 3]], [dz/L, 0, -dx/L]); }
+  const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setIndex(idx); g.computeVertexNormals(); return g;
+}
+function hIsConvex(P){ let s = 0; for(let i=0;i<P.length;i++){ const c = hOr(P[i], P[(i+1)%P.length], P[(i+2)%P.length]); if(Math.abs(c) < 1e-9) continue; if(!s) s = Math.sign(c); else if(Math.sign(c)!==s) return false; } return true; }
+function hMat(key, hex){ const c = V3.hallMats || (V3.hallMats = {}); return c[key] || (c[key] = mfill(hex)); }
+/* זכוכית: חומר נפרד (fmat משותף לפי צבע), שקוף ב-WebGL. בציור בתוכנה אין שקיפות — לוח תכלת בהיר */
+function hGlass(){ if(V3.hallGlass) return V3.hallGlass; const hex = '#a9cbd8', m = mfill(hex).clone(); m.userData = {rgb:hexRgb(hex)};
+  if(!V3.soft){ m.transparent = true; m.opacity = 0.32; m.depthWrite = false; } return V3.hallGlass = m; }
+function hOpMesh(g, w, o){ const t = HALL.t, ang = Math.atan2(-w.uz, w.ux), c = [w.a[0] + w.ux*o.at, w.a[1] + w.uz*o.at];
+  const add = (geo, mat, off, y)=>{ const m = new THREE.Mesh(geo, mat); m.position.set(c[0] + w.nx*off, y, c[1] + w.nz*off); m.rotation.y = ang; m.userData.nodim = true; g.add(m); return m; };
+  if(o.k==='door'){ const m = add(new THREE.BoxGeometry(Math.max(10, o.w - 4), o.h - 1, 4), hMat('door', '#8a6a48'), -t/2, (o.h - 1)/2); m.castShadow = m.receiveShadow = true; }
+  else if(o.k==='window'){ add(new THREE.BoxGeometry(o.w, o.h, 1.5), hGlass(), -t/2, o.sill + o.h/2); const s = add(new THREE.BoxGeometry(o.w + 8, 3, t + 6), hMat('sill', '#f0eee9'), -t/2, Math.max(1.5, o.sill - 1.5)); s.receiveShadow = true; }
+  else { const m = add(new THREE.BoxGeometry(o.w, o.h, 1.5), hMat('mirror', '#cfd9de'), 1, o.sill + o.h/2); m.receiveShadow = true; }
+}
 function hallBuild3D(group){
-  const st = HALL, bad = hallCheck(st);
-  const fl = (HFLOORS.find(f=>f[0]===st.floor) || HFLOORS[0])[2];
-  const floor = new THREE.Mesh(new THREE.BoxGeometry(st.w, 3, st.d), mfill(fl)); floor.position.set(st.w/2, -1.8, st.d/2); floor.receiveShadow = true; group.add(floor);
-  /* הקירות: בחוץ לחדר, בעובי שנבחר. בתמונה לסל ולהדפסה הם מוסתרים (nodim) — רואים את הסידור. בתלת־ממד הקירות שבין המצלמה לחדר
-     מוסתרים בכל פריים (hallFace), כמו "בית בובות" */
-  const wm = V3.hallWallMat || (V3.hallWallMat = mfill('#e4e2dd')), t = st.t, H = st.h;
-  V3.hallWalls = [[0, st.w/2, -t/2, st.w + 2*t, t], [1, -t/2, st.d/2, t, st.d], [2, st.w/2, st.d + t/2, st.w + 2*t, t], [3, st.w + t/2, st.d/2, t, st.d]].map(([side, x, z, w, d])=>{
-    const m = new THREE.Mesh(new THREE.BoxGeometry(w, H, d), wm); m.position.set(x, H/2, z); m.castShadow = m.receiveShadow = true;
-    m.userData.nodim = true; m.userData.hallWall = side; group.add(m); return m; });
+  const st = HALL, bad = hallCheck(st), W = hWalls(st), O = hOuter(st), t = st.t, H = st.h, n = W.length;
+  const floor = new THREE.Mesh(hPrism(st.poly, -3.3, -0.3), mfill(hCol(HFLOORS, st.floor, 2))); floor.receiveShadow = true; group.add(floor);
+  for(const zn of st.zones){ const m = new THREE.Mesh(hPrism(zn.poly, -0.3, Math.max(0.8, zn.raise)), mfill(hCol(HFLOORS, zn.mat, 2))); m.receiveShadow = true; m.castShadow = zn.raise > 2; group.add(m); }
+  /* הקירות: בחוץ לחדר, בעובי שנבחר, בפינות במיטר. קיר = חלקים סביב הפתחים (עמוד בין פתחים, משקוף מעליהם, קיר מתחת לחלון).
+     בתמונה לסל ולהדפסה הם מוסתרים (nodim) — רואים את הסידור. בתלת־ממד הקירות שבין המצלמה לחדר מוסתרים בכל פריים (hallFace) */
+  const wm = hMat('wall-' + st.wc, hCol(HWCOL, st.wc, 2));
+  V3.hallWalls = W.map(w=>{ const g = new THREE.Group(); g.userData.hallWall = w.i; g.userData.f = [w.a[0] + w.ux*w.L/2, w.a[1] + w.uz*w.L/2, -w.nx, -w.nz]; group.add(g);
+    const oS = [O[w.i], O[(w.i + 1)%n]].map(q=>(q[0] - w.a[0])*w.ux + (q[1] - w.a[1])*w.uz);
+    const I = s => [w.a[0] + w.ux*s, w.a[1] + w.uz*s], Ou = s => [w.a[0] + w.ux*s - w.nx*t, w.a[1] + w.uz*s - w.nz*t];
+    const piece = (s0, s1, y0, y1)=>{ if(s1 - s0 < 0.5 || y1 - y0 < 0.5) return; let a0 = s0 <= 0.01 ? oS[0] : s0, a1 = s1 >= w.L - 0.01 ? oS[1] : s1; if(a0 > a1) a0 = a1 = (a0 + a1)/2;
+      const m = new THREE.Mesh(hPrism([I(s0), I(s1), Ou(a1), Ou(a0)], y0, y1, true), wm); m.castShadow = m.receiveShadow = true; m.userData.nodim = true; g.add(m); };
+    const cut = st.ops.filter(o=>o.wl===w.i && o.k!=='mirror').map(o=>{ const y0 = o.k==='door' ? 0 : o.sill; return {s0:Math.max(0, o.at - o.w/2), s1:Math.min(w.L, o.at + o.w/2), y0, y1:Math.min(H, y0 + o.h), o}; }).sort((a, b)=>a.s0 - b.s0);
+    let cur = 0;
+    for(const c of cut){ const s0 = Math.max(cur, c.s0); if(s0 >= c.s1) continue; piece(cur, s0, 0, H); piece(s0, c.s1, 0, c.y0); piece(s0, c.s1, c.y1, H); cur = c.s1; hOpMesh(g, w, c.o); }
+    piece(cur, w.L, 0, H);
+    for(const o of st.ops) if(o.wl===w.i && o.k==='mirror') hOpMesh(g, w, o);
+    return g; });
+  /* עמודים, מדרגות, קיר זכוכית — נשארים בתמונה לסל (הם חלק מהסידור) */
+  for(const f of st.fx){ const g = new THREE.Group(); g.position.set(f.x, 0, f.z); g.rotation.y = f.r*Math.PI/180; g.userData.hallFx = f.id; group.add(g);
+    const box = (w, h, d, mat, y, z)=>{ const m = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), mat); m.position.set(0, y, z || 0); m.castShadow = m.receiveShadow = true; g.add(m); return m; };
+    if(f.k==='col') box(f.w, H, f.d, wm, H/2);
+    else if(f.k==='colr'){ const m = new THREE.Mesh(new THREE.CylinderGeometry(f.w/2, f.w/2, H, 28), wm); m.position.y = H/2; m.castShadow = m.receiveShadow = true; g.add(m); }
+    else if(f.k==='stairs'){ const fh = fxTop(st, f), k = Math.max(2, Math.round(fh/18)); for(let i=0;i<k;i++) box(f.w, fh*(i + 1)/k, f.d/k, hMat('stairs', '#bdbab3'), fh*(i + 1)/k/2, f.d/2 - (i + 0.5)*f.d/k); }
+    else { const m = box(f.w, H, Math.max(1, f.d), hGlass(), H/2); m.castShadow = false; }
+  }
   const ph = V3.hallPh || (V3.hallPh = mfill('#c9cdd2')), badMat = V3.hallBad || (V3.hallBad = mfill('#d0533f'));
-  for(const it of st.items){ const p = hP(it), g = new THREE.Group(); g.position.set(it.x, it.y, it.z); g.rotation.y = it.r*Math.PI/180; g.userData.hall = it.id; group.add(g);
+  for(const it of st.items){ const p = hP(it), g = new THREE.Group(); g.position.set(it.x, hBase(st, it), it.z); g.rotation.y = it.r*Math.PI/180; g.userData.hall = it.id; group.add(g);
     const geo = HGEO[p.k];
     if(geo && geo !== 'fail') for(const {g:gg, c} of geo){ const m = new THREE.Mesh(gg, mfill(c)); m.castShadow = m.receiveShadow = true; g.add(m); }
     else { const m = new THREE.Mesh(new THREE.BoxGeometry(p.w, p.h, p.d), ph); m.position.y = p.h/2; m.castShadow = m.receiveShadow = true; g.add(m); if(!geo) hallLoad(p.k); }
-    /* מסומן (חפיפה, תקרה): מסגרת אדומה דקה על הרצפה מתחת למוצר */
+    /* מסומן (חפיפה, תקרה, חוצה קיר): מסגרת אדומה דקה על הרצפה מתחת למוצר */
     if(bad[it.id]){ const f = new THREE.Mesh(new THREE.BoxGeometry(p.w + 4, 1, p.d + 4), badMat); f.position.y = 0.6; f.userData.nodim = true; g.add(f); }
   }
 }
-/* הקירות שבין המצלמה לחדר — מוסתרים (המצלמה מחוץ לקיר) */
+/* הקירות שבין המצלמה לחדר — מוסתרים ("בית בובות"): קיר שהצד החיצוני שלו פונה למצלמה. גם על כל רשת — הציור בתוכנה בודק visible של הרשת עצמה */
 function hallFace(){
-  if(TAB!=='hall' || !V3.hallWalls) return; const c = V3.camera.position, st = HALL;
-  for(const m of V3.hallWalls){ const s = m.userData.hallWall;
-    m.visible = !(s===0 ? c.z < 0 : s===1 ? c.x < 0 : s===2 ? c.z > st.d : c.x > st.w); }
+  if(TAB!=='hall' || !V3.hallWalls) return; const c = V3.camera.position;
+  for(const g of V3.hallWalls){ const [mx, mz, ox, oz] = g.userData.f, v = (c.x - mx)*ox + (c.z - mz)*oz <= 0;
+    if(g.visible === v) continue; g.visible = v; g.traverse(o=>{ if(o.isMesh) o.visible = v; }); }
 }
 
 /* ---------- התוכנית (מלמעלה) ---------- */
-let HDRAG = null;
-function hallPlan(){
-  const svg = $('hallplan'); if(!svg) return;
-  /* שוליים לקווי המידה — בפיקסלים ולא בס״מ: בטלפון 70 ס״מ היו פחות מהמרחק של המידה מהקיר, וקו העומק נחתך (נמדד ב-390px) */
-  const st = HALL, bad = hallCheck(st), t = st.t, cw = Math.max(1, svg.clientWidth || 600), ch = Math.max(1, svg.clientHeight || 400);
-  const u0 = Math.max((st.w + 2*t)/cw, (st.d + 2*t)/ch), m = t + 44*u0;
-  svg.setAttribute('viewBox', `${-m} ${-m} ${st.w + 2*m} ${st.d + 2*m}`);
-  const u = Math.max((st.w + 2*m)/cw, (st.d + 2*m)/ch);   /* ס״מ לפיקסל */
-  /* הרצפה בתוכנית בהירה מהצבע שלה: הציוד במבט־על שחור ברובו, ועל גומי שחור לא היה נראה */
-  const fs = 12*u, fl = hMix((HFLOORS.find(f=>f[0]===st.floor) || HFLOORS[0])[2], '#ffffff', 0.62);
-  const dimH = (x0, x1, y, label) => `<g class="hp-dim"><line x1="${x0}" y1="${y}" x2="${x1}" y2="${y}" marker-start="url(#hp-ar)" marker-end="url(#hp-ar)"/><text x="${(x0 + x1)/2}" y="${y - 4*u}" font-size="${fs}">${label}</text></g>`;
-  const dimV = (y0, y1, x, label) => `<g class="hp-dim"><line x1="${x}" y1="${y0}" x2="${x}" y2="${y1}" marker-start="url(#hp-ar)" marker-end="url(#hp-ar)"/><text x="${x - 4*u}" y="${(y0 + y1)/2}" font-size="${fs}" transform="rotate(-90 ${x - 4*u} ${(y0 + y1)/2})">${label}</text></g>`;
+/* כל הגבולות של מה שמצויר: קירות מבחוץ, טקסטים, קווי מידה; בתוכנית החיה גם הרקע והאזור של השרטוט */
+function hallBounds(st, live){ const xs = [], zs = [], add = (x, z)=>{ xs.push(x); zs.push(z); };
+  for(const q of hOuter(st).concat(st.poly)) add(q[0], q[1]);
+  for(const n of st.notes) add(n.x, n.z); for(const d of st.dims){ add(d.a[0], d.a[1]); add(d.b[0], d.b[1]); }
+  if(live && HBG){ add(HBG.x, HBG.z); add(HBG.x + HBG.iw*HBG.s, HBG.z + HBG.ih*HBG.s); }
+  if(live && HDRAW && HDRAW.vb){ add(HDRAW.vb[0], HDRAW.vb[1]); add(HDRAW.vb[2], HDRAW.vb[3]); }
+  return [Math.min(...xs), Math.min(...zs), Math.max(...xs), Math.max(...zs)]; }
+/* ה-SVG של התוכנית — אותו שרטוט לתצוגה (live) ולהדפסה (print). u = ס״מ לפיקסל (לעובי קווים ולגופן) */
+function hallSvg(st, o){
+  const u = o.u, live = !!o.live, pr = !!o.print, t = st.t, P = st.poly, W = hWalls(st), O = hOuter(st), n = W.length, bad = pr ? {} : hallCheck(st);
+  const fs = 12*u, sw = v => +(v*u).toFixed(3), pt = q => +q[0].toFixed(1) + ' ' + +q[1].toFixed(1), path = A => 'M' + A.map(pt).join('L') + 'Z';
+  const off = (q, w, k) => [q[0] - w.nx*k, q[1] - w.nz*k];
+  const flc = pr ? '#ffffff' : hMix(hCol(HFLOORS, st.floor, 2), '#ffffff', 0.62);
+  const dimL = (A, B, label, cls) => { const mx = (A[0] + B[0])/2, mz = (A[1] + B[1])/2; let ang = Math.atan2(B[1] - A[1], B[0] - A[0])*180/Math.PI; if(ang > 90.01 || ang < -89.99) ang += 180;
+    return `<g class="${cls || 'hp-dim'}"><line x1="${A[0]}" y1="${A[1]}" x2="${B[0]}" y2="${B[1]}" marker-start="url(#hp-ar)" marker-end="url(#hp-ar)"/><text x="${mx}" y="${mz - 4*u}" font-size="${fs}" transform="rotate(${+ang.toFixed(2)} ${mx} ${mz})">${label}</text></g>`; };
   let s = `<defs><marker id="hp-ar" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse" markerUnits="userSpaceOnUse"><path d="M0 1 L10 5 L0 9" fill="none" stroke="currentColor" stroke-width="1.4"/></marker>
-    <pattern id="hp-grid" width="50" height="50" patternUnits="userSpaceOnUse"><path d="M50 0 L0 0 0 50" fill="none" stroke="rgba(0,0,0,.07)" stroke-width="${u}"/></pattern></defs>`;
-  s += `<rect class="hp-wall" x="${-t}" y="${-t}" width="${st.w + 2*t}" height="${st.d + 2*t}"/><rect x="0" y="0" width="${st.w}" height="${st.d}" fill="${fl}"/><rect x="0" y="0" width="${st.w}" height="${st.d}" fill="url(#hp-grid)"/>`;
-  s += dimH(0, st.w, -t - 22*u, st.w + ' ס״מ') + dimV(0, st.d, -t - 22*u, st.d + ' ס״מ');
-  st.items.forEach((it, n)=>{ const p = hP(it), b = bad[it.id], sel = it.id===HSEL;
-    s += `<g class="hp-it${sel ? ' sel' : ''}${b ? ' bad' : ''}" data-id="${it.id}" transform="translate(${it.x} ${it.z}) rotate(${-it.r})">`
-      + (p.t ? `<image href="${esc(HALL_BASE + 't/' + p.k + '.png')}" x="${-p.w/2}" y="${-p.d/2}" width="${p.w}" height="${p.d}" preserveAspectRatio="none"/>` : '')
-      + `<rect class="hp-box" x="${-p.w/2}" y="${-p.d/2}" width="${p.w}" height="${p.d}" stroke-width="${(sel || b ? 2.2 : 1)*u}"/>`
-      + `<title>${esc(p.n)}${b ? ' — ' + [...b].map(x=>H_WHY[x]).join(', ') : ''}</title></g>`;
-    s += `<text class="hp-n" x="${it.x}" y="${it.z}" font-size="${fs*0.95}" dy=".35em">${n + 1}</text>`; });
-  /* המוצר הנבחר: המרחק לקיר בכל צד (רק כשהוא לא צמוד) */
+    <pattern id="hp-grid" width="50" height="50" patternUnits="userSpaceOnUse"><path d="M50 0 L0 0 0 50" fill="none" stroke="rgba(0,0,0,.07)" stroke-width="${u}"/></pattern>
+    <pattern id="hp-hatch" width="${sw(8)}" height="${sw(8)}" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="${sw(8)}" height="${sw(8)}" fill="${pr ? '#fff' : '#d4d2cc'}"/><line x1="0" y1="0" x2="0" y2="${sw(8)}" stroke="#55595e" stroke-width="${sw(1.4)}"/></pattern></defs>`;
+  s += `<path class="hp-floor" d="${path(P)}" fill="${flc}"/>`;
+  if(live && HBG) s += `<image class="hp-bg" href="${esc(HBG.src)}" x="${HBG.x}" y="${HBG.z}" width="${HBG.iw*HBG.s}" height="${HBG.ih*HBG.s}" opacity="${HBG.a}" preserveAspectRatio="none" pointer-events="none"/>`;
+  if(!pr) s += `<path d="${path(P)}" fill="url(#hp-grid)" pointer-events="none"/>`;
+  /* אזורי ריצוף */
+  for(const zn of st.zones){ const sel = live && HX && (HX.t==='zn' || HX.t==='zv') && HX.id===zn.id, c = hMix(hCol(HFLOORS, zn.mat, 2), '#ffffff', pr ? 0.72 : 0.45);
+    s += `<path class="hp-zn${sel ? ' sel' : ''}" data-zn="${zn.id}" d="${path(zn.poly)}" fill="${c}"${pr ? ' stroke="#777" stroke-dasharray="4 3" stroke-width="' + sw(1) + '"' : ''}/>`;
+    if(zn.raise){ const [cx, cz] = hCentroid(zn.poly); s += `<text class="hp-zt" x="${cx}" y="${cz}" font-size="${fs*0.9}" dy=".35em">במה +${zn.raise}</text>`; } }
+  /* הקירות: הפס שבין קו החוץ לקו הפנים */
+  s += `<path class="hp-wall" fill-rule="evenodd" d="${path(O)} ${path(P)}"${pr ? ' fill="#1d1f22"' : ''}/>`;
+  if(live) for(const w of W) s += `<path class="hp-wl${HX && HX.t==='wall' && HX.i===w.i ? ' sel' : ''}" data-wl="${w.i}" d="${path([w.a, w.b, O[(w.i + 1)%n], O[w.i]])}"><title>קיר ${w.i + 1} · ${Math.round(w.L)} ס״מ</title></path>`;
+  /* פתחים: דלת = פתח בקיר + כנף + קשת הפתיחה · חלון = פתח עם שני קווים · מראה = קו על הצד הפנימי */
+  for(const op of st.ops){ const w = W[op.wl]; if(!w) continue;
+    const at = q => [w.a[0] + w.ux*q, w.a[1] + w.uz*q], I0 = at(op.at - op.w/2), I1 = at(op.at + op.w/2), O0 = off(I0, w, t), O1 = off(I1, w, t), sel = live && HX && HX.t==='op' && HX.id===op.id;
+    let g = '';
+    if(op.k==='mirror'){ const A = off(I0, w, -2.5), B = off(I1, w, -2.5); g = `<line class="hp-mir" x1="${A[0]}" y1="${A[1]}" x2="${B[0]}" y2="${B[1]}" stroke-width="${sw(4)}"${pr ? ' stroke="#6c9fb5"' : ''}/>` + (live ? `<path class="hp-ophit" d="${path([I0, I1, off(I1, w, -14), off(I0, w, -14)])}"/>` : ''); }
+    else { g = `<path class="hp-gap" d="${path([I0, I1, O1, O0])}" fill="${op.k==='door' ? flc : '#ffffff'}"/>`;
+      if(op.k==='window'){ const a1 = off(I0, w, t/3), b1 = off(I1, w, t/3), a2 = off(I0, w, 2*t/3), b2 = off(I1, w, 2*t/3);
+        g += `<path class="hp-win" d="${path([I0, I1, O1, O0])} M${pt(a1)}L${pt(b1)} M${pt(a2)}L${pt(b2)}" stroke-width="${sw(1)}"${pr ? ' fill="none" stroke="#222"' : ''}/>`; }
+      else { const H = op.flip ? I1 : I0, J = op.flip ? I0 : I1, H2 = op.out ? off(H, w, t) : H, J2 = op.out ? off(J, w, t) : J, dir = op.out ? -1 : 1;
+        const E = [H2[0] + w.nx*op.w*dir, H2[1] + w.nz*op.w*dir], cr = (E[0] - H2[0])*(J2[1] - H2[1]) - (E[1] - H2[1])*(J2[0] - H2[0]);
+        g += `<path class="hp-door" d="M${pt(H2)}L${pt(E)}A${op.w} ${op.w} 0 0 ${cr > 0 ? 1 : 0} ${pt(J2)}" stroke-width="${sw(1.3)}"${pr ? ' fill="none" stroke="#222"' : ''}/>`; }
+      if(live) g += `<path class="hp-ophit" d="${path([I0, I1, O1, O0])}"/>`; }
+    s += `<g class="hp-op${sel ? ' sel' : ''}" data-op="${op.id}">${g}<title>${esc(HOPS[op.k].n)} ${op.w}×${op.h}${op.k!=='door' ? ' · אדן ' + op.sill : ''}</title></g>`; }
+  /* עמודים, מדרגות, קיר זכוכית */
+  for(const f of st.fx){ const sel = live && HX && HX.t==='fx' && HX.id===f.id, w2 = f.w/2, d2 = f.d/2; let g;
+    if(f.k==='colr') g = `<circle class="hp-col" r="${w2}" stroke-width="${sw(1.2)}"/>`;
+    else if(f.k==='col') g = `<rect class="hp-col" x="${-w2}" y="${-d2}" width="${f.w}" height="${f.d}" stroke-width="${sw(1.2)}"/>`;
+    else if(f.k==='stairs'){ const k = Math.max(2, Math.round(f.d/28)); g = `<rect class="hp-stairs" x="${-w2}" y="${-d2}" width="${f.w}" height="${f.d}" stroke-width="${sw(1.2)}"/>`;
+      for(let i=1;i<k;i++){ const z = -d2 + i*f.d/k; g += `<line class="hp-step" x1="${-w2}" y1="${z}" x2="${w2}" y2="${z}" stroke-width="${sw(0.8)}"/>`; }
+      g += `<path class="hp-step" d="M0 ${d2 - 8*u} L0 ${-d2 + 8*u} M${-5*u} ${-d2 + 14*u} L0 ${-d2 + 8*u} L${5*u} ${-d2 + 14*u}" fill="none" stroke-width="${sw(1.2)}"/>`; }
+    else g = `<rect class="hp-glass" x="${-w2}" y="${-Math.max(d2, 2*u)}" width="${f.w}" height="${Math.max(f.d, 4*u)}" stroke-width="${sw(1)}"/>`;
+    s += `<g class="hp-fx${sel ? ' sel' : ''}" data-fx="${f.id}" transform="translate(${f.x} ${f.z}) rotate(${-f.r})">${g}<title>${esc(HFX[f.k].n)} ${f.w}×${f.d}</title></g>`; }
+  /* המוצרים, עם מספר (המספר מופיע במקרא של ההדפסה) */
+  st.items.forEach((it, i)=>{ const p = hP(it), b = bad[it.id], sel = live && it.id===HSEL;
+    s += `<g class="${pr ? 'hp-pit' : 'hp-it'}${sel ? ' sel' : ''}${b ? ' bad' : ''}" data-id="${it.id}" transform="translate(${it.x} ${it.z}) rotate(${-it.r})">`
+      + (p.t && !pr ? `<image href="${esc(HALL_BASE + 't/' + p.k + '.png')}" x="${-p.w/2}" y="${-p.d/2}" width="${p.w}" height="${p.d}" preserveAspectRatio="none"/>` : '')
+      + `<rect class="hp-box" x="${-p.w/2}" y="${-p.d/2}" width="${p.w}" height="${p.d}" stroke-width="${sw(sel || b ? 2.2 : 1)}"${pr ? ' fill="#e9edf0" stroke="#333"' : ''}/>`
+      + (pr ? '' : `<title>${esc(p.n)}${b ? ' — ' + [...b].map(x=>H_WHY[x]).join(', ') : ''}</title>`) + `</g>`;
+    s += `<text class="hp-n" x="${it.x}" y="${it.z}" font-size="${fs*0.95}" dy=".35em"${pr ? ' fill="#111" stroke="#fff"' : ''}>${i + 1}</text>`; });
+  /* מידות החדר: מלבן — רוחב ועומק; צורה חופשית — אורך כל קיר, מבחוץ */
+  if(hIsRect(st)){ s += dimL([0, -t - 22*u], [st.w, -t - 22*u], st.w + ' ס״מ') + dimL([-t - 22*u, st.d], [-t - 22*u, 0], st.d + ' ס״מ'); }
+  else for(const w of W){ const k = t + 20*u; s += dimL(off(w.a, w, k), off(w.b, w, k), Math.round(w.L) + ''); }
+  /* קווי מידה ידניים וטקסט */
+  for(const dm of st.dims){ const sel = live && HX && HX.t==='dm' && HX.id===dm.id, L = Math.round(Math.hypot(dm.b[0] - dm.a[0], dm.b[1] - dm.a[1]));
+    s += dimL(dm.a, dm.b, L + '', 'hp-dim hp-dm' + (sel ? ' sel' : '')).replace('<g ', `<g data-dm="${dm.id}" `); }
+  for(const nt of st.notes){ const sel = live && HX && HX.t==='nt' && HX.id===nt.id;
+    s += `<text class="hp-nt${sel ? ' sel' : ''}" data-nt="${nt.id}" x="${nt.x}" y="${nt.z}" font-size="${fs*1.15}" dy=".35em" dir="auto">${esc(nt.s)}</text>`; }
+  if(!live) return s;
+  /* המוצר הנבחר: המרחק לכל קיר שמולו (במלבן — ארבעת הצדדים, כמו בשלב 1) */
   const it = hSel();
-  if(it){ const [hx, hz] = hHalf(it), L = it.x - hx, R = st.w - it.x - hx, T = it.z - hz, B = st.d - it.z - hz, lab = v => Math.round(v) + '';
-    if(L > 1) s += dimH(0, L, it.z, lab(L)); if(R > 1) s += dimH(st.w - R, st.w, it.z, lab(R));
-    if(T > 1) s += dimV(0, T, it.x, lab(T)); if(B > 1) s += dimV(st.d - B, st.d, it.x, lab(B)); }
-  svg.innerHTML = s;
-  hallSelBar();
+  if(it){ const C = hCorners(it);
+    for(const w of W){ const sc = (it.x - w.a[0])*w.ux + (it.z - w.a[1])*w.uz; if(sc < 0 || sc > w.L) continue;
+      const m = Math.min(...C.map(q=>(q[0] - w.a[0])*w.nx + (q[1] - w.a[1])*w.nz)); if(m <= 1 || m > 3000) continue;
+      const F = [w.a[0] + w.ux*sc, w.a[1] + w.uz*sc], G = [F[0] + w.nx*m, F[1] + w.nz*m];
+      if(W.some(v=>v.i!==w.i && hSegX(off(F, w, -0.5), off(G, w, 0.5), v.a, v.b))) continue;
+      s += dimL(F, G, Math.round(m) + ''); } }
+  /* ידיות: פינות החדר (כשקיר או פינה נבחרו) + "פיצול" באמצע הקיר הנבחר · פינות של אזור · קצוות של קו מידה */
+  const hr = 6.5*u, hd = (q, k, on) => `<circle class="hp-h${on ? ' on' : ''}" data-h="${k}" cx="${q[0]}" cy="${q[1]}" r="${hr}"/>`;
+  if(HX && (HX.t==='wall' || HX.t==='vtx')){ P.forEach((q, i)=>{ s += hd(q, 'v:' + i, HX.t==='vtx' && HX.i===i); });
+    if(HX.t==='wall' && W[HX.i]){ const w = W[HX.i], m = [w.a[0] + w.ux*w.L/2, w.a[1] + w.uz*w.L/2]; s += `<g class="hp-hs" data-h="sp:${w.i}"><circle cx="${m[0]}" cy="${m[1]}" r="${hr*1.15}"/><path d="M${m[0] - hr*0.6} ${m[1]}H${m[0] + hr*0.6}M${m[0]} ${m[1] - hr*0.6}V${m[1] + hr*0.6}" stroke-width="${sw(2)}"/><title>פיצול הקיר — פינה חדשה באמצע</title></g>`; } }
+  const zs = HX && (HX.t==='zn' || HX.t==='zv') ? hxObj() : null;
+  if(zs){ zs.poly.forEach((q, i)=>{ s += hd(q, 'zv:' + i, HX.t==='zv' && HX.i===i); });
+    zs.poly.forEach((q, i)=>{ const r = zs.poly[(i + 1)%zs.poly.length], m = [(q[0] + r[0])/2, (q[1] + r[1])/2]; s += `<circle class="hp-hs" data-h="zs:${i}" cx="${m[0]}" cy="${m[1]}" r="${hr*0.75}"><title>נקודה חדשה</title></circle>`; }); }
+  const dsel = HX && HX.t==='dm' ? hxObj() : null; if(dsel){ s += hd(dsel.a, 'de:a') + hd(dsel.b, 'de:b'); }
+  /* הכלים */
+  if(HTOOL && HDRAW){ const pts = HDRAW.pts.concat(HDRAW.cur && HTOOL!=='note' ? [HDRAW.cur] : []);
+    if(pts.length > 1) s += `<polyline class="hp-draw${HTOOL==='cal' ? ' cal' : ''}" points="${pts.map(q=>q[0] + ',' + q[1]).join(' ')}" stroke-width="${sw(2)}"/>`;
+    pts.forEach((q, i)=>{ s += `<circle class="hp-dv${i===0 && HTOOL==='draw' ? ' first' : ''}" cx="${q[0]}" cy="${q[1]}" r="${(i===0 && HTOOL==='draw' && HDRAW.pts.length >= 3 ? 7 : 4.5)*u}"/>`; });
+    if(pts.length > 1 && HTOOL!=='cal'){ const a = pts[pts.length-2], b = pts[pts.length-1], L = Math.hypot(b[0] - a[0], b[1] - a[1]); if(L >= 1) s += `<text class="hp-dl" x="${(a[0] + b[0])/2}" y="${(a[1] + b[1])/2}" font-size="${fs}" dy="-.6em">${Math.round(L)} ס״מ</text>`; } }
+  return s;
 }
-/* הפס של המוצר הנבחר: שם, מק"ט, סיבוב, גובה (מוצר קיר), שכפול, הסרה */
+function hallPlan(){ hallSelBar(); hallHint(); hallPlanSvg(); }   /* הפס וההנחיה קודם: התוכנית נמדדת לשטח שנשאר ביניהם */
+function hallPlanSvg(){
+  const svg = $('hallplan'); if(!svg) return;
+  /* שוליים לקווי המידה — בפיקסלים ולא בס״מ: בטלפון 70 ס״מ היו פחות מהמרחק של המידה מהקיר, וקו העומק נחתך (נמדד ב-390px).
+     בזמן גרירה המסגרת קפואה — אחרת התוכנית "זזה" מתחת לעכבר כשפינה יוצאת מהמלבן */
+  const cw = Math.max(1, svg.clientWidth || 600), ch = Math.max(1, svg.clientHeight || 400);
+  /* הפס של מה שנבחר (למטה) וההנחיה של הכלי (למעלה) יושבים מעל התוכנית: החדר נכנס לשטח שביניהם. בלי זה הקיר התחתון והמידות שלו
+     היו מתחת לפס, ובטלפון הפס (שלוש שורות) הסתיר חצי חדר (נמדד בצילום, 02/12/2026) */
+  const bar = $('hsel'), hint = $('hhint'), top = hint && !hint.hidden ? hint.offsetTop + hint.offsetHeight + 6 : 0, bot = bar && !bar.hidden ? Math.max(0, ch - bar.offsetTop) + 6 : 0;
+  const ah = Math.max(80, ch - top - bot);
+  let vb;
+  if(HDRAG && HDRAG.vb) vb = HDRAG.vb;
+  else { const B = hallBounds(HALL, true), bw = B[2] - B[0], bh = B[3] - B[1], u0 = Math.max(bw/cw, bh/ah), m = 44*u0, u = Math.max((bw + 2*m)/cw, (bh + 2*m)/ah);
+    vb = [B[0] - m - (cw*u - bw - 2*m)/2, B[1] - m - top*u - (ah*u - bh - 2*m)/2, cw*u, ch*u]; }
+  HVB = vb; svg.setAttribute('viewBox', vb.map(v=>+v.toFixed(2)).join(' '));
+  svg.classList.toggle('tool', !!HTOOL);
+  HU = Math.max(vb[2]/cw, vb[3]/ch);   /* ס״מ לפיקסל */
+  svg.innerHTML = hallSvg(HALL, {u:HU, live:true});
+}
+/* הפס של מה שנבחר: מוצר (שם, מק"ט, סיבוב, גובה, שכפול, הסרה) · קיר · פינה · פתח · מבנה · אזור · קו מידה · טקסט · רקע */
+const hIn = (k, label, v, min, max, step) => `<label class="hs-y">${label} <input type="number" inputmode="numeric" data-k="${k}" min="${min}" max="${max}" step="${step || 5}" value="${v}" aria-label="${label} בס״מ"></label>`;
+const hBtn = (a, label, extra) => `<button type="button" class="vbtn" data-ha="${a}"${extra || ''}>${label}</button>`;
+const hDel = (label) => `<button type="button" class="vbtn" data-ha="del" aria-label="${label}"><svg class="ico"><use href="#i-trash"/></svg></button>`;
 function hallSelBar(){
   const bar = $('hsel'); if(!bar) return; const it = hSel();
-  bar.hidden = !it || HVIEW!=='plan'; if(!it) return;
-  const p = hP(it), b = hallCheck()[it.id];
-  bar.innerHTML = `<div class="hs-t"><b>${esc(p.n)}</b><small><bdi dir="ltr">${esc(p.sku)}</bdi> · ${Math.round(p.w)}×${Math.round(p.d)}×${Math.round(p.h)} ס״מ${b ? ` · <span class="hs-bad">${[...b].map(x=>H_WHY[x]).join(', ')}</span>` : ''}</small></div>
-    <div class="hs-a">${p.lv==='w' ? `<label class="hs-y">גובה מהרצפה <input type="number" inputmode="numeric" min="0" max="${HALL.h}" step="5" value="${it.y}" aria-label="גובה מהרצפה בס״מ"></label>`
-      : `<button type="button" class="vbtn" data-ha="r90" title="סיבוב 90°">⟳ 90°</button><button type="button" class="vbtn" data-ha="r15" title="סיבוב 15°">⟳ 15°</button>`}
-      <button type="button" class="vbtn" data-ha="dup">שכפול</button><button type="button" class="vbtn" data-ha="del" aria-label="הסרת המוצר"><svg class="ico"><use href="#i-trash"/></svg></button></div>`;
-  bar.querySelectorAll('[data-ha]').forEach(btn=>btn.onclick = ()=>{ const a = btn.dataset.ha;
-    if(a==='r90') hallRotate(it.id, 90); else if(a==='r15') hallRotate(it.id, 15); else if(a==='dup') hallDup(it.id); else hallRemove(it.id); });
-  const y = bar.querySelector('input'); if(y) y.onchange = ()=>{ it.y = hNum(y.value, 0, Math.max(0, HALL.h - p.h), it.y); render(); };
+  if(HTOOL || HVIEW!=='plan' || (!it && !HX)){ bar.hidden = true; return; }
+  bar.hidden = false;
+  if(it){ const p = hP(it), b = hallCheck()[it.id];
+    bar.innerHTML = `<div class="hs-t"><b>${esc(p.n)}</b><small><bdi dir="ltr">${esc(p.sku)}</bdi> · ${Math.round(p.w)}×${Math.round(p.d)}×${Math.round(p.h)} ס״מ${b ? ` · <span class="hs-bad">${[...b].map(x=>H_WHY[x]).join(', ')}</span>` : ''}</small></div>
+      <div class="hs-a">${p.lv==='w' ? `<label class="hs-y">גובה מהרצפה <input type="number" inputmode="numeric" min="0" max="${HALL.h}" step="5" value="${it.y}" aria-label="גובה מהרצפה בס״מ"></label>`
+        : `<button type="button" class="vbtn" data-ha="r90" title="סיבוב 90°">⟳ 90°</button><button type="button" class="vbtn" data-ha="r15" title="סיבוב 15°">⟳ 15°</button>`}
+        <button type="button" class="vbtn" data-ha="dup">שכפול</button><button type="button" class="vbtn" data-ha="del" aria-label="הסרת המוצר"><svg class="ico"><use href="#i-trash"/></svg></button></div>`;
+    bar.querySelectorAll('[data-ha]').forEach(btn=>btn.onclick = ()=>{ const a = btn.dataset.ha;
+      if(a==='r90') hallRotate(it.id, 90); else if(a==='r15') hallRotate(it.id, 15); else if(a==='dup') hallDup(it.id); else hallRemove(it.id); });
+    const y = bar.querySelector('input'); if(y) y.onchange = ()=>{ it.y = hNum(y.value, 0, Math.max(0, HALL.h - p.h), it.y); render(); };
+    return; }
+  const W = hWalls(HALL), o = hxObj(); let t = '', a = '';
+  if(HX.t==='wall'){ const w = W[HX.i]; if(!w){ HX = null; bar.hidden = true; return; }
+    t = `<b>קיר ${w.i + 1}</b><small>${Math.round(w.L)} ס״מ · גוררים פינה או מקלידים אורך</small>`;
+    a = hIn('L', 'אורך', Math.round(w.L), 30, 5000, 1) + hBtn('door', '＋ דלת') + hBtn('window', '＋ חלון') + hBtn('mirror', '＋ מראה') + hBtn('split', 'פיצול'); }
+  else if(HX.t==='vtx'){ if(!HALL.poly[HX.i]){ HX = null; bar.hidden = true; return; } t = `<b>פינה ${HX.i + 1}</b><small>גוררים לשינוי צורת החדר</small>`; a = hBtn('vdel', 'מחיקת הפינה', HALL.poly.length <= 3 ? ' disabled' : ''); }
+  else if(HX.t==='op' && o){ const w = W[o.wl], d = HOPS[o.k];
+    t = `<b>${d.n}</b><small>קיר ${o.wl + 1} · גוררים לאורך הקירות</small>`;
+    a = hIn('w', 'רוחב', o.w, 20, w ? Math.floor(w.L - 4) : 2000) + hIn('h', 'גובה', o.h, 20, HALL.h) + (o.k!=='door' ? hIn('sill', 'אדן', o.sill, 0, HALL.h) : hBtn('flip', 'היפוך הציר') + hBtn('out', o.out ? 'נפתחת החוצה' : 'נפתחת פנימה', ' aria-pressed="' + o.out + '"')) + hDel('הסרת ' + d.n); }
+  else if(HX.t==='fx' && o){ const d = HFX[o.k];
+    t = `<b>${d.n}</b><small>${o.k==='colr' ? 'קוטר ' + o.w : o.w + '×' + o.d} ס״מ · גוררים למקום</small>`;
+    a = (o.k==='colr' ? hIn('w', 'קוטר', o.w, 5, 500) : hIn('w', o.k==='glass' ? 'אורך' : 'רוחב', o.w, 5, 2000) + (o.k==='glass' ? '' : hIn('d', 'עומק', o.d, 5, 2000))) + (o.k==='stairs' ? hIn('h', 'גובה', o.h, 20, HALL.h) : '')
+      + (o.k==='colr' ? '' : hBtn('r90', '⟳ 90°') + hBtn('r15', '⟳ 15°')) + hDel('הסרת ' + d.n); }
+  else if((HX.t==='zn' || HX.t==='zv') && o){
+    t = `<b>${HX.t==='zv' ? 'פינה באזור הריצוף' : 'אזור ריצוף'}</b><small>${(Math.abs(hArea(o.poly))/1e4).toFixed(1)} מ״ר · גוררים את האזור או את הפינות שלו</small>`;
+    a = HX.t==='zv' ? hBtn('zvdel', 'מחיקת הפינה', o.poly.length <= 3 ? ' disabled' : '') + hBtn('zback', 'חזרה לאזור')
+      : `<label class="hs-y">ריצוף <select data-k="mat" aria-label="חיפוי">${HFLOORS.map(([k, n])=>`<option value="${k}"${k===o.mat ? ' selected' : ''}>${esc(n)}</option>`).join('')}</select></label>` + hIn('raise', 'במה', o.raise, 0, 60, 1) + hDel('הסרת אזור הריצוף'); }
+  else if(HX.t==='dm' && o){ t = `<b>קו מידה</b><small>${Math.round(Math.hypot(o.b[0] - o.a[0], o.b[1] - o.a[1]))} ס״מ · גוררים את הקצוות</small>`; a = hDel('הסרת קו המידה'); }
+  else if(HX.t==='nt' && o){ t = '<b>טקסט</b><small>גוררים למקום</small>'; a = `<label class="hs-y hs-txt"><input type="text" data-k="s" maxlength="60" value="${esc(o.s)}" aria-label="הטקסט"></label>` + hDel('הסרת הטקסט'); }
+  else if(HX.t==='bg' && HBG){ t = `<b>תוכנית רקע</b><small>נשמרת רק בחלון הזה · ${Math.round(HBG.iw*HBG.s)}×${Math.round(HBG.ih*HBG.s)} ס״מ</small>`;
+    a = `<label class="hs-y">שקיפות <input type="range" data-k="a" min="10" max="100" step="5" value="${Math.round(HBG.a*100)}" aria-label="שקיפות הרקע"></label>` + hBtn('cal', 'כיול') + hBtn('bgmv', 'הזזה', ' aria-pressed="' + !!HBG.mv + '"') + hDel('הסרת הרקע'); }
+  else { HX = null; bar.hidden = true; return; }
+  bar.innerHTML = `<div class="hs-t">${t}</div><div class="hs-a">${a}</div>`;
+  bar.querySelectorAll('[data-ha]').forEach(btn=>btn.onclick = ()=>hBarAct(btn.dataset.ha));
+  bar.querySelectorAll('[data-k]').forEach(inp=>{ inp.onchange = ()=>hBarSet(inp.dataset.k, inp.value, true);
+    if(inp.dataset.k==='s' || inp.dataset.k==='a') inp.oninput = ()=>hBarSet(inp.dataset.k, inp.value, false); });
+}
+function hBarAct(a){ const o = hxObj();
+  if(a==='del'){ hxRemove(); return; }
+  if(a==='door' || a==='window' || a==='mirror'){ hallAddOp(a); return; }
+  if(a==='split' && HX.t==='wall'){ hSplitWall(HX.i); return; }
+  if(a==='vdel' && HX.t==='vtx'){ hDelVertex(HX.i); return; }
+  if(a==='zvdel'){ hxRemove(); return; }
+  if(a==='zback' && o){ HX = {t:'zn', id:o.id}; hallPlan(); return; }
+  if(a==='flip' && o){ o.flip = !o.flip; render(); return; }
+  if(a==='out' && o){ o.out = !o.out; render(); return; }
+  if((a==='r90' || a==='r15') && o){ o.r = hRot(o.r + (a==='r90' ? 90 : 15)); render(); return; }
+  if(a==='cal'){ hToolStart('cal'); return; }
+  if(a==='bgmv' && HBG){ HBG.mv = !HBG.mv; hallPlan(); return; }
+}
+function hBarSet(k, v, full){ const o = hxObj();
+  if(HX.t==='wall' && k==='L'){ hWallLen(HX.i, v); return; }
+  if(HX.t==='bg' && HBG && k==='a'){ HBG.a = Math.max(0.1, Math.min(1, (+v || 50)/100)); if(full) render(); else hallPlanSvg(); return; }
+  if(!o) return;
+  if(HX.t==='nt' && k==='s'){ const s = hText(v); if(s) o.s = s; if(full) render(); else hallPlanSvg(); return; }
+  if(HX.t==='op'){ if(k==='w') o.w = hNum(v, 20, 2000, o.w); else if(k==='h') o.h = hNum(v, 20, HALL.h, o.h); else if(k==='sill') o.sill = hNum(v, 0, HALL.h, o.sill); hOpClamp(HALL, o); render(); return; }
+  if(HX.t==='fx'){ if(k==='w'){ o.w = hNum(v, 5, o.k==='colr' ? 500 : 2000, o.w); if(o.k==='colr') o.d = o.w; } else if(k==='d') o.d = hNum(v, 5, 2000, o.d); else if(k==='h') o.h = hNum(v, 20, HALL.h, o.h); render(); return; }
+  if(HX.t==='zn'){ if(k==='mat' && HFLOORS.some(f=>f[0]===v)) o.mat = v; else if(k==='raise') o.raise = hNum(v, 0, 60, o.raise); render(); return; }
+}
+/* הנחיה של הכלי הפעיל, מעל התוכנית */
+function hallHint(){
+  const el = $('hhint'); if(!el) return;
+  if(!HTOOL || HVIEW!=='plan'){ el.hidden = true; el.innerHTML = ''; return; }
+  const msg = {draw:'לוחצים על פינות החדר, אחת אחרי השנייה. לחיצה על הנקודה הראשונה, לחיצה כפולה או Enter — סוגרים את החדר.', dim:'לוחצים על שתי נקודות — נוסף קו מידה ביניהן.', note:'לוחצים במקום שבו יופיע הטקסט.', cal:'לוחצים על שתי נקודות בתוכנית הרקע שהמרחק ביניהן ידוע.'}[HTOOL];
+  let x = '';
+  if(HTOOL==='draw' && HDRAW.pts.length >= 3) x = `<button type="button" class="vbtn" data-hh="close">סגירת החדר</button>`;
+  if(HTOOL==='cal' && HDRAW.pts.length===2) x = `<label class="hs-y">המרחק בפועל <input type="number" id="hcal-d" min="1" max="100000" step="1" inputmode="numeric" aria-label="המרחק בין הנקודות בס״מ"> ס״מ</label><button type="button" class="vbtn" data-hh="cal">החל</button>`;
+  el.hidden = false;
+  el.innerHTML = `<span>${msg}</span>${x}<button type="button" class="vbtn" data-hh="cancel">ביטול</button>`;
+  el.querySelectorAll('[data-hh]').forEach(b=>b.onclick = ()=>{ const k = b.dataset.hh; if(k==='cancel') hToolEnd(); else if(k==='close') hDrawEnd(); else if(k==='cal') hCalApply(($('hcal-d') || {}).value); });
+  const ci = $('hcal-d'); if(ci) ci.onkeydown = e=>{ if(e.key==='Enter'){ e.preventDefault(); hCalApply(ci.value); } };
 }
 const hMix = (a, b, t) => '#' + [1, 3, 5].map(i=>Math.round(parseInt(a.slice(i, i+2), 16)*(1 - t) + parseInt(b.slice(i, i+2), 16)*t).toString(16).padStart(2, '0')).join('');
 function hallPt(e){ const svg = $('hallplan'), m = svg.getScreenCTM(); if(!m) return null; const p = new DOMPoint(e.clientX, e.clientY).matrixTransform(m.inverse()); return [p.x, p.y]; }
+let HDRAG = null;
+/* גרירת מוצר: נעצרת בקיר. אם המוצר היה בפנים והמקום החדש חוצה קיר — מנסים להחליק לאורך הקיר (רק x או רק z), אחרת נשאר */
+function hDragItem(it, tx, tz){ const pr = [it.x, it.z, it.r], was = hRectIn(HALL, hCorners(it));
+  it.x = tx; it.z = tz; hPlace(HALL, it);
+  if(!was || hRectIn(HALL, hCorners(it))) return;
+  for(const [x, z] of [[tx, pr[1]], [pr[0], tz]]){ it.x = x; it.z = z; it.r = pr[2]; hPlace(HALL, it); if(hRectIn(HALL, hCorners(it))) return; }
+  [it.x, it.z, it.r] = pr; }
+function hDragFx(f, tx, tz){ const pr = [f.x, f.z], was = hRectIn(HALL, fxC(f)), [hw, hd] = [Math.max(f.w, f.d)/2, Math.max(f.w, f.d)/2];
+  f.x = r1(Math.max(Math.min(hw, HALL.w/2), Math.min(HALL.w - Math.min(hw, HALL.w/2), tx))); f.z = r1(Math.max(Math.min(hd, HALL.d/2), Math.min(HALL.d - Math.min(hd, HALL.d/2), tz)));
+  if(was && !hRectIn(HALL, fxC(f))){ for(const [x, z] of [[f.x, pr[1]], [pr[0], f.z]]){ const q = [f.x, f.z]; f.x = x; f.z = z; if(hRectIn(HALL, fxC(f))) return; [f.x, f.z] = q; } [f.x, f.z] = pr; } }
 function hallBindPlan(){
   const svg = $('hallplan'); if(!svg || svg._b) return; svg._b = true;
   svg.addEventListener('pointerdown', e=>{
-    if(e.button > 0) return; const g = e.target.closest('.hp-it'), p = hallPt(e); if(!p) return;
-    if(!g){ if(HSEL){ HSEL = null; hallPlan(); } return; }
-    const it = HALL.items.find(x=>x.id===g.dataset.id); if(!it) return;
-    e.preventDefault(); svg.focus({preventScroll:true});
-    if(HSEL !== it.id){ HSEL = it.id; hallPlan(); }
-    HDRAG = {id:it.id, dx:p[0] - it.x, dz:p[1] - it.z, x0:it.x, z0:it.z, moved:false, pid:e.pointerId};
-    try{ svg.setPointerCapture(e.pointerId); }catch(_){}
+    if(e.button > 0) return; const p = hallPt(e); if(!p) return;
+    svg.focus({preventScroll:true});
+    if(HTOOL){ e.preventDefault(); hToolClick(p); return; }
+    const T = e.target, hh = T.closest('[data-h]'), g = T.closest('.hp-it'), fx = T.closest('.hp-fx'), op = T.closest('.hp-op'), nt = T.closest('.hp-nt'), dm = T.closest('.hp-dm'), zn = T.closest('.hp-zn'), wl = T.closest('.hp-wl');
+    const start = (o)=>{ e.preventDefault(); HDRAG = Object.assign({x0:p[0], z0:p[1], moved:false, pid:e.pointerId, vb:HVB ? HVB.slice() : null}, o); try{ svg.setPointerCapture(e.pointerId); }catch(_){} };
+    if(hh){ const [k, v] = hh.dataset.h.split(':');
+      if(k==='sp'){ e.preventDefault(); hSplitWall(+v); return; }
+      if(k==='zs'){ e.preventDefault(); const z = hxObj(); if(z && z.poly.length < H_CAP.zpoly){ const a = z.poly[+v], b = z.poly[(+v + 1)%z.poly.length]; z.poly.splice(+v + 1, 0, [r1((a[0] + b[0])/2), r1((a[1] + b[1])/2)]); HX = {t:'zv', id:z.id, i:+v + 1}; render(); } return; }
+      if(k==='v'){ HX = {t:'vtx', i:+v}; HSEL = null; start({t:'v', i:+v}); hallPlan(); return; }
+      if(k==='zv'){ const z = hxObj(); if(!z) return; HX = {t:'zv', id:z.id, i:+v}; start({t:'zv', i:+v, id:z.id}); hallPlan(); return; }
+      if(k==='de'){ start({t:'de', end:v}); return; }
+      return; }
+    if(g){ const it = HALL.items.find(x=>x.id===g.dataset.id); if(!it) return;
+      if(HSEL !== it.id || HX){ HSEL = it.id; HX = null; hallPlan(); }
+      start({t:'it', id:it.id, dx:p[0] - it.x, dz:p[1] - it.z}); return; }
+    if(HX && HX.t==='bg' && HBG && HBG.mv){ start({t:'bg', bx:HBG.x, bz:HBG.z}); return; }
+    if(nt){ const o = HALL.notes.find(x=>x.id===nt.dataset.nt); if(!o) return; hxSelect('nt', o.id); hallPlan(); start({t:'nt', id:o.id, dx:p[0] - o.x, dz:p[1] - o.z}); return; }
+    if(dm){ hxSelect('dm', dm.dataset.dm); hallPlan(); return; }
+    if(fx){ const o = HALL.fx.find(x=>x.id===fx.dataset.fx); if(!o) return; hxSelect('fx', o.id); hallPlan(); start({t:'fx', id:o.id, dx:p[0] - o.x, dz:p[1] - o.z}); return; }
+    if(op){ const o = HALL.ops.find(x=>x.id===op.dataset.op); if(!o) return; hxSelect('op', o.id); hallPlan(); start({t:'op', id:o.id}); return; }
+    if(wl){ HX = {t:'wall', i:+wl.dataset.wl}; HSEL = null; hallPlan(); return; }
+    if(zn){ const o = HALL.zones.find(x=>x.id===zn.dataset.zn); if(!o) return; hxSelect('zn', o.id); hallPlan(); start({t:'zn', id:o.id, p0:o.poly.map(q=>q.slice())}); return; }
+    if(HSEL || HX){ HSEL = null; HX = null; hallPlan(); }
   });
   svg.addEventListener('pointermove', e=>{
-    if(!HDRAG || e.pointerId !== HDRAG.pid) return; const it = hSel(), p = hallPt(e); if(!it || !p) return;
-    it.x = p[0] - HDRAG.dx; it.z = p[1] - HDRAG.dz; hPlace(HALL, it);
-    if(Math.abs(it.x - HDRAG.x0) + Math.abs(it.z - HDRAG.z0) > 0.5) HDRAG.moved = true;
-    hallPlan();
+    if(HTOOL && HDRAW && !HDRAG){ const p = hallPt(e); if(!p) return; HDRAW.cur = HTOOL==='draw' ? hSnapPt(p, HDRAW.pts.concat(HALL.poly)) : HTOOL==='dim' ? hSnapPt(p, hRefPts()) : [p[0], p[1]]; hallPlanSvg(); return; }
+    if(!HDRAG || e.pointerId !== HDRAG.pid) return; const p = hallPt(e); if(!p) return;
+    if(Math.abs(p[0] - HDRAG.x0) + Math.abs(p[1] - HDRAG.z0) > 0.5) HDRAG.moved = true; if(!HDRAG.moved) return;
+    const D = HDRAG;
+    if(D.t==='it'){ const it = hSel(); if(!it) return; hDragItem(it, p[0] - D.dx, p[1] - D.dz); }
+    else if(D.t==='fx'){ const o = HALL.fx.find(x=>x.id===D.id); if(o) hDragFx(o, p[0] - D.dx, p[1] - D.dz); }
+    else if(D.t==='nt'){ const o = HALL.notes.find(x=>x.id===D.id); if(o){ o.x = r1(p[0] - D.dx); o.z = r1(p[1] - D.dz); } }
+    else if(D.t==='op'){ const o = HALL.ops.find(x=>x.id===D.id), w = hNearWall(HALL, p[0], p[1]); if(o && w){ o.wl = w.i; o.at = (p[0] - w.a[0])*w.ux + (p[1] - w.a[1])*w.uz; hOpClamp(HALL, o); } }
+    else if(D.t==='zn'){ const o = HALL.zones.find(x=>x.id===D.id); if(o){ const dx = Math.round((p[0] - D.x0)/H_GRID)*H_GRID, dz = Math.round((p[1] - D.z0)/H_GRID)*H_GRID; o.poly = D.p0.map(q=>[r1(q[0] + dx), r1(q[1] + dz)]); } }
+    else if(D.t==='v'){ const P = HALL.poly.map(q=>q.slice()); P[D.i] = hSnapPt(p, HALL.poly.filter((_, j)=>j!==D.i));
+      const b = hBox(P); if(hSimple(P) && b[2] - b[0] <= H_LIM.w[1] && b[3] - b[1] <= H_LIM.d[1] && b[2] - b[0] >= 100 && b[3] - b[1] >= 100){ HALL.poly = P; HALL.ops.forEach(o=>hOpClamp(HALL, o)); } }
+    else if(D.t==='zv'){ const o = HALL.zones.find(x=>x.id===D.id); if(o){ const P = o.poly.map(q=>q.slice()); P[D.i] = hSnapPt(p, HALL.poly.concat(o.poly.filter((_, j)=>j!==D.i))); if(hSimple(P, 10)) o.poly = P; } }
+    else if(D.t==='de'){ const o = hxObj(); if(o){ const q = hSnapPt(p, hRefPts().filter(x=>x!==o.a && x!==o.b)), other = D.end==='a' ? o.b : o.a; if(Math.hypot(q[0] - other[0], q[1] - other[1]) >= 5) o[D.end] = q; } }
+    else if(D.t==='bg' && HBG){ HBG.x = D.bx + p[0] - D.x0; HBG.z = D.bz + p[1] - D.z0; }
+    hallPlanSvg();
   });
-  const up = e=>{ if(!HDRAG || e.pointerId !== HDRAG.pid) return; const moved = HDRAG.moved; HDRAG = null; if(moved) render(); };
+  const up = e=>{ if(!HDRAG || e.pointerId !== HDRAG.pid) return; const D = HDRAG; HDRAG = null;
+    if(D.t==='v'){ if(D.moved){ hOrient(HALL); hShift(HALL); HALL.ops = HALL.ops.filter(o=>hOpClamp(HALL, o)); HALL.items.forEach(it=>{ if(hP(it).lv==='w') hWallSnap(HALL, it); }); render(); } else hallPlan(); return; }
+    if(D.moved) render(); else hallPlan(); };
   svg.addEventListener('pointerup', up); svg.addEventListener('pointercancel', up);
+  svg.addEventListener('dblclick', e=>{ const p = hallPt(e); if(!p) return;
+    if(HTOOL==='draw'){ e.preventDefault(); hDrawEnd(); return; }
+    const wl = e.target.closest('.hp-wl'); if(wl && !HTOOL){ e.preventDefault(); hSplitWall(+wl.dataset.wl, p); } });
   svg.addEventListener('keydown', e=>{
-    const it = hSel(); if(!it) return;
-    if(e.key==='Delete' || e.key==='Backspace'){ e.preventDefault(); hallRemove(it.id); return; }
-    if(e.key==='r' || e.key==='R' || e.key==='ר'){ e.preventDefault(); hallRotate(it.id, e.shiftKey ? 15 : 90); return; }
-    const d = e.shiftKey ? 10 : 1, mv = {ArrowLeft:[-d, 0], ArrowRight:[d, 0], ArrowUp:[0, -d], ArrowDown:[0, d]}[e.key];
-    if(mv){ e.preventDefault(); it.x += mv[0]; it.z += mv[1]; hPlace(HALL, it); render(); }
-    if(e.key==='Escape'){ HSEL = null; hallPlan(); }
+    if(HTOOL){ if(e.key==='Escape'){ e.preventDefault(); hToolEnd(); } else if(e.key==='Enter' && HTOOL==='draw'){ e.preventDefault(); hDrawEnd(); }
+      else if((e.key==='Backspace' || e.key==='Delete') && HTOOL==='draw' && HDRAW.pts.length){ e.preventDefault(); HDRAW.pts.pop(); hallPlan(); } return; }
+    const it = hSel();
+    if(it){
+      if(e.key==='Delete' || e.key==='Backspace'){ e.preventDefault(); hallRemove(it.id); return; }
+      if(e.key==='r' || e.key==='R' || e.key==='ר'){ e.preventDefault(); hallRotate(it.id, e.shiftKey ? 15 : 90); return; }
+      const d = e.shiftKey ? 10 : 1, mv = {ArrowLeft:[-d, 0], ArrowRight:[d, 0], ArrowUp:[0, -d], ArrowDown:[0, d]}[e.key];
+      if(mv){ e.preventDefault(); hDragItem(it, it.x + mv[0], it.z + mv[1]); render(); }
+      if(e.key==='Escape'){ HSEL = null; hallPlan(); }
+      return; }
+    if(!HX) return;
+    if(e.key==='Delete' || e.key==='Backspace'){ e.preventDefault(); hxRemove(); return; }
+    if(e.key==='Escape'){ HX = null; hallPlan(); return; }
+    const o = hxObj(), d = e.shiftKey ? 10 : 1, mv = {ArrowLeft:[-d, 0], ArrowRight:[d, 0], ArrowUp:[0, -d], ArrowDown:[0, d]}[e.key];
+    if(mv && o && (HX.t==='fx' || HX.t==='nt')){ e.preventDefault(); if(HX.t==='fx') hDragFx(o, o.x + mv[0], o.z + mv[1]); else { o.x = r1(o.x + mv[0]); o.z = r1(o.z + mv[1]); } render(); }
   });
-  new ResizeObserver(()=>{ if(TAB==='hall' && HVIEW==='plan') hallPlan(); }).observe(svg);
+  new ResizeObserver(()=>{ if(TAB==='hall' && HVIEW==='plan') hallPlanSvg(); }).observe(svg);
 }
 
-/* ---------- הממשק שמעל הבמה: תוכנית/תלת־ממד, החדר, הוספת מוצר ---------- */
+/* ---------- ההדפסה: תוכנית וקטורית בקנה מידה, עם מספר ליד כל מוצר ומקרא (האפיון, סעיף 8) ---------- */
+const H_SCALES = [20, 25, 50, 75, 100, 125, 150, 200, 250, 300, 400, 500, 750, 1000];
+function hallPrintPlan(st){
+  /* קנה המידה הקטן ביותר (מכנה) שבו התוכנית נכנסת ב-180×150 מ״מ, כולל שוליים לקווי המידה */
+  const B = hallBounds(st, false), vw = B[2] - B[0], vh = B[3] - B[1];
+  let N = H_SCALES[H_SCALES.length - 1];
+  for(const k of H_SCALES){ const m = 40*0.025*k; if((vw + 2*m)*10/k <= 180 && (vh + 2*m)*10/k <= 150){ N = k; break; } }
+  const u = 0.025*N, m = 40*u, vb = [B[0] - m, B[1] - m, vw + 2*m, vh + 2*m].map(v=>+v.toFixed(1));
+  const svg = `<svg class="pd-psvg" xmlns="http://www.w3.org/2000/svg" viewBox="${vb.join(' ')}" width="${(vb[2]*10/N).toFixed(1)}mm" height="${(vb[3]*10/N).toFixed(1)}mm" role="img" aria-label="תוכנית האולם">${hallSvg(st, {u, print:true})}</svg>`;
+  const by = new Map(); st.items.forEach((it, i)=>{ const r = by.get(it.k) || []; r.push(i + 1); by.set(it.k, r); });
+  const nums = L => L.reduce((o, v)=>{ const l = o[o.length - 1]; if(l && v===l[1] + 1) l[1] = v; else o.push([v, v]); return o; }, []).map(([a, b])=>a===b ? a : a + '–' + b).join(', ');
+  const rows = [...by].map(([k, L])=>{ const p = HK[k]; return `<tr><td class="q"><bdi dir="ltr">${nums(L)}</bdi></td><td class="sk">${esc((p.ps || []).map(x=>x[0]).join(' + ') || p.sku)}</td><td>${esc(p.n)}</td><td class="q">${L.length}</td></tr>`; }).join('');
+  return `<div class="pd-plan"><div class="ttl"><span>תוכנית האולם</span><span>שטח ${hAreaM(st).toFixed(1)} מ״ר · קנה מידה 1:${N}</span></div>${svg}
+    <div class="pd-scale"><i style="width:${(1000/N).toFixed(1)}mm"></i>1 מ׳</div>
+    ${rows ? `<table class="pd-mini pd-leg"><thead><tr><th>בתוכנית</th><th>מק״ט</th><th>מוצר</th><th>כמות</th></tr></thead><tbody>${rows}</tbody></table>` : ''}</div>`;
+}
+
+/* ---------- הממשק שמעל הבמה: תוכנית/תלת־ממד, החדר, הוספת מוצר ומבנה ---------- */
 let HQRY = '', HCF = '';
 function renderHallUI(){
   hallBindPlan();
+  if(HVIEW!=='plan' && HTOOL){ HTOOL = null; HDRAW = null; }
   document.querySelectorAll('#hview button').forEach(b=>b.setAttribute('aria-pressed', b.dataset.hv===HVIEW));
-  $('hroomBtn').innerHTML = `חדר <b>${fmtM(HALL.w)}×${fmtM(HALL.d)}</b> מ׳<svg class="ico chev"><use href="#i-chev"/></svg>`;
+  $('hroomBtn').innerHTML = (hIsRect(HALL) ? `חדר <b>${fmtM(HALL.w)}×${fmtM(HALL.d)}</b> מ׳` : `חדר <b>${hAreaM(HALL).toFixed(1)}</b> מ״ר`) + `<svg class="ico chev"><use href="#i-chev"/></svg>`;
   /* בתוכנית: הבמה של התלת־ממד והכפתורים שלה (מבט, תכולה, הורדה, מסך מלא) מוסתרים ב-CSS (.hplan) */
   $('stage3d').parentElement.classList.toggle('hplan', HVIEW==='plan'); $('viewbar').classList.toggle('hplan', HVIEW==='plan');
   $('hallplan').toggleAttribute('hidden', HVIEW!=='plan');   /* SVG: למאפיין hidden אין השפעה, רק לתכונה */
-  if(HVIEW==='plan') hallPlan(); else { $('hsel').hidden = true; for(const it of HALL.items) hallLoad(it.k); }
+  if(HVIEW==='plan') hallPlan(); else { $('hsel').hidden = true; $('hhint').hidden = true; for(const it of HALL.items) hallLoad(it.k); }
   hallRoomMenu();
 }
-/* יוצאים מהאולם לקטגוריה אחרת: הבמה חוזרת להיות תלת־ממד */
-function hallLeave(){ const cv = $('stage3d').parentElement; cv.classList.remove('hplan'); $('viewbar').classList.remove('hplan'); $('hallplan').toggleAttribute('hidden', true); $('hsel').hidden = true; }
+/* יוצאים מהאולם לקטגוריה אחרת: הבמה חוזרת להיות תלת־ממד, והכלי הפעיל נסגר */
+function hallLeave(){ const cv = $('stage3d').parentElement; cv.classList.remove('hplan'); $('viewbar').classList.remove('hplan'); $('hallplan').toggleAttribute('hidden', true); $('hsel').hidden = true;
+  const h = $('hhint'); if(h) h.hidden = true; HTOOL = null; HDRAW = null; }
 /* מה שמסומן באולם — לשורת האזהרה שבצד */
 function hallBadNote(){ const b = hallCheck(), n = Object.keys(b).length; if(!n) return '';
   return `${cnt(n, 'מוצר אחד מסומן', 'מוצרים מסומנים')} באדום: ` + [...new Set(Object.values(b).flatMap(x=>[...x]))].map(k=>H_WHY[k]).join(', ') + '.'; }
 function hallRoomMenu(){
   const f = (id, v)=>{ const el = $(id); if(el && document.activeElement !== el) el.value = v; };
-  f('hr-w', HALL.w); f('hr-d', HALL.d); f('hr-h', HALL.h); f('hr-floor', HALL.floor);
+  f('hr-w', HALL.w); f('hr-d', HALL.d); f('hr-h', HALL.h); f('hr-floor', HALL.floor); f('hr-wc', HALL.wc);
   document.querySelectorAll('#hr-t button').forEach(b=>b.setAttribute('aria-pressed', +b.dataset.t===HALL.t));
+  const rect = hIsRect(HALL); document.querySelectorAll('#hr-shape button').forEach(b=>b.setAttribute('aria-pressed', b.dataset.sh==='rect' && rect));
+  const a = $('hr-area'); if(a) a.textContent = `${hAreaM(HALL).toFixed(1)} מ״ר${rect ? '' : ` · ${hWalls(HALL).length} קירות`}`;
+  const n = $('hr-note'); if(n) n.hidden = rect;
 }
 function hallCatList(){
   const q = HQRY.trim().toLowerCase(), list = HCAT.filter(p=>(!HCF || p.c===HCF) && (!q || p.n.toLowerCase().includes(q) || p.sku.toLowerCase().includes(q) || (p.ps || []).some(x=>x[0].toLowerCase().includes(q))));
@@ -4785,20 +5407,30 @@ function hallEnable(){
 function hallDisable(){
   if(!HALL_ON) return; HALL_ON = false;
   const b = document.querySelector('.tabs [data-tab="hall"]'); if(b) b.remove();
-  if(tabKey()==='hall'){ setTab('shelf'); HSEL = null; closeMenu(); }
+  if(tabKey()==='hall'){ setTab('shelf'); HSEL = null; HX = null; HTOOL = null; HDRAW = null; closeMenu(); }
 }
 function hallUiInit(){
   document.querySelectorAll('#hview button').forEach(b=>b.onclick = ()=>{ HVIEW = b.dataset.hv; render(); if(HVIEW==='3d' && V3.ok){ fit(); draw(); } });
   $('hroomBtn').onclick = ()=>openMenu($('hroomBtn'), $('m-hroom'));
   $('haddBtn').onclick = ()=>{ openMenu($('haddBtn'), $('m-hcat')); hallCatList(); const s = $('hc-q'); s.focus({preventScroll:true}); };
+  $('hfxBtn').onclick = ()=>openMenu($('hfxBtn'), $('m-hfx'));
   $('hc-q').oninput = e=>{ HQRY = e.target.value; hallCatList(); };
-  const setDim = (key, id)=>{ $(id).onchange = e=>{ const [a, b] = H_LIM[key]; const v = hNum(e.target.value, a, b, HALL[key]); HALL[key] = v; e.target.value = v;
-    HALL.items.forEach(it=>{ if(key==='h') it.y = Math.max(0, Math.min(it.y, v - hP(it).h)); hPlace(HALL, it); }); render(); }; };
+  const setDim = (key, id)=>{ $(id).onchange = e=>{ const [a, b] = H_LIM[key]; const v = hNum(e.target.value, a, b, HALL[key]); e.target.value = v;
+    if(key==='h'){ HALL.h = v; HALL.items.forEach(it=>{ it.y = Math.max(0, Math.min(it.y, v - hP(it).h)); }); HALL.ops = HALL.ops.filter(o=>hOpClamp(HALL, o)); HALL.fx.forEach(f=>{ if(f.k==='stairs') f.h = Math.min(f.h, v); }); }
+    else if(!hScale(key==='w' ? v/HALL.w : 1, key==='d' ? v/HALL.d : 1)){ e.target.value = HALL[key]; return; }
+    HALL.items.forEach(it=>hPlace(HALL, it)); render(); }; };
   setDim('w', 'hr-w'); setDim('d', 'hr-d'); setDim('h', 'hr-h');
   $('hr-t').innerHTML = HWALLS.map(t=>`<button type="button" data-t="${t}">${t}</button>`).join('');
   $('hr-t').querySelectorAll('button').forEach(b=>b.onclick = ()=>{ HALL.t = +b.dataset.t; render(); });
   $('hr-floor').innerHTML = HFLOORS.map(([k, n])=>`<option value="${k}">${esc(n)}</option>`).join('');
   $('hr-floor').onchange = e=>{ HALL.floor = e.target.value; render(); };
+  $('hr-wc').innerHTML = HWCOL.map(([k, n])=>`<option value="${k}">${esc(n)}</option>`).join('');
+  $('hr-wc').onchange = e=>{ if(HWCOL.some(c=>c[0]===e.target.value)) HALL.wc = e.target.value; render(); };
+  document.querySelectorAll('#hr-shape button').forEach(b=>b.onclick = ()=>{ const k = b.dataset.sh; if(k==='draw') hToolStart('draw'); else hShape(k); });
+  document.querySelectorAll('#m-hfx [data-hf]').forEach(b=>b.onclick = ()=>{ const k = b.dataset.hf;
+    if(own(HOPS, k)) hallAddOp(k); else if(own(HFX, k)) hallAddFx(k); else if(k==='zone') hallAddZone(); else if(k==='dim' || k==='note') hToolStart(k);
+    else if(k==='bg'){ closeMenu(); if(HBG){ HX = {t:'bg'}; HSEL = null; HVIEW = 'plan'; render(); } else $('hbgFile').click(); } });
+  $('hbgFile').onchange = e=>{ const f = e.target.files && e.target.files[0]; e.target.value = ''; hBgFile(f); };
 }
 
 /* ===== אתחול (גרסה 2) — אחרון, אחרי שכל הקבצים הוגדרו =====
