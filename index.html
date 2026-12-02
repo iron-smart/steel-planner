@@ -246,7 +246,9 @@ html.navpush .drawer.nav{z-index:75;box-shadow:none;border-inline-end:1px solid 
 .hallplan.tool{cursor:crosshair}
 /* ===== עורך האולם במבנה של Floorplanner (02/12/2026; רומן: "תשנה את חוויה המשתמש כמו בפלור פלנר בדיוק") =====
    הבמה ממלאת את המסך, והכול צף מעליה: פס מצבים (פרויקט · בנייה · מידע · מוצרים · גימור · עזרה) בשמאל, חלונית לידו, זום, 2D/3D בימין למעלה,
-   יחידות ונעילות בשמאל למטה, וסרגל צף מעל מה שנבחר. המיקומים פיזיים (left/right) — כמו שם, ולא מתהפכים בעברית */
+   יחידות ונעילות בשמאל למטה, וסרגל צף מעל מה שנבחר.
+   רומן, 02/12/2026: "תהפוך הכל מימין לשמאל" — אותו מבנה במראה: הפס והחלונית בימין, הזום משמאלם, 2D/3D בשמאל למעלה, יחידות ונעילות בימין למטה,
+   המחיר ו"הוספה לסל" בשמאל למטה, והסרגל הצף מימין לשמאל */
 #ctl-hall{display:none!important}
 body.hallmode .work{grid-template-columns:minmax(0,1fr)}
 body.hallmode aside.side{display:none}
@@ -255,15 +257,15 @@ body.hallmode aside.side{display:none}
 .hed > *{pointer-events:auto}
 .hi{width:20px;height:20px;flex:none;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
 .hrail,.hpanel,.hzoom,.htop > div,.hbot,.htb,.hvs,.hed .hhint,.hed .hback{background:var(--surface);color:var(--ink);border-radius:12px;box-shadow:0 2px 12px rgba(6,24,39,.16);border:1px solid var(--line);box-sizing:border-box}
-.hrail{position:absolute;top:12px;left:12px;width:70px;display:flex;flex-direction:column;gap:3px;padding:6px}
+.hrail{position:absolute;top:12px;right:12px;width:70px;display:flex;flex-direction:column;gap:3px;padding:6px}
 .hrail button,.hed .hback{all:unset;box-sizing:border-box;cursor:pointer;pointer-events:auto;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;height:58px;border-radius:9px;font-size:11.5px;font-weight:600;color:var(--ink-2)}
 .hrail button .hi,.hed .hback .hi{width:22px;height:22px}
 .hrail button:hover{background:var(--surface-2)}
 .hrail button[aria-pressed="true"]{background:var(--brand);color:#fff}
-.hed .hback{position:absolute;top:12px;left:12px;width:70px;height:70px;background:var(--surface);border:1px solid var(--line);border-radius:12px;box-shadow:0 2px 12px rgba(6,24,39,.16);color:var(--ink);font-size:13px}
+.hed .hback{position:absolute;top:12px;right:12px;width:70px;height:70px;background:var(--surface);border:1px solid var(--line);border-radius:12px;box-shadow:0 2px 12px rgba(6,24,39,.16);color:var(--ink);font-size:13px}
 .hed .hback[hidden],.hrail[hidden],.hpanel[hidden],.htb[hidden],.hvs[hidden],.hed .hhint[hidden],.hpn[hidden]{display:none}
 .hrail button:focus-visible,.hed .hback:focus-visible,.hrow:focus-visible,.hib:focus-visible,.hc-it:focus-visible,.hf-tile:focus-visible{outline:2px solid var(--focus);outline-offset:1px}
-.hpanel{position:absolute;top:12px;left:94px;width:300px;max-height:calc(100% - 84px);display:flex;flex-direction:column;overflow:hidden}
+.hpanel{position:absolute;top:12px;right:94px;width:300px;max-height:calc(100% - 84px);display:flex;flex-direction:column;overflow:hidden}
 .hpn{display:flex;flex-direction:column;min-height:0;overflow-y:auto;overscroll-behavior:contain}
 .hpn h3{font:700 17px/1.25 var(--f-display);margin:0;padding:16px 16px 12px}
 .hpn-top{background:var(--surface-2);padding:12px 16px;display:flex;flex-direction:column;gap:10px}
@@ -301,6 +303,8 @@ body.hallmode aside.side{display:none}
 .hsw button{all:unset;box-sizing:border-box;cursor:pointer;display:flex;align-items:center;gap:8px;height:36px;padding:0 10px;border-radius:8px;background:var(--surface-2);font-size:13px;font-weight:500;flex:1 1 44%}
 .hsw button i{width:20px;height:20px;border-radius:5px;border:1px solid rgba(0,0,0,.25);flex:none}
 .hsw button[aria-pressed="true"]{outline:2px solid var(--brand);outline-offset:-2px;font-weight:700}
+.hsw .hsw-g{flex:1 1 100%;font-size:11.5px;font-weight:600;color:var(--muted);margin-top:4px}
+.hsw button.wide{flex:1 1 100%;height:auto;min-height:34px;padding-block:5px;line-height:1.25}
 #hproj-sum .card{border:0;box-shadow:none;border-radius:0;padding:0 16px 12px;background:transparent}
 #hproj-sum .sum h2{font-size:16px}
 #hproj-sum .parts .pl{max-height:260px;overflow:auto}
@@ -322,20 +326,20 @@ body.hallmode aside.side{display:none}
 .hib .ico{width:18px;height:18px}
 .hs-list{display:flex;flex-direction:column;gap:4px;max-height:200px;overflow:auto}
 .hs-list button{all:unset;box-sizing:border-box;cursor:pointer;font-size:13px;padding:7px 8px;border-radius:6px;background:var(--surface-2)}
-.hzoom{position:absolute;top:12px;left:406px;display:flex;flex-direction:column;gap:5px;padding:5px}
-.hed.nopanel .hzoom{left:94px}
+.hzoom{position:absolute;top:12px;right:406px;display:flex;flex-direction:column;gap:5px;padding:5px}
+.hed.nopanel .hzoom{right:94px}
 .hzoom .hib,.hbot .hib,.htb .hib,.htop .hib{border-radius:8px;border-color:transparent}
 .hzoom .hib,.hbot .hib,.htop .hib{background:var(--surface-2)}
-.htop{position:absolute;top:12px;right:12px;display:flex;gap:10px;align-items:center;direction:ltr}
+.htop{position:absolute;top:12px;left:12px;display:flex;gap:10px;align-items:center;direction:rtl}
 .htop > div{display:flex;gap:2px;padding:5px}
 .hseg{display:flex;gap:2px}
 .hseg button{all:unset;box-sizing:border-box;cursor:pointer;height:36px;min-width:44px;padding:0 12px;border-radius:8px;font-size:14px;font-weight:700;display:inline-flex;align-items:center;justify-content:center;color:var(--ink-2);background:var(--surface-2)}
 .hseg button[aria-pressed="true"]{background:var(--brand);color:#fff}
-.hvs{position:absolute;top:68px;right:12px;width:232px;padding:12px 14px;display:flex;flex-direction:column;gap:9px;z-index:7}
+.hvs{position:absolute;top:68px;left:12px;width:232px;padding:12px 14px;display:flex;flex-direction:column;gap:9px;z-index:7}
 .hvs b{font-size:14px}
 .hvs label{display:flex;align-items:center;gap:8px;font-size:13.5px;cursor:pointer}
-.hbot{position:absolute;bottom:12px;left:12px;display:flex;gap:6px;padding:5px;align-items:center}
-.htb{position:absolute;z-index:6;display:flex;align-items:center;gap:2px;padding:4px 6px;white-space:nowrap;direction:ltr}
+.hbot{position:absolute;bottom:12px;right:12px;display:flex;gap:6px;padding:5px;align-items:center}
+.htb{position:absolute;z-index:6;display:flex;align-items:center;gap:2px;padding:4px 6px;white-space:nowrap;direction:rtl}
 .htb input{width:74px;height:32px;box-sizing:border-box;border:1px solid var(--line-2);border-radius:8px;background:var(--surface);color:var(--ink);padding:0 6px;font:inherit;font-variant-numeric:tabular-nums}
 .htb .u{font-size:12px;color:var(--muted);margin-inline:3px 6px}
 .hed .hhint{position:absolute;bottom:12px;left:50%;transform:translateX(-50%);max-width:min(660px,calc(100% - 440px));z-index:5;display:flex;flex-wrap:wrap;align-items:center;gap:8px;padding:8px 12px;font-size:13px;line-height:1.4}
@@ -357,21 +361,21 @@ body.hallmode aside.side{display:none}
 .vtools.hall{top:12px;left:50%;right:auto;inset-inline-start:auto;transform:translateX(-50%);z-index:5;flex-wrap:nowrap;max-width:none}
 @media (min-width:761px){
   body.hallmode .mbar{display:none}
-  .stage:not(.full) .cv.hall .fsbuy{display:flex;left:auto;right:12px;bottom:12px;transform:none}
+  .stage:not(.full) .cv.hall .fsbuy{display:flex;left:12px;right:auto;bottom:12px;transform:none}
 }
 @media (max-width:760px){
   .hrail{top:auto;bottom:8px;left:8px;right:8px;width:auto;flex-direction:row}
   .hrail button{flex:1;height:50px;font-size:10.5px}
-  .hed .hback{top:auto;bottom:8px;left:8px;width:62px;height:62px}
+  .hed .hback{top:auto;bottom:8px;right:8px;left:auto;width:62px;height:62px}
   .hpanel{top:auto;left:8px;right:8px;width:auto;bottom:74px;max-height:40%}
   .hpanel #hsel{max-height:100%}
   .hs-img{display:none}
   .hs-h{padding:10px 14px 6px}
   .hpn-b{padding:8px 14px 12px}
-  .hzoom,.hed.nopanel .hzoom{top:58px;left:8px}
+  .hzoom,.hed.nopanel .hzoom{top:58px;right:8px}
   .hbot{display:none}
-  .htop{top:8px;right:8px;gap:6px}
-  .hed .hhint{top:58px;bottom:auto;left:58px;right:8px;transform:none;max-width:none}
+  .htop{top:8px;left:8px;gap:6px}
+  .hed .hhint{top:58px;bottom:auto;left:8px;right:58px;transform:none;max-width:none}
   .vtools.hall{top:8px;left:8px;transform:none}
 }
 .vseg{display:inline-flex;gap:2px;padding:3px;border-radius:11px;background:rgba(255,255,255,.8);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);box-shadow:0 1px 4px rgba(0,0,0,.12)}
@@ -4657,6 +4661,7 @@ function cartInit(){
      "חזרה" במקום הפס, וסרגל צף מעל מה שנבחר (שכפול · סיבוב 90° · היפוך · מחיקה; לקיר — פיצול ואורך); גרירת מוצר/דלת/חלון מהחלונית אל התוכנית;
      גרירת קיר מזיזה אותו; לחיצה על הרצפה בוחרת את החדר; זום (+ − מרכוז, גלגלת) והזזה בגרירת הרקע; שחור־לבן/צבע והגדרות תצוגה; 2D/3D בימין למעלה;
      יחידות, מדידה ונעילות בשמאל למטה; ביטול וחזרה. האייקונים והצבעים שלנו — רק המבנה וההתנהגות שלהם.
+     רומן, 02/12/2026: "תהפוך הכל מימין לשמאל" — כל המבנה במראה (הפס והחלונית בימין, 2D/3D בשמאל למעלה, יחידות בימין למטה, המחיר בשמאל למטה).
    · תוכנית הרקע (HBG) בזיכרון החלון בלבד: לא בסל, לא בקישור ולא בביטול — תמונה של מגה־בייטים. PDF עוד לא: ה-CSP של האתר לא מאפשר טעינת pdf.js. */
 let HALL_ON = false;                  /* נדלק רק בכניסת צוות (hallEnable) */
 const HALL_BASE = typeof window.HALL_BASE==='string' ? window.HALL_BASE : 'hall/';
@@ -4665,7 +4670,35 @@ const HK = {}; for(const p of HCAT) HK[p.k] = p;
 const HSKUS = [...new Set(HCAT.flatMap(p=>(p.ps || []).map(x=>x[0])))].filter(s=>/^[A-Za-z0-9][A-Za-z0-9-]{0,39}$/.test(s));
 const HSKU_SET = new Set(HSKUS);      /* priceNum (cart.js): מחיר מהשרת נשמר גם למק"ט של האולם שאינו ב-D */
 /* חיפויי רצפה — רשימה סגורה (האפיון, סעיף 3: 108 חומרים ב-Floorplanner מוחלפים ברשימה קצרה) */
-const HFLOORS = [['rubber', 'גומי שחור', '#3a3d42'], ['grey', 'גומי אפור', '#7a8087'], ['wood', 'פרקט', '#b48c5c'], ['concrete', 'בטון', '#a8a7a2'], ['grass', 'דשא סינתטי', '#4f8a3c'], ['tile', 'אריח', '#d9d6cf']];
+/* חיפויי רצפה (רומן, 02/12/2026: "הפרקט לא נראה כמו פרקט. ריצוף גומי גם כן" · "תעשה כמה סוגי פרקט, גומי שחור מגורען, גומי שחור מוחלק,
+   גומי מוחלק שחור עם נקודות לבנות, גומי אפור PVC… כמה סוג בטון, קרמיקה, דשא סינתטי 3 צבעים ירוק שחור ואפור").
+   הרצפה בנויה מהיחידות האמיתיות של החיפוי — לוחות פרקט מדורגים בגוונים, אריחי גומי 1×1 מ׳ עם תפרים, יריעות PVC, לוחות בטון, אריחי קרמיקה, רצועות דשא —
+   כגאומטריה ולא כטקסטורה, כי הציור בתוכנה (בלי WebGL, כמו בכרום של רומן) מצייר צבע אחד לכל רשת.
+   n — השם · grp — הקבוצה בחלונית · w, d — רוחב ועומק היחידה (ס״מ) · st — שורות מדורגות · gap — רוחב התפר · tones — הגוונים · base — צבע התפר ·
+   alt — גוון לסירוגין בכל שורה (רצועות) · fleck, fn, fs — נקודות: צבעים, כמה ליחידה, גודל [מינימום, טווח].
+   חומר חדש = שורה כאן; המפתחות הקיימים (rubber, grey, wood, concrete, grass, tile) נשמרים — תכנונים וקישורים ישנים נקראים כמו שהם */
+const HFTEX = {
+  rubber:{n:'גומי שחור מגורען', grp:'גומי', w:100, d:100, gap:0.9, tones:['#2b2d31', '#2f3135', '#27292d'], base:'#0f1012', fleck:['#6d727b', '#565b63', '#7e838c'], fn:18, fs:[1.6, 1.8]},
+  rubber_s:{n:'גומי שחור מוחלק', grp:'גומי', w:100, d:100, gap:0.5, tones:['#25272a', '#27292d'], base:'#131416'},
+  rubber_w:{n:'גומי שחור מוחלק עם נקודות לבנות', grp:'גומי', w:100, d:100, gap:0.5, tones:['#25272a', '#27292d'], base:'#131416', fleck:['#f1f1ef', '#d9dbdc'], fn:9, fs:[1.8, 1.8]},
+  grey:{n:'גומי אפור PVC', grp:'גומי', w:1e5, d:200, gap:0.4, alt:1, tones:['#8b9096', '#868b91'], base:'#5c6065'},
+  wood:{n:'פרקט אלון טבעי', grp:'פרקט', w:120, d:14, st:1, gap:0.5, tones:['#b98a56', '#a97c4c', '#c69c68', '#9d7244', '#b28350', '#bf9360'], base:'#5a4026'},
+  wood_l:{n:'פרקט אלון בהיר', grp:'פרקט', w:120, d:14, st:1, gap:0.5, tones:['#d9bc8c', '#cfb07f', '#e1c698', '#c8a876', '#d4b585', '#dcc091'], base:'#8a6f48'},
+  wood_d:{n:'פרקט אגוז כהה', grp:'פרקט', w:120, d:14, st:1, gap:0.5, tones:['#6b4a2f', '#5e4028', '#775437', '#553923', '#6f4d31', '#7d5a3b'], base:'#2e1e12'},
+  wood_g:{n:'פרקט אפור', grp:'פרקט', w:120, d:14, st:1, gap:0.5, tones:['#9a948b', '#8e887f', '#a59f96', '#857f77', '#959087', '#a09a91'], base:'#55514b'},
+  wood_w:{n:'פרקט רחב (לוחות 20 ס״מ)', grp:'פרקט', w:180, d:20, st:1, gap:0.6, tones:['#c2a070', '#b69363', '#cbab7c', '#ad8a5b', '#bd9a6a'], base:'#6e5637'},
+  concrete:{n:'בטון אפור', grp:'בטון', w:300, d:300, gap:1.2, tones:['#a9a8a3', '#a2a19c', '#afaea9'], base:'#7b7a76'},
+  concrete_l:{n:'בטון בהיר', grp:'בטון', w:300, d:300, gap:1.2, tones:['#c9c8c2', '#c3c2bc', '#cecdc7'], base:'#9b9a95'},
+  concrete_d:{n:'בטון כהה', grp:'בטון', w:300, d:300, gap:1.2, tones:['#5f6165', '#595b5f', '#65676b'], base:'#3b3d40'},
+  tile:{n:'קרמיקה בהירה 60×60', grp:'קרמיקה', w:60, d:60, gap:0.7, tones:['#dcd9d2', '#d8d5ce', '#dfdcd5'], base:'#a5a29b'},
+  tile_g:{n:'קרמיקה אפורה 60×60', grp:'קרמיקה', w:60, d:60, gap:0.7, tones:['#a7a9ab', '#a4a6a8', '#aaacae'], base:'#747678'},
+  tile_d:{n:'קרמיקה כהה 60×60', grp:'קרמיקה', w:60, d:60, gap:0.7, tones:['#4c4e52', '#494b4f', '#4f5155'], base:'#2a2b2e'},
+  tile_b:{n:'קרמיקה בהירה 120×60', grp:'קרמיקה', w:120, d:60, st:1, gap:0.7, tones:['#d8d5cd', '#d4d1c9', '#dbd8d0'], base:'#a19e97'},
+  grass:{n:'דשא סינתטי ירוק', grp:'דשא סינתטי', w:1e5, d:200, gap:0, alt:1, tones:['#4f8a3c', '#467e35'], base:'#3b6c2d'},
+  grass_b:{n:'דשא סינתטי שחור', grp:'דשא סינתטי', w:1e5, d:200, gap:0, alt:1, tones:['#2a2c2b', '#232524'], base:'#151616'},
+  grass_g:{n:'דשא סינתטי אפור', grp:'דשא סינתטי', w:1e5, d:200, gap:0, alt:1, tones:['#8a8f8c', '#7f8481'], base:'#5f6360'}
+};
+const HFLOORS = Object.keys(HFTEX).map(k=>[k, HFTEX[k].n, HFTEX[k].tones[0], HFTEX[k].grp]);
 const HWCOL = [['white', 'לבן', '#e4e2dd'], ['light', 'אפור בהיר', '#c4c5c2'], ['dark', 'אפור כהה', '#6d7074'], ['black', 'שחור', '#33363a']];
 const HWALLS = [10, 15, 20];          /* עובי הקיר בפרויקטים של איירון ב-Floorplanner: 20 / 10 / 15 (נספר, 01/12/2026) */
 const H_LIM = {w:[150, 5000], d:[150, 5000], h:[200, 1000]};
@@ -5124,10 +5157,51 @@ function hOpMesh(g, w, o){ const t = HALL.t, ang = Math.atan2(-w.uz, w.ux), c = 
   else if(o.k==='window'){ add(new THREE.BoxGeometry(o.w, o.h, 1.5), hGlass(), -t/2, o.sill + o.h/2); const s = add(new THREE.BoxGeometry(o.w + 8, 3, t + 6), hMat('sill', '#f0eee9'), -t/2, Math.max(1.5, o.sill - 1.5)); s.receiveShadow = true; }
   else { const m = add(new THREE.BoxGeometry(o.w, o.h, 1.5), hMat('mirror', '#cfd9de'), 1, o.sill + o.h/2); m.receiveShadow = true; }
 }
+/* ---------- חיפויי רצפה בתלת־ממד (HFTEX בראש הקובץ) ---------- */
+const hHash = (a, b) => { let h = (Math.imul(a | 0, 374761393) + Math.imul(b | 0, 668265263)) | 0; h = Math.imul(h ^ (h >>> 13), 1274126177); return ((h ^ (h >>> 16)) >>> 0)/4294967296; };
+/* מצולע (גם קעור) חתוך למלבן ישר — Sutherland–Hodgman */
+function hClipRect(P, x0, z0, x1, z1){
+  const cl = (pts, inside, cut) => { const r = []; for(let i=0;i<pts.length;i++){ const a = pts[i], b = pts[(i+1)%pts.length], ia = inside(a), ib = inside(b); if(ia) r.push(a); if(ia !== ib) r.push(cut(a, b)); } return r; };
+  const cx = v => (a, b) => [v, a[1] + (v - a[0])/(b[0] - a[0])*(b[1] - a[1])], cz = v => (a, b) => [a[0] + (v - a[1])/(b[1] - a[1])*(b[0] - a[0]), v];
+  let o = cl(P, q=>q[0] >= x0, cx(x0)); o = cl(o, q=>q[0] <= x1, cx(x1)); o = cl(o, q=>q[1] >= z0, cz(z0)); return cl(o, q=>q[1] <= z1, cz(z1)); }
+/* מוסיף לקבוצה את יחידות החיפוי של המצולע P בגובה y: רשת אחת לכל גוון (מעט רשתות, הרבה לוחות). מחזיר כמה יחידות צוירו */
+function hFloorTex(group, P, mat, y){
+  const T = HFTEX[mat]; if(!T) return 0;
+  const B = hBox(P), bw = B[2] - B[0], bd = B[3] - B[1], rect = P.length===4 && P.every((q, i)=>{ const r = P[(i+1)%4]; return Math.abs(q[0] - r[0]) < 1e-6 || Math.abs(q[1] - r[1]) < 1e-6; });
+  let w = T.w, d = T.d; while((bw/Math.min(w, bw) + 1)*(bd/d + 1) > 5000){ w *= 1.4; d *= 1.4; }   /* אולם ענק: יחידות גדולות יותר, לא עשרות אלפי משולשים */
+  const g = T.gap/2, bin = () => ({pos:[], idx:[]}), bins = T.tones.map(bin), fl = (T.fleck || []).map(bin); let n = 0;
+  /* נקודות: אותו מספר בכל יחידה (לא נגמרות באמצע החדר); באולם גדול פחות נקודות ליחידה, עד 3,200 בסך הכול */
+  const fn = fl.length ? Math.max(0, Math.min(T.fn || 7, Math.floor(3200/Math.max(1, Math.ceil(bw/w)*Math.ceil(bd/d))))) : 0, fs = T.fs || [2.2, 2];
+  const quad = (b, x0, z0, x1, z1, yy) => { const k = b.pos.length/3; b.pos.push(x0, yy, z0, x0, yy, z1, x1, yy, z1, x1, yy, z0); b.idx.push(k, k + 1, k + 2, k, k + 2, k + 3); };
+  const poly = (b, A, yy) => { const Q = []; for(const q of A) if(!Q.length || Math.hypot(q[0] - Q[Q.length-1][0], q[1] - Q[Q.length-1][1]) > 0.05) Q.push(q);
+    if(Q.length > 2 && Math.hypot(Q[0][0] - Q[Q.length-1][0], Q[0][1] - Q[Q.length-1][1]) <= 0.05) Q.pop();
+    if(Q.length < 3 || Math.abs(hArea(Q)) < 0.5) return false;
+    const tri = hIsConvex(Q) ? Q.slice(2).map((_, i)=>[0, i + 1, i + 2]) : THREE.ShapeUtils.triangulateShape(Q.map(q=>new THREE.Vector2(q[0], q[1])), []), k = b.pos.length/3;
+    for(const q of Q) b.pos.push(q[0], yy, q[1]);
+    for(let [i, j, m] of tri){ const a = Q[i], e = Q[j], f = Q[m]; if((e[1] - a[1])*(f[0] - a[0]) - (e[0] - a[0])*(f[1] - a[1]) < 0) [j, m] = [m, j]; b.idx.push(k + i, k + j, k + m); }   /* הנורמל כלפי מעלה */
+    return true; };
+  for(let j=0, z=B[1]; z < B[3] - 0.01; j++, z += d){
+    const off = T.st ? (0.1 + 0.8*hHash(j, 7))*w : 0;
+    for(let i=0, x=B[0] - off; x < B[2] - 0.01; i++, x += w){
+      const x0 = Math.max(B[0], x + g), x1 = Math.min(B[2], x + w - g), z0 = Math.max(B[1], z + g), z1 = Math.min(B[3], z + d - g); if(x1 - x0 < 0.2 || z1 - z0 < 0.2) continue;
+      const b = bins[T.alt ? j % bins.length : Math.floor(hHash(i + 31*j, j + 3)*bins.length) % bins.length];
+      const full = rect || ([[x0, z0], [x1, z0], [x1, z1], [x0, z1]].every(q=>hPIP(P, q[0], q[1])) && !P.some(v=>v[0] > x0 - 0.01 && v[0] < x1 + 0.01 && v[1] > z0 - 0.01 && v[1] < z1 + 0.01));
+      if(full){ quad(b, x0, z0, x1, z1, y); n++;
+        if(fn && x1 - x0 > 20 && z1 - z0 > 20) for(let k=0;k<fn;k++){ const s = fs[0] + fs[1]*hHash(i*7 + k, j*13 + 1), fx = x0 + 2 + hHash(i*11 + k, j*5 + 2)*(x1 - x0 - s - 4), fz = z0 + 2 + hHash(i*3 + k, j*17 + 4)*(z1 - z0 - s - 4); quad(fl[k % fl.length], fx, fz, fx + s, fz + s, y + 0.04); } }
+      else if(poly(b, hClipRect(P, x0, z0, x1, z1), y)) n++;
+    } }
+  const mesh = (b, hex, kind) => { if(!b.idx.length) return; const geo = new THREE.BufferGeometry(); geo.setAttribute('position', new THREE.Float32BufferAttribute(b.pos, 3)); geo.setIndex(b.idx); geo.computeVertexNormals();
+    const m = new THREE.Mesh(geo, mfill(hex)); m.receiveShadow = true; m.userData.hallFloor = mat; m.userData.hallFloorKind = kind; group.add(m); };
+  bins.forEach((b, i)=>mesh(b, T.tones[i], 'unit')); fl.forEach((b, i)=>mesh(b, T.fleck[i], 'fleck'));
+  return n;
+}
 function hallBuild3D(group){
   const st = HALL, bad = hallCheck(st), W = hWalls(st), O = hOuter(st), t = st.t, H = st.h, n = W.length;
-  const floor = new THREE.Mesh(hPrism(st.poly, -3.3, -0.3), mfill(hCol(HFLOORS, st.floor, 2))); floor.receiveShadow = true; group.add(floor);
-  for(const zn of st.zones){ const m = new THREE.Mesh(hPrism(zn.poly, -0.3, Math.max(0.8, zn.raise)), mfill(hCol(HFLOORS, zn.mat, 2))); m.receiveShadow = true; m.castShadow = zn.raise > 2; group.add(m); }
+  /* הרצפה: משטח בצבע התפר, ומעליו (רבע ס״מ) יחידות החיפוי; משטח ריצוף — אותו דבר, על המשטח המוגבה שלו */
+  const fT = HFTEX[st.floor] || HFTEX.rubber, floor = new THREE.Mesh(hPrism(st.poly, -3.3, -0.3), mfill(fT.base)); floor.receiveShadow = true; group.add(floor);
+  hFloorTex(group, st.poly, HFTEX[st.floor] ? st.floor : 'rubber', -0.05);
+  for(const zn of st.zones){ const top = Math.max(0.8, zn.raise), zT = HFTEX[zn.mat] || HFTEX.grass, m = new THREE.Mesh(hPrism(zn.poly, -0.3, top), mfill(zT.base)); m.receiveShadow = true; m.castShadow = zn.raise > 2; group.add(m);
+    hFloorTex(group, zn.poly, HFTEX[zn.mat] ? zn.mat : 'grass', top + 0.25); }
   /* הקירות: בחוץ לחדר, בעובי שנבחר, בפינות במיטר. קיר = חלקים סביב הפתחים (עמוד בין פתחים, משקוף מעליהם, קיר מתחת לחלון).
      בתמונה לסל ולהדפסה הם מוסתרים (nodim) — רואים את הסידור. בתלת־ממד הקירות שבין המצלמה לחדר מוסתרים בכל פריים (hallFace) */
   const wm = hMat('wall-' + st.wc, hCol(HWCOL, st.wc, 2));
@@ -5182,19 +5256,32 @@ function hallSvg(st, o){
   const fs = 12*u, sw = v => +(v*u).toFixed(3), pt = q => +q[0].toFixed(1) + ' ' + +q[1].toFixed(1), path = A => 'M' + A.map(pt).join('L') + 'Z';
   const off = (q, w, k) => [q[0] - w.nx*k, q[1] - w.nz*k], L = (cm, long) => hLen(cm, unit, long);
   const flc = mono ? '#ffffff' : hMix(hCol(HFLOORS, st.floor, 2), '#ffffff', 0.62);
+  /* דוגמת החיפוי בתוכנית (בצבע בלבד): לוחות פרקט מדורגים, אריחים עם תפרים, רצועות דשא — בגוון בהיר, כדי שהציוד ייראה */
+  let fdefs = ''; const fpat = (mat, k) => { if(mono) return null; const id = 'hp-f-' + mat + '-' + Math.round(k*100); if(fdefs.includes('"' + id + '"')) return id;
+    const T = HFTEX[mat]; if(!T) return null; const a = hMix(T.tones[0], '#ffffff', k), b2 = hMix(T.tones[1] || T.tones[0], '#ffffff', k), ln = hMix(a, '#000000', 0.2), lw = sw(1);
+    let w = T.w, h = T.d, body;
+    if(T.st){ const d = T.d, W2 = T.w; w = W2; h = 3*d;   /* שלוש שורות מדורגות של לוחות */
+      body = `<rect width="${w}" height="${h}" fill="${a}"/><rect y="${d}" width="${w}" height="${d}" fill="${b2}"/><path d="M0 0H${w}M0 ${d}H${w}M0 ${2*d}H${w}M${W2*0.17} 0V${d}M${W2*0.54} ${d}V${2*d}M${W2*0.83} ${2*d}V${h}" stroke="${ln}" stroke-width="${lw}" fill="none"/>`; }
+    else if(T.alt){ w = 400; h = 2*T.d; body = `<rect width="400" height="${h}" fill="${a}"/><rect y="${T.d}" width="400" height="${T.d}" fill="${b2}"/>` + (T.gap ? `<path d="M0 0H400M0 ${T.d}H400" stroke="${ln}" stroke-width="${lw}" fill="none"/>` : ''); }
+    else { body = `<rect width="${w}" height="${h}" fill="${a}"/><path d="M${w} 0H0V${h}" stroke="${ln}" stroke-width="${lw}" fill="none"/>`;
+      if(T.fleck){ const fc = hMix(T.fleck[0], a, 0.35); for(let i=0;i<Math.min(T.fn || 7, 12);i++) body += `<circle cx="${(6 + hHash(i, 3)*(w - 12)).toFixed(1)}" cy="${(6 + hHash(i, 9)*(h - 12)).toFixed(1)}" r="${(T.fs ? T.fs[0] + T.fs[1]/2 : 2).toFixed(1)}" fill="${fc}"/>`; } }
+    fdefs += `<pattern id="${id}" width="${w}" height="${h}" patternUnits="userSpaceOnUse">${body}</pattern>`; return id; };
+  const ffill = (mat, k, flat) => { const id = fpat(mat, k); return id ? 'url(#' + id + ')' : flat; };
   const dimL = (A, B, label, cls) => { const mx = (A[0] + B[0])/2, mz = (A[1] + B[1])/2; let ang = Math.atan2(B[1] - A[1], B[0] - A[0])*180/Math.PI; if(ang > 90.01 || ang < -89.99) ang += 180;
     return `<g class="${cls || 'hp-dim'}"><line x1="${A[0]}" y1="${A[1]}" x2="${B[0]}" y2="${B[1]}" marker-start="url(#hp-ar)" marker-end="url(#hp-ar)"/><text x="${mx}" y="${mz - 4*u}" font-size="${fs}" transform="rotate(${+ang.toFixed(2)} ${mx} ${mz})">${label}</text></g>`; };
   let s = `<defs><marker id="hp-ar" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse" markerUnits="userSpaceOnUse"><path d="M0 1 L10 5 L0 9" fill="none" stroke="currentColor" stroke-width="1.4"/></marker>
     <pattern id="hp-grid" width="50" height="50" patternUnits="userSpaceOnUse"><path d="M50 0 L0 0 0 50" fill="none" stroke="rgba(0,0,0,.07)" stroke-width="${u}"/></pattern>
     <pattern id="hp-hatch" width="${sw(8)}" height="${sw(8)}" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="${sw(8)}" height="${sw(8)}" fill="${mono ? '#fff' : '#d4d2cc'}"/><line x1="0" y1="0" x2="0" y2="${sw(8)}" stroke="#55595e" stroke-width="${sw(1.4)}"/></pattern></defs>`;
-  s += `<path class="hp-floor" d="${path(P)}" fill="${flc}"/>`;
+  const floorFill = ffill(st.floor, 0.62, flc), zfills = st.zones.map(zn=>ffill(zn.mat, mono ? 0.72 : 0.45, hMix(hCol(HFLOORS, zn.mat, 2), '#ffffff', mono ? 0.72 : 0.45)));
+  s = s.replace('</defs>', fdefs + '</defs>');
+  s += `<path class="hp-floor" d="${path(P)}" fill="${floorFill}"/>`;
   if(live && HBG) s += `<image class="hp-bg" href="${esc(HBG.src)}" x="${HBG.x}" y="${HBG.z}" width="${HBG.iw*HBG.s}" height="${HBG.ih*HBG.s}" opacity="${HBG.a}" preserveAspectRatio="none" pointer-events="none"/>`;
   if(!pr && o.grid !== false) s += `<path d="${path(P)}" fill="url(#hp-grid)" pointer-events="none"/>`;
   if(live && HX && HX.t==='room') s += `<path class="hp-roomsel" d="${path(P)}"/>`;
   /* אזורי ריצוף */
-  for(const zn of st.zones){ const sel = live && HX && (HX.t==='zn' || HX.t==='zv') && HX.id===zn.id, c = hMix(hCol(HFLOORS, zn.mat, 2), '#ffffff', mono ? 0.72 : 0.45);
+  st.zones.forEach((zn, zi)=>{ const sel = live && HX && (HX.t==='zn' || HX.t==='zv') && HX.id===zn.id, c = zfills[zi];
     s += `<path class="hp-zn${sel ? ' sel' : ''}" data-zn="${zn.id}" d="${path(zn.poly)}" fill="${c}"${pr ? ' stroke="#777" stroke-dasharray="4 3" stroke-width="' + sw(1) + '"' : ''}/>`;
-    if(zn.raise){ const [cx, cz] = hCentroid(zn.poly); s += `<text class="hp-zt" x="${cx}" y="${cz}" font-size="${fs*0.9}" dy=".35em">במה +${zn.raise}</text>`; } }
+    if(zn.raise){ const [cx, cz] = hCentroid(zn.poly); s += `<text class="hp-zt" x="${cx}" y="${cz}" font-size="${fs*0.9}" dy=".35em">במה +${zn.raise}</text>`; } });
   /* הקירות: הפס שבין קו החוץ לקו הפנים */
   s += `<path class="hp-wall" fill-rule="evenodd" d="${path(O)} ${path(P)}"${pr ? ' fill="#1d1f22"' : ''}/>`;
   if(live) for(const w of W) s += `<path class="hp-wl${HX && HX.t==='wall' && HX.i===w.i ? ' sel' : ''}" data-wl="${w.i}" d="${path([w.a, w.b, O[(w.i + 1)%n], O[w.i]])}"><title>קיר ${w.i + 1} · ${Math.round(w.L)} ס״מ — גוררים להזזה</title></path>`;
@@ -5266,9 +5353,9 @@ function hallSvg(st, o){
 
 /* ---------- המבט: התאמה למסך, זום והזזה ---------- */
 const hWide = () => { const cv = $('stage3d').parentElement; return (cv.clientWidth || innerWidth) > 760; };
-/* השטח הפנוי לתוכנית: בלי הפס והחלונית שבשמאל, השורה העליונה והתחתונה; בטלפון — מעל הפס/החלונית שבתחתית */
+/* השטח הפנוי לתוכנית: בלי הפס והחלונית שבימין (עד הקצה השמאלי של הזום), השורה העליונה והתחתונה; בטלפון — מעל הפס/החלונית שבתחתית */
 function hInsets(cw, ch){ const z = $('hzoom'), pn = $('hpanel'), rl = $('hrail'), bk = $('hback'), hint = $('hhint');
-  if(hWide()) return {l: z && z.offsetWidth ? z.offsetLeft + z.offsetWidth + 10 : 0, t:58, r:12, b:62};
+  if(hWide()) return {l:12, t:58, r: z && z.offsetWidth ? Math.max(0, cw - z.offsetLeft) + 10 : 0, b:62};
   const tops = [pn, rl, bk].filter(e=>e && !e.hidden && e.offsetHeight).map(e=>e.offsetTop);
   return {l:0, t: hint && !hint.hidden ? hint.offsetTop + hint.offsetHeight + 6 : 54, r:0, b: tops.length ? Math.max(0, ch - Math.min(...tops)) + 6 : 8}; }
 function hFit(){ const svg = $('hallplan'), cw = Math.max(1, svg.clientWidth || 600), ch = Math.max(1, svg.clientHeight || 400), I = hInsets(cw, ch);
@@ -5405,7 +5492,10 @@ const hIn = (k, label, v, min, max, step) => `<label class="hfld"><span>${label}
 const hBtn = (a, ic, label, extra) => `<button type="button" class="hib" data-ha="${a}" aria-label="${label}" title="${label}"${extra || ''}>${hi(ic)}</button>`;
 const hTxt = (a, label, extra) => `<button type="button" class="hib txt" data-ha="${a}"${extra || ''}>${label}</button>`;
 const hDel = label => `<button type="button" class="hib del" data-ha="del" aria-label="${label}" title="${label}">${hi('trash')}</button>`;
-const hSw = (key, L, cur) => `<div class="hsw" role="group">${L.map(([k, n, c])=>`<button type="button" data-sw="${key}:${k}" aria-pressed="${k===cur}"><i style="background:${c}"></i>${esc(n)}</button>`).join('')}</div>`;
+/* בחירת צבע/חיפוי: כפתורים עם דוגמית; רשימה עם קבוצות (חיפויי הרצפה) — כותרת לכל קבוצה ושורה מלאה לכל חיפוי */
+const hSwBtns = (L, cur, attr) => { let g = null; return L.map(([k, n, c, grp])=>(grp && grp !== g ? `<small class="hsw-g">${esc(g = grp)}</small>` : '') + `<button type="button" ${attr(k)} aria-pressed="${k===cur}"${grp ? ' class="wide"' : ''}><i style="background:${c}"></i>${esc(n)}</button>`).join(''); };
+const hSw = (key, L, cur) => `<div class="hsw" role="group">${hSwBtns(L, cur, k=>`data-sw="${key}:${k}"`)}</div>`;
+const hFloorOpts = cur => { let g = null, s = ''; for(const [k, n, , grp] of HFLOORS){ if(grp !== g){ s += (g===null ? '' : '</optgroup>') + `<optgroup label="${esc(grp)}">`; g = grp; } s += `<option value="${k}"${k===cur ? ' selected' : ''}>${esc(n)}</option>`; } return s + '</optgroup>'; };
 function hallSelPanel(){
   const el = $('hsel'), it = hSel(), W = hWalls(HALL), o = hxObj(); let h = '', b = '';
   if(it){ const p = hP(it), bad = hallCheck()[it.id], u = hPrice(p), wall = p.lv==='w';
@@ -5444,7 +5534,7 @@ function hallSelPanel(){
       h = `<small>משטח</small><b>${HX.t==='zv' ? 'פינה במשטח הריצוף' : 'משטח ריצוף'}</b>`;
       b = `<div class="hs-kv"><small>שטח</small><b>${(Math.abs(hArea(o.poly))/1e4).toFixed(1)} מ״ר</b></div><p class="hint">גוררים את המשטח, או את הפינות שלו.</p>`
         + (HX.t==='zv' ? `<div class="hs-acts">${hTxt('zvdel', 'מחיקת הפינה', o.poly.length <= 3 ? ' disabled' : '')}${hTxt('zback', 'חזרה למשטח')}</div>`
-          : `<label class="hfld"><span>חיפוי</span><select data-k="mat" aria-label="חיפוי">${HFLOORS.map(([k, n])=>`<option value="${k}"${k===o.mat ? ' selected' : ''}>${esc(n)}</option>`).join('')}</select></label>${hIn('raise', 'במה (גובה)', o.raise, 0, 60, 1)}<div class="hs-acts">${hDel('הסרת משטח הריצוף')}</div>`); }
+          : `<label class="hfld"><span>חיפוי</span><select data-k="mat" aria-label="חיפוי">${hFloorOpts(o.mat)}</select></label>${hIn('raise', 'במה (גובה)', o.raise, 0, 60, 1)}<div class="hs-acts">${hDel('הסרת משטח הריצוף')}</div>`); }
     else if(HX.t==='dm' && o){ h = '<small>מידע</small><b>קו מידה</b>'; b = `<div class="hs-kv"><small>אורך</small><b>${Math.round(Math.hypot(o.b[0] - o.a[0], o.b[1] - o.a[1]))} ס״מ</b></div><p class="hint">גוררים את הקצוות.</p><div class="hs-acts">${hDel('הסרת קו המידה')}</div>`; }
     else if(HX.t==='nt' && o){ h = '<small>מידע</small><b>טקסט</b>'; b = `<label class="hfld"><input type="text" data-k="s" maxlength="60" value="${esc(o.s)}" aria-label="הטקסט"></label><p class="hint">גוררים למקום.</p><div class="hs-acts">${hDel('הסרת הטקסט')}</div>`; }
     else if(HX.t==='bg' && HBG){ h = '<small>בנייה</small><b>תוכנית רקע</b>';
@@ -5787,7 +5877,7 @@ function hallUiInit(){
   setDim('w', 'hr-w'); setDim('d', 'hr-d'); setDim('h', 'hr-h');
   $('hr-t').innerHTML = HWALLS.map(t=>`<button type="button" data-t="${t}">${t}</button>`).join('');
   $('hr-t').querySelectorAll('button').forEach(b=>b.onclick = ()=>{ HALL.t = +b.dataset.t; render(); });
-  const sw = (id, L, key) => { $(id).innerHTML = L.map(([k, n, c])=>`<button type="button" data-v="${k}" aria-pressed="false"><i style="background:${c}"></i>${esc(n)}</button>`).join(''); $(id).querySelectorAll('button').forEach(b=>b.onclick = ()=>hSwatch(key, b.dataset.v)); };
+  const sw = (id, L, key) => { $(id).innerHTML = hSwBtns(L, null, k=>`data-v="${k}"`); $(id).querySelectorAll('button').forEach(b=>b.onclick = ()=>hSwatch(key, b.dataset.v)); };
   sw('hr-floor', HFLOORS, 'floor'); sw('hr-wc', HWCOL, 'wc');
   document.querySelectorAll('#hr-shape button').forEach(b=>b.onclick = ()=>hShape(b.dataset.sh));
   /* זום, תצוגה, יחידות, נעילות */
