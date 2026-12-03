@@ -7151,7 +7151,9 @@ function fpDesign(fml, proj, map){
 function fpRead(j){
   const projs = j && Array.isArray(j.projects) ? j.projects : j && Array.isArray(j.floors) ? [j] : Array.isArray(j) ? j : null; if(!projs) return null;
   const map = {}; const src = j && j.products;
-  if(src && typeof src === 'object') for(const [refid, p] of (Array.isArray(src) ? src.map(p=>[p && p.refid, p]) : Object.entries(src))){ if(typeof refid !== 'string') continue; const sku = p && typeof p.sku === 'string' ? p.sku.trim().toLowerCase() : null; map[refid] = sku && own(HK, sku) ? sku : null; }
+  if(src && typeof src === 'object') for(const [refid, p] of (Array.isArray(src) ? src.map(p=>[p && p.refid, p]) : Object.entries(src))){ if(typeof refid !== 'string') continue; /* המפתח בקטלוג נגזר מהמק"ט כמו ב-hall/catalog.py: אותיות קטנות, וכל רצף שאינו אות/ספרה ⇒ מקף ("W6153+W6150-P7" ⇒ w6153-w6150-p7; רווח או שורה חדשה בקצה נופלים).
+       נתפס בריצה היבשה על החשבון (03/12/2026): שלושה מוצרי צירוף לא זוהו */
+    const sku = p && typeof p.sku === 'string' ? p.sku.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '') : null; map[refid] = sku && own(HK, sku) ? sku : null; }
   const out = [];
   for(const p of projs){ if(!p || !Array.isArray(p.floors)) continue; const pn = hText(String(p.name || '').replace(/[<>]/g, '')) || 'פרויקט', floors = p.floors.filter(f=>f && Array.isArray(f.designs) && f.designs.length);
     for(const f of floors){ const ds = f.designs.filter(d=>d && (Array.isArray(d.walls) || Array.isArray(d.items))), last = ds.reduce((b, d)=>!b || String(d.updated_at || '') > String(b.updated_at || '') ? d : b, null);
