@@ -1359,7 +1359,13 @@ function shelfTotal(){ return S.bays.reduce((a,b)=>a+b.shelves.length, 0); }
 /* החור שבו נתפס המדף הפינתי, לפי גובה הפינה (הנמוכה משתי הרגליים שבה). עד 29/11/2026 שלוש קומות קבועות ומה שנכנס מתחת לגובה —
    1 ב-109, 2 ב-150. רומן, 29/11/2026: "מדפים פינתי תאפשר להוסיף עד 2 בגובה 109 ועד 3 בגובה 150 ו180". הקומה הראשונה נשארת 50.8,
    והמרווח 40 ס״מ ב-109 וב-150 (ב-180 — 50, כמו קודם); מעל העליון לפחות 12 ס״מ עד ראש הרגל. כל הקומות על חורי הצד של הקורה */
-const CS_SETS = {109:[50.8, 90.8], 150:[50.8, 90.8, 130.8], 180:[50.8, 100.8, 150.8]};
+/* רומן, 03/12/2026: "מדפים פינתיים תאפשר בגובה 109 עד 2 ומינימום 2. גובה 150 עד 3 ומינימום 2. גובה 180 עד 4 ומינימום 2. הרגליים
+   הפנימיות בפועל במידוף פינתי (הדיאגונלים לא נחוצים)". בפינה תמיד שני מדפים פינתיים לפחות (CS_MIN) — הם שמחזיקים את שתי הרגליים
+   הפנימיות, ולכן הן בלי התמיכות האלכסוניות (innerPost). הקומות במרווח אחיד של 40 ס״מ בכל הגבהים: ב-180 הקומה הרביעית ב-170.8
+   (עד 03/12 שלוש קומות במרווח 50: 50.8, 100.8, 150.8) */
+const CS_SETS = {109:[50.8, 90.8], 150:[50.8, 90.8, 130.8], 180:[50.8, 90.8, 130.8, 170.8]}, CS_MIN = 2;
+/* רגל פנימית של הפינה: האחרונה באגף הראשון והראשונה באגף השני (wi = מספר האגף, p = מספר הרגל בו, w = עמודות האגף) */
+const innerPost = (w, p, wi) => hasTurn() && ((wi===0 && p===w.length) || (wi===1 && p===0));
 const csLevels = () => hasTurn() ? (CS_SETS[Math.min(S.bays[S.turn].hr, S.bays[S.turn+1].hl)] || []) : [];
 const LD_HOLES = [13.3, 33.3];               /* חורי החזית של הקורה שבהם נתפסות התמיכות האלכסוניות */
 /* החורים התפוסים בכל רגל, לפי המדפים שמשני צדיה. משמש גם להדמיה וגם לספירת הברגים */
@@ -1367,10 +1373,10 @@ function wings(){ return hasTurn() ? [S.bays.slice(0, S.turn+1), S.bays.slice(S.
 function postHoles(w, p, wi){
   const lv = TIERS, hs = new Set();
   [w[p-1], w[p]].forEach(b=>{ if(b) b.shelves.forEach((_,k)=>{ hs.add(Math.round(lv[k]*10)); hs.add(Math.round(lv[k]*10)+100); }); });
-  if(hasTurn() && ((wi===0 && p===w.length) || (wi===1 && p===0))) { const lv = csLevels(); for(let c=0;c<S.corners;c++) hs.add(Math.round(lv[c]*10)); }
+  if(innerPost(w, p, wi)) { const lv = csLevels(); for(let c=0;c<S.corners;c++) hs.add(Math.round(lv[c]*10)); }
   return [...hs].map(v=>v/10);
 }
-function boltCount(){ let n = 0; wings().forEach((w,wi)=>{ if(w.length) for(let p=0;p<=w.length;p++) n += LD_HOLES.length + postHoles(w,p,wi).length; }); return n; }
+function boltCount(){ let n = 0; wings().forEach((w,wi)=>{ if(w.length) for(let p=0;p<=w.length;p++) n += (innerPost(w, p, wi) ? 0 : LD_HOLES.length) + postHoles(w,p,wi).length; }); return n; }   /* רגל פנימית של פינה — בלי התמיכות האלכסוניות ובלי הברגים שלהן */
 function maxCorners(){ return csLevels().length; }
 const POST = 6;
 const TYPES = {
@@ -2029,7 +2035,7 @@ function normalize(){
   if(sel && !(S.bays[sel.i] && S.bays[sel.i].shelves[sel.k])) sel = null;
   if(!hasTurn()){ S.turn = null; S.corners = 0; }
   S.bays.forEach(b=>{ if(!CAP[b.hr]) b.hr = 180; if(!CAP[b.hl]) b.hl = b.hr; });
-  S.corners = Math.min(S.corners, maxCorners());
+  S.corners = hasTurn() ? Math.max(CS_MIN, Math.min(S.corners, maxCorners())) : 0;   /* בפינה: שניים לפחות (03/12/2026) */
   S.bays.forEach((b,i)=>{ const mx = bayCap(i); if(b.shelves.length>mx) b.shelves.length = mx; b.shelves.forEach(x=>{ if(x.t!=='BS') x.sep=0; else { x.liner=false; x.sep = Math.min(x.sep, SEP_MAX[b.w]); } }); });
 }
 
@@ -2799,6 +2805,7 @@ function cornerFill(g, x, y, c){
   const cx = x + 34.5, cz = 18.2, fy = y + 2.5;
   if(c===0) for(let i=0;i<3;i++) fput(fbox(30, 3.4, 20), fmat('#d9d6cf', 0.95), g, cx, fy + 1.7 + i*3.5, cz, 0, 0.78 + i*0.05);
   else if(c===1) fput(fcyl(7.5, 32, 18), fmat('#e8c9a8', 0.9), g, cx, fy + 7.5, cz, 0, 0.78, Math.PI/2);
+  else if(c===2){ fput(fbox(22, 7.5, 15), fmat('#6f7fa3', 0.9), g, cx - 1, fy + 3.75, cz, 0, 0.78); fput(fbox(22, 7.5, 15), fmat('#8d6fa3', 0.9), g, cx + 1, fy + 11.25, cz, 0, 0.95); }   /* שתי קוביות יוגה — הקומה השלישית מתוך ארבע */
   else { fput(fcyl(7, 15, 14), fmat('#8f8579', 0.9), g, cx, fy + 7.5, cz); fput(fcyl(6.6, 1, 14), fmat('#3a2c22', 1), g, cx, fy + 15, cz);
     for(let i=0;i<9;i++){ const a = i*0.7, l = 16 + (i % 3)*4; fput(fbox(2.2, l, 0.4), fmat('#4f8a3c', 0.8), g, cx + Math.cos(a)*2.5, fy + 15 + l/2*0.9, cz + Math.sin(a)*2.5, Math.sin(a)*0.35, a, Math.cos(a)*0.35); } }
 }
@@ -3262,8 +3269,8 @@ function build3D(quiet){
   V3.postMats = V3.postMats || {};
   const pm = h => { let m = V3.postMats[h]; if(!m){ m = postMat.clone(); m.clippingPlanes = [new THREE.Plane(new THREE.Vector3(0,-1,0), 182.8 - (180 - h))]; m.clipShadows = true; m.userData = {isPost:true}; V3.postMats[h] = m; } m.color.copy(postMat.color); m.userData.rgb = postMat.userData.rgb; return m; };
   let legIdx = 0;
-  const addPost = (g, x, h) => {
-    const pm0 = mesh(V3.soft ? softPost(180 - h) : 'post', pm(h), g, x, 0); mesh('cap', steel, g, x, -(180 - h)); mesh('ld', steel, g, x, 0);
+  const addPost = (g, x, h, bare) => {   /* bare — רגל פנימית של פינה: בלי התמיכות האלכסוניות */
+    const pm0 = mesh(V3.soft ? softPost(180 - h) : 'post', pm(h), g, x, 0); mesh('cap', steel, g, x, -(180 - h)); if(!bare) mesh('ld', steel, g, x, 0);
     pm0.userData.base = pm0.material;
     /* אזור הלחיצה רחב מהצינור (6 ס״מ): 18 בעכבר, 30 במגע — רגל היא הדרך לשנות גובה של רגל בודדת */
     const pb = new THREE.Mesh(new THREE.BoxGeometry(COARSE ? 30 : 18, h, 12), V3.pickMat); pb.position.set(x - 3, h/2, 3); pb.userData.pick = {leg: legIdx++}; pb.userData.hl = [pm0]; g.add(pb); picks.push(pb);
@@ -3427,7 +3434,7 @@ function build3D(quiet){
   const wingA = new THREE.Group(), wingB = new THREE.Group(); group.add(wingA);
   /* ברגים: לאורך העומק לתמיכות האלכסוניות, ולרוחב (דרך פלטת המדף והקורה) לכל חור תפוס */
   const bolts = (g, x, w, p, wi) => {
-    LD_HOLES.forEach(h=>{ const m = mesh('bolt', V3.boltMat, g, x - 3, h); m.position.z = 3; });
+    if(!innerPost(w, p, wi)) LD_HOLES.forEach(h=>{ const m = mesh('bolt', V3.boltMat, g, x - 3, h); m.position.z = 3; });
     postHoles(w, p, wi).forEach(h=>{ const m = mesh('bolt', V3.boltMat, g, x - 3, h); m.position.z = 3; m.rotation.y = Math.PI/2; });
   };
   const W2 = wings();
@@ -3437,7 +3444,7 @@ function build3D(quiet){
     if(i===0){ addPost(g, 0, b.hl); bolts(g, 0, W2[0], 0, 0); }
     if(hasTurn() && i===S.turn+1){
       endA = x - POST;                         /* פינת הרגל האחרונה של האגף הראשון */
-      g = wingB; group.add(wingB); x = 0; wi = 1; p = 0; addPost(g, 0, b.hl); bolts(g, 0, W2[1], 0, 1);
+      g = wingB; group.add(wingB); x = 0; wi = 1; p = 0; addPost(g, 0, b.hl, true); bolts(g, 0, W2[1], 0, 1);
       wingB.position.set(endA + 52.63, 0, 52.74); wingB.rotation.y = -Math.PI/2;
     }
     b.shelves.forEach((s, k)=>{
@@ -3466,11 +3473,11 @@ function build3D(quiet){
     /* עמודה מלאה: במקום שה-＋ ייעלם בלי הסבר, סימון "מלא" שמסביר למה (ממצא 5) */
     if(b.shelves.length < bayCap(i)) anchors.push({g, p:[x + L/2, lv[b.shelves.length] + 10, 8], kind:'shelf', i});
     else anchors.push({g, p:[x + L/2, Math.min(legL(i), b.hr) + 16, 3], kind:'full', i});
-    p++; addPost(g, x + L + POST, b.hr); bolts(g, x + L + POST, W2[wi], p, wi);
+    p++; addPost(g, x + L + POST, b.hr, innerPost(W2[wi], p, wi)); bolts(g, x + L + POST, W2[wi], p, wi);
     x += L + POST;
   });
   if(S.bays.length) anchors.push({g, p:[x + 26, Math.min(S.bays[S.bays.length-1].hr, 150)*0.5, 3], kind: S.bays.length < MAX_BAYS ? 'bay' : 'baymax'});
-  { const lv = csLevels(); for(let c=0;c<S.corners;c++){ mesh('cs', steel, wingA, endA, lv[c]); if(FILL) cornerFill(wingA, endA, lv[c], c); } }
+  { const lv = csLevels(); for(let c=0;c<S.corners;c++){ mesh('cs', steel, wingA, endA, lv[c]); if(FILL) cornerFill(wingA, endA, lv[c], c === S.corners - 1 && c >= 2 ? 3 : c); } }   /* העציץ תמיד על המדף העליון */
   }
   /* גבולות לפי מה שנבנה בפועל (בלי הצינור המלא, שנחתך בגבהים הנמוכים) */
   group.updateMatrixWorld(true);
@@ -4010,9 +4017,9 @@ function renderBuilder(){
   ts.innerHTML = `<option value="">בלי פינה</option>` + S.bays.slice(0,-1).map((_,i)=>`<option value="${i}" ${S.turn===i?'selected':''}>אחרי עמודה ${i+1}</option>`).join('');
   ts.disabled = S.bays.length<2;
   const mc = maxCorners();
-  $('cornerStep').replaceWith(Object.assign(stepper(S.corners, 0, mc, v=>{ S.corners=v; render(); }, 'מדפים פינתיים'), {id:'cornerStep'}));
+  $('cornerStep').replaceWith(Object.assign(stepper(S.corners, hasTurn() ? CS_MIN : 0, mc, v=>{ S.corners=v; render(); }, 'מדפים פינתיים'), {id:'cornerStep'}));
   /* ההסבר צמוד למונה (היה רק בתוך "עריכה ברשימה" המקופל) */
-  $('cornernote').textContent = !hasTurn() ? 'בוחרים מיקום כדי להוסיף מדפים פינתיים' : `עד ${mc} מדפים פינתיים בגובה הרגליים שבפינה`;
+  $('cornernote').textContent = !hasTurn() ? 'בוחרים מיקום כדי להוסיף מדפים פינתיים' : (mc > CS_MIN ? `${CS_MIN} עד ${mc} מדפים פינתיים בגובה הרגליים שבפינה` : `${CS_MIN} מדפים פינתיים בגובה הרגליים שבפינה`) + ' · הרגליים הפנימיות בלי תמיכות אלכסוניות';
   const cb = $('cornerBtn'); cb.disabled = S.bays.length<2; cb.title = S.bays.length<2 ? 'לפינה צריך שתי עמודות לפחות' : '';
   cb.innerHTML = `פינה${hasTurn() ? ` <span class="mut"><span class="lg">אחרי עמודה ${S.turn+1} </span>${S.corners ? '· ' + S.corners + ' מדפים' : ''}</span>` : ''}<svg class="ico chev"><use href="#i-chev"/></svg>`;
 }
@@ -4424,7 +4431,7 @@ function cleanShelf(o){
     bays.push({w:b.w, hl: ok(b.hl) ? b.hl : b.hr, hr:b.hr, shelves});
   }
   const turn = Number.isInteger(o.turn) && o.turn >= 0 && o.turn < bays.length-1 ? o.turn : null;
-  const st = {turn, corners: turn==null ? 0 : Math.max(0, Math.min(3, o.corners|0)), color: COLORS.some(c=>c[0]===o.color) ? o.color : '9003', bays};
+  const st = {turn, corners: turn==null ? 0 : Math.max(0, Math.min(4, o.corners|0)), color: COLORS.some(c=>c[0]===o.color) ? o.color : '9003', bays};
   return withDesign('shelf', st, ()=>{ normalize(); return S; });
 }
 function cleanRig(o){
