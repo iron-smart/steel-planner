@@ -257,7 +257,10 @@ html.navpush .drawer.nav{z-index:75;box-shadow:none;border-inline-end:1px solid 
    רומן, 02/12/2026: "תהפוך הכל מימין לשמאל" — אותו מבנה במראה: הפס והחלונית בימין, הזום משמאלם, 2D/3D בשמאל למעלה, יחידות ונעילות בימין למטה,
    המחיר ו"הוספה לסל" בשמאל למטה, והסרגל הצף מימין לשמאל */
 #ctl-hall{display:none!important}
-body.hallmode .work{grid-template-columns:minmax(0,1fr)}
+body.hallmode .work,body.noside .work{grid-template-columns:minmax(0,1fr)}
+/* פאנל המחיר מוסתר (#sidebtn, 03/12/2026): גם הפס התחתון בטלפון ופס המחיר במסך מלא — אין מחיר על המסך עד שמחזירים */
+body.noside aside.side,body.noside .mbar,body.noside .fsbuy{display:none!important}
+.vbtn.tohall{background:var(--brand,#0b3a55);color:#fff}.vbtn.tohall:hover{background:#0e4a6c}.vbtn.tohall .ico{width:18px;height:18px}
 body.hallmode aside.side{display:none}
 .cv.hall .dims,.cv.hall .viewhint,.cv.hall .wm,.cv.hall .anchor-tag,.cv.hall .clear-tag{display:none!important}
 .hed{position:absolute;inset:0;z-index:4;pointer-events:none;direction:rtl;font-size:14px}
@@ -1051,7 +1054,7 @@ html.sales body{padding-bottom:0}
 </style>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true">
   <symbol id="i-cart" viewBox="0 0 24 24"><path d="M3 4h2.2l2.1 10.2a2 2 0 0 0 2 1.6h7.6a2 2 0 0 0 2-1.5L20.5 8H6.1"/><circle cx="10" cy="20" r="1.4"/><circle cx="17" cy="20" r="1.4"/></symbol>
-  <symbol id="i-moon" viewBox="0 0 24 24"><path d="M20.5 14.2A8.5 8.5 0 1 1 9.8 3.5a6.8 6.8 0 0 0 10.7 10.7z"/></symbol>
+  <symbol id="i-eye" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3" fill="none" stroke="currentColor" stroke-width="1.8"/></symbol><symbol id="i-eyeoff" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" d="M3 3l18 18M10.6 5.1A10.6 10.6 0 0 1 12 5c6.4 0 10 7 10 7a17 17 0 0 1-3.3 4.2M6.6 6.6C3.8 8.4 2 12 2 12s3.6 7 10 7a9.6 9.6 0 0 0 4.4-1.1M9.9 9.9a3 3 0 0 0 4.2 4.2"/></symbol><symbol id="i-hall" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" d="M3 4h18v16H3zM3 11h7V4M14 20v-5h7M10 15h4"/></symbol><symbol id="i-moon" viewBox="0 0 24 24"><path d="M20.5 14.2A8.5 8.5 0 1 1 9.8 3.5a6.8 6.8 0 0 0 10.7 10.7z"/></symbol>
   <symbol id="i-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4.2"/><path d="M12 2.5v2.2M12 19.3v2.2M4.6 4.6l1.6 1.6M17.8 17.8l1.6 1.6M2.5 12h2.2M19.3 12h2.2M4.6 19.4l1.6-1.6M17.8 6.2l1.6-1.6"/></symbol>
   <symbol id="i-chev" viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></symbol>
   <symbol id="i-warn" viewBox="0 0 24 24"><path d="M12 3.2 1.8 20.6h20.4z"/><path d="M12 9.6v5.1M12 17.5v.4"/></symbol>
@@ -1131,6 +1134,9 @@ html.sales body{padding-bottom:0}
             <button type="button" class="vbtn icon" data-v="undo" id="undobtn" disabled aria-label="ביטול הפעולה האחרונה" title="ביטול (Ctrl+Z)"><svg class="ico"><use href="#i-undo"/></svg></button>
             <button type="button" class="vbtn icon" data-v="redo" id="redobtn" hidden disabled aria-label="חזרה על הפעולה שבוטלה" title="חזרה על הפעולה (Ctrl+Y)"><svg class="ico" style="transform:scaleX(-1)"><use href="#i-undo"/></svg></button>
             <button type="button" class="vbtn v3" data-v="shot" id="shotbtn" aria-haspopup="menu" aria-controls="m-shot" aria-expanded="false" aria-label="הורדת תמונה של ההדמיה" title="הורדת תמונה של המבט (זווית או חזית), עם סימן מים"><svg class="ico"><use href="#i-dl"/></svg><span class="lg">להורדה</span></button>
+            <!-- 03/12/2026 (רומן): "אופציה להסתיר את הפאנל מחיר" · לאנשי מכירות "לשמור את הבנייה ולהעביר למודל בניית האולם" -->
+            <button type="button" class="vbtn icon" data-v="side" id="sidebtn" aria-pressed="false" aria-label="הסתרת המחיר" title="הסתרת פאנל המחיר (למשל מול לקוח)"><svg class="ico"><use href="#i-eye"/></svg></button>
+            <button type="button" class="vbtn tohall" data-v="tohall" id="tohallbtn" hidden title="המתקן נכנס לתכנון האולם הפתוח, ונשמר איתו בפרויקט"><svg class="ico"><use href="#i-hall"/></svg><span>לתכנון האולם</span></button>
             <button type="button" class="vbtn icon v3" data-v="full" id="fullbtn" aria-pressed="false" aria-label="מסך מלא" title="מסך מלא (Esc ליציאה)"><svg class="ico"><use href="#i-full"/></svg></button>
             <!-- סקירת UX, 02/12/2026 (רומן: "מאשר"): הסרגל לפי תדירות — ביטול, הורדה, מסך מלא; "מחק והתחל מחדש" אחרון, סמל בלבד ובמרווח, כדי שלא יילחץ בטעות -->
             <button type="button" class="vbtn icon rst" data-v="reset" id="resetbtn" aria-label="מחק והתחל מחדש" title="מחיקת התכנון והתחלה מחדש (אפשר לבטל)"><svg class="ico"><use href="#i-trash"/></svg></button>
@@ -1265,6 +1271,8 @@ html.sales body{padding-bottom:0}
     <div class="dr-acts">
       <button type="button" class="btn cta" id="cartSend" hidden><svg class="ico"><use href="#i-send"/></svg>שליחה לאיש המכירות</button>
       <button type="button" class="btn cta" id="cartPrint"><svg class="ico"><use href="#i-print"/></svg>הדפסה / PDF</button>
+      <!-- לאנשי מכירות בלבד (כניסת צוות): הסל לאקסל — להעתקה להצעת המחיר בפריוריטי (03/12/2026) -->
+      <button type="button" class="btn" id="cartXlsx" hidden title="מק״ט, תיאור וכמות לכל שורה; מחיר רק למק״טים שבהגדרות (כמו הצביעה)"><svg class="ico"><use href="#i-dl"/></svg>אקסל להצעה</button>
       <button type="button" class="btn" id="cartShare"><svg class="ico"><use href="#i-share"/></svg>שיתוף</button>
     </div>
   </div>
@@ -1472,11 +1480,15 @@ const H_NOTE = {
   mgb: () => ({t: `גובה המתח בתוך התחנה כ-${CFG.mgb} ס״מ, במקום מתח 109`, tip: `המולטי גריפ מתחבר לאותם חורים של מתח 109 ובא במקומו בתחנה. הידיות בגובה כ-${CFG.mgb} ס״מ מהרצפה. מתח 109 נשאר ברשימה, כי הוא חלק מהערכה.`})
 };
 /* הגדרות מהמערכת: GET לפונקציית הקצה. בקובץ מקומי (הבדיקות) רק עם CFG_TEST_URL; כשל — נשארים עם 230 */
+/* המק״טים שעוברים עם מחיר בקובץ האקסל של הסל (cartXlsx, cart.js) — אלה שאין להם מחיר אוטומטי בהצעה בפריוריטי, כמו הצביעה.
+   נקבעים במסך ההגדרות של המערכת (ord.settings.planner_price_skus ⇒ planner-config ⇒ price_skus). עד שהתשובה מגיעה, או בלי שדה — C-RAL */
+let PRICE_SKUS = new Set(['C-RAL']);
 const CFG_URL = 'https://hjibpfavkjqocjvffsbq.supabase.co/functions/v1/planner-config';
 function loadCfg(){
   const url = window.CFG_TEST_URL || (location.protocol === 'file:' ? '' : CFG_URL); if(!url) return;
   const ac = typeof AbortController === 'function' ? new AbortController() : null, tm = ac ? setTimeout(()=>ac.abort(), 6000) : 0;
   fetch(url, {cache:'no-cache', signal: ac ? ac.signal : undefined}).then(r=>r.ok ? r.json() : null).then(o=>{ if(!o) return; let ch = applyCfg(o), gone = false;
+    if(Array.isArray(o.price_skus)) PRICE_SKUS = new Set(o.price_skus.filter(s=>typeof s==='string' && /^[A-Za-z0-9][A-Za-z0-9-]{0,39}$/.test(s)));
     if(Array.isArray(o.off)){ gone = applyOff(o.off); if(gone){ ch = true; try{ localStorage.setItem(OFF_KEY, JSON.stringify([...ACC_OFF])); }catch(_){} } }
     if(ch) render();
     if(gone && gone.length) note((PFIX ? PFIX + ' · ' : '') + `${gone.join(', ')} — לא זמין כרגע, והוסר מהתכנון`); }).catch(()=>{}).finally(()=>clearTimeout(tm));
@@ -3188,8 +3200,11 @@ function bindControls(){
     const c = V3.cam, r0 = c.r, d = e.deltaMode===1 ? e.deltaY*16 : e.deltaY;
     let r = r0*Math.exp(Math.max(-60, Math.min(60, d))*0.004);
     r = d > 0 ? Math.min(r, Math.max(r0, fitR()*1.15)) : Math.max(r, Math.min(r0, V3.R*ZMIN));
+    /* 03/12/2026 (רומן: "כשאני עושה זום אאוט עם הגלגלת באיזשהו שלב זה עוצר ואז יורד למטה בדף"): בקצה הזום הגלגלת יצאה כאן לפני
+       preventDefault, והדפדפן גלל את הדף. מעל ההדמיה הגלגלת היא תמיד זום — גם כשאין לאן להתקרב או להתרחק */
+    e.preventDefault();
     if(Math.abs(r - r0) < 1e-6) return;
-    e.preventDefault(); $('viewhint').hidden = true;
+    $('viewhint').hidden = true;
     c.r = r; V3.custom = true; V3.moving = true;
     const f = c.r/r0;
     /* הנקודה שמתחת לסמן, במישור שעובר במרכז המבט, נשארת במקומה על המסך */
@@ -3214,6 +3229,8 @@ function bindControls(){
     if(v==='redo'){ redo(); return; }
     if(v==='reset'){ resetDesign(); return; }
     if(v==='full'){ setFull(!V3.full); return; }
+    if(v==='side'){ sideToggle(); return; }
+    if(v==='tohall'){ buildToHall(); return; }
     if(v==='shot'){ shotMenu(); return; }
     /* הסתרת כפתורי העריכה שעל ההדמיה — מבט נקי (בטלפון) */
     if(v==='lbl'){ const b = e.target.closest('button'), on = b.getAttribute('aria-pressed')!=='true'; b.setAttribute('aria-pressed', on); $('overlay').classList.toggle('off', !on); closePop();
@@ -4397,11 +4414,29 @@ function applyCat(){ let k = ''; try{ k = new URLSearchParams(location.search).g
   const c = own(CAT_LINKS, k) ? CAT_LINKS[k] : null; if(c){ goCat(c[0], c[1]); CAT_LINK = !(c[0]==='rig' && !c[1]);   /* ‎?cat=rigs‎ אינו מבקש סוג ריג מסוים */ } return !!c; }
 const HINT = {hall:'גוררים לסיבוב', shelf:'לוחצים על מדף או רגל לעריכה · גוררים לסיבוב', rig:'לוחצים על "מתח" לשינוי המרווח · גוררים לסיבוב'};
 let PFIX = '';   /* ההודעה של prodFix בציור האחרון */
+/* פאנל המחיר: מוסתר או גלוי (רומן, 03/12/2026: "אני רוצה אופציה להסתיר את הפאנל מחיר"). לא נשמר — כל כניסה מתחילה גלויה */
+let NOSIDE = false;
+function sideToggle(on){ NOSIDE = typeof on==='boolean' ? on : !NOSIDE; document.body.classList.toggle('noside', NOSIDE); const b = $('sidebtn');
+  b.setAttribute('aria-pressed', NOSIDE); b.querySelector('use').setAttribute('href', NOSIDE ? '#i-eyeoff' : '#i-eye');
+  b.setAttribute('aria-label', NOSIDE ? 'הצגת המחיר' : 'הסתרת המחיר'); b.title = NOSIDE ? 'הצגת פאנל המחיר' : 'הסתרת פאנל המחיר (למשל מול לקוח)';
+  if(typeof resize3D==='function') resize3D(); else window.dispatchEvent(new Event('resize'));
+  note(NOSIDE ? 'פאנל המחיר הוסתר · לחיצה נוספת על העין מחזירה אותו' : 'פאנל המחיר מוצג'); }
+/* לאנשי מכירות בלבד (כניסת צוות — HALL_ON): המתקן שעל המסך נכנס לתכנון האולם הפתוח ונשמר בו (רומן, 03/12/2026: "כפתור … לשמור את
+   הבנייה ולהעביר למודל בניית האולם"). המתקן עובר כעותק (hallAddDz — כמו "מוצרים מורכבים" באולם); התכנון כאן נשאר כמו שהוא.
+   שמירה בשרת — עם הפרויקט ("שמירת הפרויקט" באולם), כמו כל שינוי אחר בו */
+function buildToHall(){
+  if(!HALL_ON || TAB==='hall') return;
+  const kind = TAB==='shelf' ? 'shelf' : 'rig', st = structuredClone(kind==='shelf' ? S : RIG);
+  if(kind==='shelf' && !S.bays.length){ note('אין עדיין מתקן להעביר'); return; }
+  if(V3.full) setFull(false);
+  setTab('hall'); render(); hallAddDz(kind, st);
+}
 function render(){
   PFIX = prodFix();   /* לפני הכול: תכנון שיושב על מוצר שאינו מאושר עובר למוצר זמין */
   const rig = TAB==='rig', hall = TAB==='hall', fk = focusKey();
   $('ctl-rig').hidden = !rig; $('ctl-shelf').hidden = rig || hall; $('ctl-hall').hidden = !hall; $('fillbtn').hidden = hall || (rig && !rearShelfN() && !((RIG.acc||{})['ST-WH'] > 0)); $('listedit').hidden = rig || hall; $('insp').hidden = !rig;
   if(!hall) hallLeave();
+  $('tohallbtn').hidden = !HALL_ON || hall;
   if(V3.ok && !$('viewhint').hidden) $('viewhint').textContent = (rig && isRow() && (RIG.units||[]).length > 1 ? 'לוחצים על "מרווח" לרוחב, לחיבורים ולמדפים · גוררים לסיבוב' : rig && isRow() ? 'גוררים לסיבוב' : rig && RIG.n < 2 ? 'גוררים לסיבוב' : HINT[TAB]) + (COARSE ? ' · שתי אצבעות לזום' : ' · גלגלת לזום');   /* "מתח" קיים רק משתי תחנות */
   document.querySelectorAll('.tabs button').forEach(b=>b.setAttribute('aria-selected', b.dataset.tab===tabKey()));
   renderCats();
@@ -4700,7 +4735,7 @@ function uiInit(){
   if(SALES){ $('sum').setAttribute('aria-label', 'המתקן ורשימת החלקים'); $('printhint').textContent = 'מודל תכנון — תכנון מול לקוח. להדפסת ההדמיה: "להורדה".'; }
   document.documentElement.classList.toggle('sales', SALES);   /* מצב איש מכירות — בלי מחירים ובלי סל (נקבע גם בראש הדף, לפני הציור הראשון) */
   $('pmode').addEventListener('click', e=>{ const b = e.target.closest('[data-pm]'); if(!b || !SESSION || PMODE===b.dataset.pm) return; PMODE = b.dataset.pm; render(); });
-  $('plsel').addEventListener('change', e=>{ const v = e.target.value; if(!SESSION || SESSION.kind!=='staff' || !STAFF_LISTS.includes(v)) return; PL = v; try{ sessionStorage.setItem(STAFF_PL_KEY, v); }catch(_){} render(); if(!$('cart').hidden) renderCart(); });
+  $('plsel').addEventListener('change', e=>{ const v = e.target.value; if(!SESSION || SESSION.kind!=='staff' || !STAFF_LISTS.includes(v)) return; PL = v; render(); if(!$('cart').hidden) renderCart(); });
   [$('addcart'), $('mbAdd'), $('fsAdd')].forEach(b=>b.onclick = ctaClick);
   $('addnew').onclick = ()=>addCurrent(true);
   $('addmore').onclick = ()=>addCurrent(false);
@@ -4732,8 +4767,12 @@ let EDIT = null;                  /* פריט מהסל שנערך עכשיו: {i
 const uid = () => Math.random().toString(36).slice(2, 10);
 
 /* ---------- שמירה: אם התמונות לא נכנסות באחסון, שומרים בלי תמונות (הן נוצרות מחדש בהדפסה) ---------- */
-function saveCart(){ if(!LS.set(CART_KEY, CART)) LS.set(CART_KEY, Object.assign({}, CART, {items: CART.items.map(x=>Object.assign({}, x, {img:null}))})); }
+/* 03/12/2026 (רומן: "אני רוצה שתתחיל בכל כניסה מאפס" ⇒ "הכול, כולל הסל"): הסל כבר לא נשמר בדפדפן — כל כניסה מתחילה בסל ריק,
+   כמו התכנון (DESIGN_PERSIST, ui.js). סל שנשמר בגרסה קודמת נמחק בכניסה הראשונה. קישור לסל (‎#cart=‎) ממשיך לעבוד */
+const CART_PERSIST = false;
+function saveCart(){ if(!CART_PERSIST) return; if(!LS.set(CART_KEY, CART)) LS.set(CART_KEY, Object.assign({}, CART, {items: CART.items.map(x=>Object.assign({}, x, {img:null}))})); }
 function loadCart(){
+  if(!CART_PERSIST){ LS.del(CART_KEY); return; }
   const c = LS.get(CART_KEY); if(!c || !Array.isArray(c.items)) return;
   CART.items = c.items.slice(0, 50).map(cleanItem).filter(Boolean);
   if(c.info) for(const k of Object.keys(CART.info)) CART.info[k] = infoVal(k, c.info[k]);
@@ -4902,6 +4941,7 @@ function renderCart(){
   $('cartWarn').hidden = !T.quote; $('cartWarn').textContent = T.quote ? quoteNote(T) : '';
   /* בטלפון הפעולה הטבעית היא שיתוף (וואטסאפ) — הוא ראשי, וההדפסה משנית. מחובר: "שליחה לאיש המכירות" ראשי */
   const send = canSend(), sharePrimary = !send && COARSE && !!navigator.share;
+  $('cartXlsx').hidden = !(SESSION && SESSION.kind==='staff');
   $('cartSend').hidden = !send; $('cartPrint').classList.toggle('cta', !send && !sharePrimary); paintSend();
   /* בלי כניסה זה לקוח פרטי או עסק שעוד לא מוכר: "שם מלא", בלי שדה איש קשר. מחובר — "שם החנות" */
   $('lbl-store').textContent = SESSION ? 'שם החנות' : 'שם מלא'; document.querySelector('#cartForm .fld[data-f="contact"]').hidden = !SESSION;
@@ -5091,7 +5131,7 @@ const tokStaff = () => { try{ return TOK_RE.test(sessionStorage.getItem(TOK_KEY)
 function sessApply(r){
   if(!r || r.ok !== true || (r.kind!=='customer' && r.kind!=='staff')) return false;
   if(r.kind==='staff'){ const lists = {}; for(const l of STAFF_LISTS) lists[l] = priceNum(r.lists && r.lists[l]);
-    let pl = 'בסיס'; try{ const s = sessionStorage.getItem(STAFF_PL_KEY); if(STAFF_LISTS.includes(s)) pl = s; }catch(_){}
+    const pl = 'בסיס'; try{ sessionStorage.removeItem(STAFF_PL_KEY); }catch(_){}   /* כל כניסה מאפס (03/12/2026): המחירון חוזר לבסיס */
     SESSION = {kind:'staff', lists}; PL = pl; ACCOUNT.user = {store:'צוות איירון', staff:true}; hallEnable(); }
   else { const pl = typeof r.pl==='string' && r.pl && r.pl!=='אתר' ? r.pl.slice(0, 40) : 'בסיס';
     SESSION = {kind:'customer', pl, prices: priceNum(r.prices)}; PL = pl;
@@ -5215,11 +5255,68 @@ async function sendCart(){
   toast(st === 429 ? 'נשלחו יותר מדי בקשות. אפשר לנסות שוב בעוד שעה' : st === 400 ? 'הבקשה לא התקבלה — כדאי לבדוק את השם והטלפון' : 'השליחה לא הצליחה. אפשר לנסות שוב, או לשתף את הסל');
 }
 
+/* ===== הסל לאקסל — לאנשי מכירות בלבד (רומן, 03/12/2026) =====
+   שורה לכל מק״ט מרוכז (cartLines — כמו בבקשה המודפסת): מק״ט · תיאור · כמות · מחיר ליחידה לפני מע״מ. המחיר רק למק״טים שבהגדרות
+   (PRICE_SKUS, למשל C-RAL — לצביעה אין מחיר אוטומטי בהצעה בפריוריטי); לשאר הפריוריטי מביא את המחיר בעצמו, ולכן התא ריק.
+   הקובץ נבנה כאן בלי ספרייה: xlsx הוא zip של כמה קובצי XML, נשמרים בלי דחיסה (STORE) עם CRC32 */
+const CRC_T = (()=>{ const t = new Uint32Array(256); for(let n=0;n<256;n++){ let c = n; for(let k=0;k<8;k++) c = c & 1 ? 0xEDB88320 ^ (c >>> 1) : c >>> 1; t[n] = c >>> 0; } return t; })();
+function crc32(b){ let c = 0xFFFFFFFF; for(let i=0;i<b.length;i++) c = CRC_T[(c ^ b[i]) & 255] ^ (c >>> 8); return (c ^ 0xFFFFFFFF) >>> 0; }
+function zipStore(files){   /* files: [[שם, Uint8Array]] ⇒ Uint8Array של zip */
+  const te = new TextEncoder(), parts = [], cen = []; let off = 0;
+  const le = (n, w) => { const a = new Uint8Array(w); for(let i=0;i<w;i++) a[i] = (n >>> (8*i)) & 255; return a; };
+  for(const [name, data] of files){ const nm = te.encode(name), crc = crc32(data);
+    const head = [le(0x04034b50, 4), le(20, 2), le(0, 2), le(0, 2), le(0, 2), le(0x21, 2), le(crc, 4), le(data.length, 4), le(data.length, 4), le(nm.length, 2), le(0, 2), nm];
+    cen.push([le(0x02014b50, 4), le(20, 2), le(20, 2), le(0, 2), le(0, 2), le(0, 2), le(0x21, 2), le(crc, 4), le(data.length, 4), le(data.length, 4), le(nm.length, 2), le(0, 2), le(0, 2), le(0, 2), le(0, 2), le(0, 4), le(off, 4), nm]);
+    for(const p of head) { parts.push(p); off += p.length; } parts.push(data); off += data.length; }
+  let csz = 0; for(const c of cen) for(const p of c){ parts.push(p); csz += p.length; }
+  parts.push(le(0x06054b50, 4), le(0, 2), le(0, 2), le(files.length, 2), le(files.length, 2), le(csz, 4), le(off, 4), le(0, 2));
+  const out = new Uint8Array(parts.reduce((s, p)=>s + p.length, 0)); let o = 0; for(const p of parts){ out.set(p, o); o += p.length; } return out; }
+/* גיליון אחד, מימין לשמאל, שורת כותרת מודגשת. rows: מערכים של מחרוזת/מספר; '' או null — תא ריק */
+function xlsxBytes(rows, widths){
+  const te = new TextEncoder(), x = s => String(s).replace(/[&<>"]/g, c=>({'&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;'}[c])), col = i => String.fromCharCode(65 + i);
+  const X = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>', NS = 'http://schemas.openxmlformats.org/', R = NS + 'officeDocument/2006/relationships';
+  const cell = (v, i, j) => v==='' || v==null ? '' : typeof v==='number' && Number.isFinite(v) ? `<c r="${col(i)}${j}"${j===1 ? ' s="1"' : ''}><v>${v}</v></c>` : `<c r="${col(i)}${j}" t="inlineStr"${j===1 ? ' s="1"' : ''}><is><t xml:space="preserve">${x(v)}</t></is></c>`;
+  const sheet = X + `<worksheet xmlns="${NS}spreadsheetml/2006/main"><sheetViews><sheetView workbookViewId="0" rightToLeft="1"><pane ySplit="1" topLeftCell="A2" activePane="bottomLeft" state="frozen"/></sheetView></sheetViews>`
+    + `<cols>${widths.map((w, i)=>`<col min="${i + 1}" max="${i + 1}" width="${w}" customWidth="1"/>`).join('')}</cols>`
+    + `<sheetData>${rows.map((r, k)=>`<row r="${k + 1}">${r.map((v, i)=>cell(v, i, k + 1)).join('')}</row>`).join('')}</sheetData></worksheet>`;
+  return zipStore([
+    ['[Content_Types].xml', te.encode(X + `<Types xmlns="${NS}package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/><Override PartName="/xl/worksheets/sheet1.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/><Override PartName="/xl/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.styles+xml"/></Types>`)],
+    ['_rels/.rels', te.encode(X + `<Relationships xmlns="${NS}package/2006/relationships"><Relationship Id="rId1" Type="${R}/officeDocument" Target="xl/workbook.xml"/></Relationships>`)],
+    ['xl/workbook.xml', te.encode(X + `<workbook xmlns="${NS}spreadsheetml/2006/main" xmlns:r="${R}"><sheets><sheet name="הסל" sheetId="1" r:id="rId1"/></sheets></workbook>`)],
+    ['xl/_rels/workbook.xml.rels', te.encode(X + `<Relationships xmlns="${NS}package/2006/relationships"><Relationship Id="rId1" Type="${R}/worksheet" Target="worksheets/sheet1.xml"/><Relationship Id="rId2" Type="${R}/styles" Target="styles.xml"/></Relationships>`)],
+    ['xl/styles.xml', te.encode(X + `<styleSheet xmlns="${NS}spreadsheetml/2006/main"><fonts count="2"><font><sz val="11"/><name val="Arial"/></font><font><b/><sz val="11"/><name val="Arial"/></font></fonts><fills count="2"><fill><patternFill patternType="none"/></fill><fill><patternFill patternType="gray125"/></fill></fills><borders count="1"><border/></borders><cellStyleXfs count="1"><xf numFmtId="0" fontId="0" fillId="0" borderId="0"/></cellStyleXfs><cellXfs count="2"><xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0"/><xf numFmtId="0" fontId="1" fillId="0" borderId="0" xfId="0" applyFont="1"/></cellXfs><cellStyles count="1"><cellStyle name="Normal" xfId="0" builtinId="0"/></cellStyles></styleSheet>`)],
+    ['xl/worksheets/sheet1.xml', te.encode(sheet)],
+  ]);
+}
+/* השורות של הקובץ — נפרד מההורדה כדי שהבדיקות יקראו אותן */
+function cartXlsxRows(){
+  const r2 = v => Math.round(v*100)/100;
+  return [['מק״ט', 'תיאור', 'כמות', 'מחיר ליחידה לפני מע״מ']].concat(cartLines().filter(r=>r.q > 0).map(r=>{
+    const p = PRICE_SKUS.has(r.sku) ? price(r.sku, PL) : null;
+    return [r.sku, String(r.name || '') + (r.unit ? ` (${r.unit})` : ''), r2(r.q), typeof p==='number' ? r2(p) : ''];
+  }));
+}
+async function cartXlsx(){
+  if(!(SESSION && SESSION.kind==='staff') || !CART.items.length) return;
+  const b = $('cartXlsx'); if(b.disabled) return; b.disabled = true;
+  try{
+    const d = new Date(), p2 = n => String(n).padStart(2, '0');
+    const name = `סל-מודל-תכנון-${d.getFullYear()}${p2(d.getMonth() + 1)}${p2(d.getDate())}-${p2(d.getHours())}${p2(d.getMinutes())}.xlsx`;
+    const blob = new Blob([xlsxBytes(cartXlsxRows(), [18, 46, 10, 22])], {type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'});
+    const dl = DLP ? await DLP : null;
+    if(dl){ try{ await dl.save({filename: name, data: blob}); toast('הקובץ נשמר'); }
+      catch(e){ if(!(e && e.code==='declined')) note('אי אפשר לשמור את הקובץ כאן. פותחים את מודל התכנון בדפדפן ומורידים שם'); } return; }
+    const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = name; document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(()=>URL.revokeObjectURL(a.href), 4000); toast('הקובץ נשמר');
+  } catch(e){ note('לא הצלחנו להכין את הקובץ'); }
+  finally { b.disabled = false; }
+}
+
 function cartInit(){
   loadCart(); paintCart();
   if(EDIT && !CART.items.some(x=>x.id===EDIT.id)) EDIT = null;
   $('cartbtn').onclick = openCart; $('cartclose').onclick = closeCart; $('scrim').onclick = closeCart; $('cartBack').onclick = closeCart;
-  $('cartPrint').onclick = printCart; $('cartShare').onclick = shareCart; $('cartSend').onclick = sendCart;
+  $('cartXlsx').onclick = cartXlsx; $('cartPrint').onclick = printCart; $('cartShare').onclick = shareCart; $('cartSend').onclick = sendCart;
   $('acctScrim').onclick = acctClose;
   for(const k of Object.keys(CART.info)){ const f = $('f-' + k); if(!f) continue; f.maxLength = INFO_MAX[k]; f.addEventListener('change', saveInfo); f.addEventListener('input', ()=>clearErr(f.closest('.fld'))); }
 }
