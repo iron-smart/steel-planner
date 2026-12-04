@@ -1094,6 +1094,35 @@ html.sales body{padding-bottom:0}
 /* שחור־לבן והדפסה: סמל קווי של המוצר במקום הקופסה האפורה */
 .hallplan.bw .hp-box.sym,.pd-psvg .hp-box.sym{fill:transparent;stroke:transparent}
 /* @hall3:end */
+/* ── גרסה 67: פס צד בבניית מוצר (brail.js). רק body.railmode — מחשב 1100px ומעלה, לא באולם ── */
+.brail[hidden]{display:none}
+body.railmode .work{grid-template-columns:minmax(0,1fr);position:relative}
+body.railmode aside.side{display:none}
+body.railmode .stage{position:relative}
+body.railmode .ctl{display:none}
+.brail{position:absolute;top:12px;right:12px;z-index:6;width:74px;display:flex;flex-direction:column;gap:3px;padding:6px;box-sizing:border-box;background:var(--surface);color:var(--ink);border:1px solid var(--line);border-radius:12px;box-shadow:0 2px 12px rgba(6,24,39,.16)}
+.brail button{all:unset;box-sizing:border-box;cursor:pointer;pointer-events:auto;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;height:58px;border-radius:9px;font-size:11.5px;font-weight:600;color:var(--ink);text-align:center}
+.brail button[hidden]{display:none}
+.brail button .hi{width:22px;height:22px}
+.brail button:hover{background:var(--surface-2)}
+.brail button:focus-visible{outline:2px solid var(--brand);outline-offset:1px}
+.brail button[aria-pressed="true"],.brail button[aria-expanded="true"]{background:var(--brand);color:#fff}
+.brail button:disabled{opacity:.4;cursor:default;background:none}
+.brail .sep{height:1px;background:var(--line);margin:4px 6px}
+body.railmode .ctl[data-rmo]{display:flex;flex-direction:column;align-items:stretch;flex-wrap:nowrap;gap:14px;position:absolute;top:12px;right:98px;z-index:7;width:300px;max-width:calc(100% - 120px);padding:16px 16px 18px;box-sizing:border-box;background:var(--surface);border:1px solid var(--line);border-radius:12px;box-shadow:0 2px 12px rgba(6,24,39,.16);overflow:visible}
+body.railmode .ctl[data-rmo]::before{content:attr(data-t);font:700 18px var(--f-display);color:var(--ink)}
+body.railmode .ctl[data-rmo] > *{display:none!important}
+body.railmode .ctl[data-rmo="size"] > [data-rm="size"]:not([hidden]),body.railmode .ctl[data-rmo="model"] > [data-rm="model"]:not([hidden]){display:flex!important;flex-direction:column;align-items:flex-start;gap:8px}
+body.railmode .ctl[data-rmo] .lg{display:inline!important}
+body.railmode.rm-price aside.side{display:block;position:absolute;top:12px;right:98px;z-index:7;width:372px;overflow:auto;border-radius:16px;box-shadow:0 2px 12px rgba(6,24,39,.16)}
+body.railmode .vtools{inset-inline-start:auto;inset-inline-end:10px}
+body.railmode .stage:not(.full) .fsbuy{display:flex;left:16px;right:auto;bottom:16px;transform:none}
+body.railmode.rm-price .stage:not(.full) .fsbuy{display:none}
+body.railmode .stage .dims{inset-inline-end:auto;inset-inline-start:12px}
+body.railmode .stage .viewhint{inset-inline-end:auto;inset-inline-start:12px}
+body.railmode .stage .wm{inset-inline-start:auto;inset-inline-end:16px;bottom:88px}
+body.railmode .stage .anchor-tag{top:62px}
+body.railmode .stage .clear-tag{top:96px}
 </style>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true">
   <symbol id="i-cart" viewBox="0 0 24 24"><path d="M3 4h2.2l2.1 10.2a2 2 0 0 0 2 1.6h7.6a2 2 0 0 0 2-1.5L20.5 8H6.1"/><circle cx="10" cy="20" r="1.4"/><circle cx="17" cy="20" r="1.4"/></symbol>
@@ -1138,14 +1167,14 @@ html.sales body{padding-bottom:0}
       <section class="card stage" id="stagepanel" aria-label="בניית המתקן">
         <div class="ctl" id="ctl-shelf">
           <button type="button" class="dd" id="presetsBtn" aria-haspopup="menu" aria-expanded="false" aria-controls="m-presets">דגמים<span class="lg"> מוכנים</span><svg class="ico chev"><use href="#i-chev"/></svg></button>
-          <div class="cg"><span class="cl">גובה</span><div class="seg" id="hseg" role="group" aria-label="גובה לכל הרגליים"></div></div>
+          <div class="cg" data-rm="size"><span class="cl">גובה</span><div class="seg" id="hseg" role="group" aria-label="גובה לכל הרגליים"></div></div>
           <button type="button" class="dd" id="cornerBtn" aria-haspopup="dialog" aria-expanded="false" aria-controls="m-corner"></button>
           <button type="button" class="dd" id="colorBtn" aria-haspopup="dialog" aria-expanded="false" aria-controls="m-color"></button>
         </div>
         <div class="ctl" id="ctl-rig" hidden>
           <button type="button" class="dd" id="rpresetsBtn" aria-haspopup="menu" aria-expanded="false" aria-controls="m-presets">דגמים<span class="lg"> מוכנים</span><svg class="ico chev"><use href="#i-chev"/></svg></button>
-          <div class="seg" id="rmodel" role="group" aria-label="דגם הריג המעוגן לרצפה" hidden></div>
-          <div class="cg"><span class="cl">תחנות</span><div class="step" id="rcount"></div></div>
+          <div class="seg" id="rmodel" data-rm="model" role="group" aria-label="דגם הריג המעוגן לרצפה" hidden></div>
+          <div class="cg" data-rm="model"><span class="cl">תחנות</span><div class="step" id="rcount"></div></div>
           <button type="button" class="dd" id="rcolorBtn" aria-haspopup="dialog" aria-expanded="false" aria-controls="m-rcolor"></button>
           <!-- האביזרים מתחת להדמיה — ב-1440×900 מחוץ למסך, ואין שום רמז שהם שם (סוקר, 27/11/2026) -->
           <button type="button" class="dd" id="accBtn" aria-controls="insp">אביזרים<span class="mut" id="accN"></span><svg class="ico chev"><use href="#i-chev"/></svg></button>
@@ -1159,6 +1188,8 @@ html.sales body{padding-bottom:0}
             <svg class="hallplan" id="hallplan" tabindex="0" role="application" aria-label="תוכנית האולם: גוררים מוצר להזזה, R לסיבוב, Delete להסרה" hidden></svg>
             <!-- עורך האולם (hall.js, 02/12/2026 — רומן: "תשנה את חוויה המשתמש כמו בפלור פלנר"): פס מצבים, חלונית, זום, סרגל צף מעל מה שנבחר. נבנה ב-hallUiInit -->
             <div class="hed" id="hed" hidden></div>
+            <!-- גרסה 67 (רומן: "במקום פאנל צד ימין אני רוצה שהכל יהיה בתפריט כזה"): פס הצד של בניית מוצר — נבנה ב-railSync (brail.js) -->
+            <nav class="brail" id="brail" aria-label="הגדרות המתקן" hidden></nav>
             <div id="overlay"></div>
             <div id="poplayer"></div>
             <div class="smsg" id="stagemsg" role="status" hidden></div>
@@ -4507,6 +4538,7 @@ function render(){
   else if(rig){ sel = null; hot = -1; closePop(); renderRigUI(); build3D(); }
   else { normalize(); renderBuilder(); build3D(); }
   renderSummary(renderParts());
+  railSync();   /* גרסה 67: פס הצד בבניית מוצר (brail.js) — לפני resize3D, כי הוא משנה את רוחב הבמה */
   track(); saveDesign(); focusBack(fk);
   LASTVIEW = viewNow();
   if(V3.ok && !V3.full) resize3D();   /* מה שמעל הבמה שינה גובה ⇒ התחתית שלה עדיין בתחתית החלון (סקירה, 30/11/2026); בלי שינוי — יוצא מיד */
@@ -4565,6 +4597,9 @@ function openMenu(btn, el){
 function placeMenu(){
   if(!MENU) return;
   const r = MENU.btn.getBoundingClientRect(), m = MENU.el, mw = m.offsetWidth, mh = m.offsetHeight;
+  /* גרסה 67: תפריט שנפתח מפס הצד של בניית מוצר (brail.js) נפתח משמאל לפס, בגובה הכפתור — לא מתחתיו ולא עליו */
+  const rail = MENU.btn.closest('.brail');
+  if(rail){ const q = rail.getBoundingClientRect(); m.style.left = Math.round(Math.max(12, q.left - mw - 10)) + 'px'; m.style.top = Math.round(Math.max(8, Math.min(r.top, window.innerHeight - mh - 8))) + 'px'; return; }
   /* מימין לשמאל: הקצה הימני של התפריט מול הקצה הימני של הכפתור */
   let x = Math.min(window.innerWidth - mw - 12, r.right - mw); x = Math.max(12, x);
   let y = r.bottom + 6; if(y + mh > window.innerHeight - 8) y = Math.max(8, r.top - mh - 6);
@@ -5552,6 +5587,72 @@ async function instDownload(){
   } catch(e){ note('לא הצלחנו להכין את שרטוט ההתקנה'); }
   finally { b.disabled = false; }
 }
+/* ═══ פס צד בבניית מוצר (גרסה 67, 04/12/2026) ═══
+   רומן, על צילום של תכנון האולם: "במקום פאנל צד ימין אני רוצה שהכל יהיה בתפריט כזה" ⇒ הדמיות ⇒ "כן, תבנה".
+   במחשב (1100px ומעלה, לא באולם) הסרגל העליון (דגמים · גובה · פינה · רגליים, ובריג: דגמים · דגם/תחנות · קורות · אביזרים) ופאנל
+   המחיר יורדים, ובצד ימין של ההדמיה פס סמלים כמו באולם. ההדמיה תופסת את כל הרוחב; המחיר ו"הוספה לקבלת הצעת מחיר" בפינה השמאלית.
+   🔴 הפקדים לא נבנו מחדש: "דגמים", "פינה", "צבע" פותחים את אותם תפריטים (openPresets/openMenu) ליד הפס; "מידות"/"דגם" מציגים את
+   אותו .ctl כחלונית צפה (רק החלק שלו, data-rm); "מחיר" מציג את אותו aside.side כחלונית. כך כל קוד שמעדכן אותם ממשיך לעבוד.
+   בטלפון ובטאבלט (מתחת ל-1100px, שם הפאנל כבר יורד מתחת להדמיה) — בלי שינוי. */
+let RM = '';   /* החלונית הפתוחה בפס: '' · 'size' · 'model' · 'price' */
+/* RAIL_OFF: רק בדף הבדיקות (steel-planner.test.html, build.py) — החבילות הוותיקות בודקות את הפריסה הקלאסית, שנשארת מתחת ל-1100px;
+   v67test מדליקה את הפס (RAIL_OFF=false לפני הטעינה) */
+const railOn = () => TAB!=='hall' && !window.RAIL_OFF && MQ('(min-width:1100px)');
+const RI = {
+  presets:'<rect x="4" y="4" width="7" height="7" rx="1.5"/><rect x="13" y="4" width="7" height="7" rx="1.5"/><rect x="4" y="13" width="7" height="7" rx="1.5"/><rect x="13" y="13" width="7" height="7" rx="1.5"/>',
+  size:'<path d="M12 3v18M8 7l4-4 4 4M8 17l4 4 4-4"/>',
+  model:'<path d="M5 20V5M19 20V5M5 5h14M5 11h14"/>',
+  corner:'<path d="M5 4v16h15"/><path d="M9 4v12h11"/>',
+  color:'<circle cx="12" cy="12" r="8.5"/><circle cx="9" cy="9.5" r="1.4"/><circle cx="14.5" cy="8.5" r="1.4"/><circle cx="15.5" cy="13.5" r="1.4"/>',
+  acc:'<rect x="4" y="4" width="16" height="16" rx="3"/><path d="M12 8v8M8 12h8"/>',
+  price:'<path d="M3 12l9-9h8v8l-9 9z"/><circle cx="16" cy="8" r="1.5"/>'};
+const rIco = k => `<svg class="hi" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${RI[k]}</svg>`;
+/* [מפתח, תווית, מה מפעיל]. מקור = הכפתור/האלמנט שבסרגל הישן: הסתרה ונטרול שלו עוברים לפס */
+const RAIL_SETS = {
+  shelf: [['presets','דגמים','presetsBtn'], ['size','מידות','hseg'], ['corner','פינה','cornerBtn'], ['color','צבע','colorBtn'], ['price','מחיר']],
+  rig:   [['presets','דגמים','rpresetsBtn'], ['model','דגם'], ['color','צבע','rcolorBtn'], ['acc','אביזרים','accBtn'], ['price','מחיר']]};
+const RM_PANELS = ['size', 'model', 'price'];
+const railVis = el => !!el && !el.hidden && !(el.closest('[hidden]'));
+function railClick(k, b){
+  if(RM_PANELS.includes(k)){ closeMenu(); closePop(); RM = RM===k ? '' : k; railSync(); if(V3.ok && !V3.full) resize3D(); return; }
+  RM = ''; railSync();
+  if(k==='presets') openPresets(b);
+  else if(k==='corner') openMenu(b, $('m-corner'));
+  else if(k==='color') openMenu(b, $(TAB==='rig' ? 'm-rcolor' : 'm-color'));
+  else if(k==='acc') $('accBtn').click();
+}
+function railSync(){
+  const on = railOn(), nav = $('brail'); if(!nav) return;
+  document.body.classList.toggle('railmode', on);
+  const set = RAIL_SETS[TAB==='rig' ? 'rig' : 'shelf'], ctl = $(TAB==='rig' ? 'ctl-rig' : 'ctl-shelf');
+  document.querySelectorAll('.ctl').forEach(c=>{ if(c !== ctl || !on){ delete c.dataset.rmo; delete c.dataset.t; } });
+  nav.hidden = !on;
+  if(!on){ RM = ''; document.body.classList.remove('rm-price'); const sd = document.querySelector('aside.side'); if(sd) sd.style.maxHeight = ''; return; }   /* יוצאים לאולם/למסך צר — החלונית לא נשארת פתוחה לחזרה */
+  const key = set.map(s=>s[0]).join(',');
+  if(nav.dataset.k !== key){
+    nav.dataset.k = key;
+    nav.innerHTML = set.map(([k, n])=>(k==='price' ? '<span class="sep" aria-hidden="true"></span>' : '') +
+      `<button type="button" data-rm="${k}" aria-label="${n}" title="${n}"${RM_PANELS.includes(k) ? ' aria-pressed="false"' : ' aria-haspopup="true"'}>${rIco(k)}<span>${n}</span></button>`).join('');
+    nav.querySelectorAll('button').forEach(b=>b.onclick = ()=>railClick(b.dataset.rm, b));
+  }
+  /* מה גלוי ופעיל — לפי הסרגל הישן, שממשיך להתעדכן ב-render */
+  const modelOk = railVis($('rmodel')) || railVis($('rcount').closest('.cg'));
+  nav.querySelectorAll('button').forEach(b=>{
+    const k = b.dataset.rm, src = (set.find(s=>s[0]===k) || [])[2], el = src && $(src);
+    b.hidden = k==='model' ? !modelOk : k==='price' ? !!V3.full : (src ? !el || el.hidden : false);
+    b.disabled = !!(el && el.disabled); if(el && el.title) b.title = el.title; else b.title = b.getAttribute('aria-label');
+  });
+  if(RM && !set.some(s=>s[0]===RM && RM_PANELS.includes(RM))) RM = '';
+  const rb = RM && nav.querySelector(`[data-rm="${RM}"]`); if(rb && (rb.hidden || rb.disabled)) RM = '';
+  nav.querySelectorAll('button[aria-pressed]').forEach(b=>b.setAttribute('aria-pressed', String(b.dataset.rm===RM)));
+  if(RM==='size' || RM==='model'){ ctl.dataset.rmo = RM; ctl.dataset.t = RM==='size' ? 'מידות' : (isCab() ? 'מערכת' : 'דגם'); }
+  else { delete ctl.dataset.rmo; delete ctl.dataset.t; }
+  document.body.classList.toggle('rm-price', RM==='price' && !V3.full);
+  const sd = document.querySelector('aside.side'); if(sd) sd.style.maxHeight = RM==='price' && V3.vh ? Math.max(260, V3.vh - 24) + 'px' : '';
+}
+window.addEventListener('resize', ()=>{ const was = document.body.classList.contains('railmode'); railSync(); if(was !== document.body.classList.contains('railmode') && V3.ok) resize3D(); });
+/* Esc סוגר את החלונית של הפס — אחרי תפריט פתוח וחלונית על ההדמיה (שאחראים עליהם המאזינים הקודמים) */
+document.addEventListener('keydown', e=>{ if(e.key==='Escape' && RM && !MENU && !POP && document.body.classList.contains('railmode')){ RM = ''; railSync(); } });
 /* ===== תכנון אולם — שלב 1 (01/12/2026) · שלב 2 (02/12/2026) =====
    רומן: "המטרה היא לבנות מערכת שלנו פנימית באיירון שדומה לfloorplanner" · "מאשר מיגרציה, תתחיל לבנות שלב 1" · "תתחיל את שלב 2".
    האפיון: "מסמכי איפיון/תכנון-אולם-אפיון-גרסה-1.md".
