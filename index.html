@@ -5465,7 +5465,10 @@ function paintSave(){
   const a = $('cartWa'), w = done ? waSelf(CART.info.phone, 'התכנון שלי במודל התכנון של איירון פיטנס:\n' + CART.saved.link) : '';
   a.hidden = !w; if(w) a.href = w; else a.removeAttribute('href');
 }
-async function saveDesign(){
+/* 🔴 שם ייחודי: עד 70.1 הפונקציה נקראה saveDesign — אותו שם כמו שמירת התכנון בדפדפן (ui.js), שנקראת מ-render() בכל ציור.
+   ההצהרה שבקובץ הזה, שנטען אחרי ui.js, דרסה אותה: כל ציור הריץ את בדיקת הטופס (שגיאות "חסר שם" בסל לפני שהקלידו), ואחרי שמולאו שם
+   וטלפון — כל שינוי בסל היה שולח "שמירה" לשרת וליד חדש (נמצא בבדיקת UX, 04/12/2026; בפועל אפס לידים כאלה נוצרו) */
+async function savePlan(){
   if(!canSave() || SAVING || !CART.items.length || savedNow()) return;
   if(!checkInfo()) return;
   if(CART.items.length > 50){ toast('בסל יותר מ-50 מתקנים — אפשר לשמור עד 50, או לשתף את הסל'); return; }
@@ -5563,7 +5566,7 @@ function cartInit(){
   if(EDIT && !CART.items.some(x=>x.id===EDIT.id)) EDIT = null;
   $('cartbtn').onclick = openCart; $('cartclose').onclick = closeCart; $('scrim').onclick = closeCart; $('cartBack').onclick = closeCart;
   $('cartXlsx').onclick = cartXlsx; $('cartPrint').onclick = printCart; $('cartShare').onclick = shareCart; $('cartSend').onclick = sendCart;
-  $('cartSave').onclick = saveDesign; $('cartCopy').onclick = copySaved; $('cartWa').onclick = ()=>ga('planner_save_whatsapp');
+  $('cartSave').onclick = savePlan; $('cartCopy').onclick = copySaved; $('cartWa').onclick = ()=>ga('planner_save_whatsapp');
   $('acctScrim').onclick = acctClose;
   for(const k of Object.keys(CART.info)){ const f = $('f-' + k); if(!f) continue; f.maxLength = INFO_MAX[k]; f.addEventListener('change', saveInfo); f.addEventListener('input', ()=>clearErr(f.closest('.fld'))); }
 }
