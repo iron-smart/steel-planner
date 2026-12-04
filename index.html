@@ -1,4 +1,4 @@
-<!doctype html><html lang="he" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="description" content="מודל תכנון של איירון פיטנס — פתרונות אחסנה, ריגים, כלובים ומערכות משולבות כבלים בתלת־ממד, רשימת חלקים ומחיר"><meta name="robots" content="noindex"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data: blob: 'self'; font-src data:; connect-src 'self' https://hjibpfavkjqocjvffsbq.supabase.co; manifest-src 'self'; base-uri 'none'; form-action 'none'"><link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#002d48"><link rel="icon" type="image/png" sizes="192x192" href="icon-192.png"><link rel="apple-touch-icon" href="icon-192.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="מודל תכנון"><title>מודל תכנון</title>
+<!doctype html><html lang="he" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="description" content="מודל תכנון של איירון פיטנס — פתרונות אחסנה, ריגים, כלובים ומערכות משולבות כבלים בתלת־ממד, רשימת חלקים ומחיר"><meta name="robots" content="noindex"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline' https://*.googletagmanager.com; style-src 'unsafe-inline'; img-src data: blob: 'self' https://*.google-analytics.com https://*.googletagmanager.com; font-src data:; connect-src 'self' https://hjibpfavkjqocjvffsbq.supabase.co https://*.google-analytics.com https://*.analytics.google.com https://*.googletagmanager.com; manifest-src 'self'; base-uri 'none'; form-action 'none'"><link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#002d48"><link rel="icon" type="image/png" sizes="192x192" href="icon-192.png"><link rel="apple-touch-icon" href="icon-192.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="מודל תכנון"><title>מודל תכנון</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <meta name="color-scheme" content="light dark">
 <script>
@@ -789,6 +789,8 @@ details.card > summary::-webkit-details-marker{display:none}
 .sentbox{display:flex;flex-direction:column;gap:2px;padding:12px 14px;border-radius:14px;background:var(--accent-soft);color:var(--ink);font-size:14px}
 .sentbox[hidden]{display:none}
 .sentbox b{font-family:var(--f-display);font-size:16px}
+.sentbox .savebtns{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}   /* גרסה 70 */
+.sentbox .savebtns .btn{flex:1 1 140px;text-decoration:none;justify-content:center}
 .fsec p{margin:0 0 10px;font-size:13px;color:var(--muted)}
 .fgrid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 .fgrid .full{grid-column:1/-1}
@@ -813,6 +815,8 @@ details.card > summary::-webkit-details-marker{display:none}
 .dr-acts .btn{flex:1 1 0;min-width:max-content}
 .dr-acts .btn.cta{flex:2 1 0}
 @media (max-width:560px){#cartFoot .dr-acts .btn.cta{flex-basis:100%}}
+/* גרסה 70: עם "שמירת התכנון" יש ארבעה כפתורים — "שליחה לאיש המכירות" בשורה משלו גם במחשב, והשאר מתחתיו (הכלל של גרסה 58) */
+#cartFoot .dr-acts #cartSend:not([hidden]){flex-basis:100%}
 textarea.copy{width:100%;min-height:90px;font:13px/1.45 var(--f-body);border:1px solid var(--line-2);border-radius:10px;background:var(--surface-2);color:var(--ink);padding:8px}
 .demo-flag{font-size:12px;font-weight:700;color:var(--warn-ink);background:var(--warn-bg);border-radius:999px;padding:2px 8px}
 
@@ -1375,6 +1379,9 @@ body.railph.rm-price aside.side{position:fixed;top:auto;right:8px;left:8px;width
       <input id="f-hp" class="hp" tabindex="-1" autocomplete="off" aria-hidden="true">
     </section>
     <div class="sentbox" id="cartSent" role="status" hidden><b>הבקשה נשלחה</b><span>מספר בקשה <bdi dir="ltr" id="cartSentRef"></bdi>. איש מכירות יחזור אליך.</span></div>
+    <!-- גרסה 70: שמירת התכנון — הקישור לסל לוואטסאפ של הגולש עצמו (cart.js, saveDesign) -->
+    <div class="sentbox" id="cartSaved" role="status" hidden><b>התכנון נשמר</b><span>כדי לחזור אליו מכל מכשיר — שלחו לעצמכם את הקישור.</span>
+      <div class="savebtns"><a class="btn cta" id="cartWa" target="_blank" rel="noopener" hidden>שליחה לוואטסאפ שלי</a><button type="button" class="btn" id="cartCopy">העתקת הקישור</button></div></div>
     <textarea class="copy" id="shareFallback" hidden readonly aria-label="קישור לסל להעתקה"></textarea>
   </div>
   <div class="dr-f" id="cartFoot" hidden>
@@ -1382,6 +1389,7 @@ body.railph.rm-price aside.side{position:fixed;top:auto;right:8px;left:8px;width
     <div class="wbox" id="cartWarn" hidden style="margin:0"></div>
     <div class="dr-acts">
       <button type="button" class="btn cta" id="cartSend" hidden><svg class="ico"><use href="#i-send"/></svg>שליחה לאיש המכירות</button>
+      <button type="button" class="btn" id="cartSave" hidden title="שם וטלפון, והקישור לתכנון נשלח לוואטסאפ שלך"><svg class="ico"><use href="#i-dl"/></svg>שמירת התכנון</button>
       <button type="button" class="btn cta" id="cartPrint"><svg class="ico"><use href="#i-print"/></svg>הדפסה / PDF</button>
       <!-- לאנשי מכירות בלבד (כניסת צוות): הסל לאקסל — להעתקה להצעת המחיר בפריוריטי (03/12/2026) -->
       <button type="button" class="btn" id="cartXlsx" hidden title="מק״ט, תיאור וכמות לכל שורה; מחיר רק למק״טים שבהגדרות (כמו הצביעה)"><svg class="ico"><use href="#i-dl"/></svg>אקסל להצעה</button>
@@ -4858,7 +4866,7 @@ function uiInit(){
   modelsBanner();
   document.querySelectorAll('.ctl').forEach(c=>c.addEventListener('scroll', ctlFade, {passive:true})); window.addEventListener('resize', ctlFade);
   /* גרסה 68: מתפריט "מוצר" בפס — "מערכות משולבות כבלים" משאיר את התפריט פתוח, כי תתי־הסוגים שלה נפתחים בו מתחת */
-  document.querySelectorAll('.tabs button').forEach(b=>b.onclick=()=>{ navPicked(); NAV_USED = true; if(tabKey()===b.dataset.tab) return; setTab(b.dataset.tab); hideNote(); if(!(b.dataset.tab==='cab' && MENU && MENU.el.id==='m-cat')) closeMenu(); render(); if(MENU && MENU.el.id==='m-cat') placeMenu(); });
+  document.querySelectorAll('.tabs button').forEach(b=>b.onclick=()=>{ navPicked(); NAV_USED = true; if(tabKey()===b.dataset.tab) return; setTab(b.dataset.tab); ga('planner_tab', {planner_tab: b.dataset.tab}); hideNote(); if(!(b.dataset.tab==='cab' && MENU && MENU.el.id==='m-cat')) closeMenu(); render(); if(MENU && MENU.el.id==='m-cat') placeMenu(); });
   $('navbtn').onclick = toggleNav; $('navcur').onclick = toggleNav; $('navclose').onclick = closeNav; $('navScrim').onclick = closeNav;
   $('presetsBtn').onclick = ()=>openPresets($('presetsBtn')); $('rpresetsBtn').onclick = ()=>openPresets($('rpresetsBtn'));
   $('cornerBtn').onclick = ()=>openMenu($('cornerBtn'), $('m-corner'));
@@ -4888,7 +4896,7 @@ function uiInit(){
    הוא נשמר בדפדפן, ואפשר לשתף אותו בקישור שמכיל את כל הסל (ואת פרטי החנות) — בלי שרת. */
 const CART_KEY = 'steel-cart-v1';
 const PUBLIC_URL = 'https://build.ironfitness.co.il/';   /* מ-29/11/2026 — הדומיין שלנו (GitHub Pages, HTTPS). עד אז raw.githack; קישורים ישנים ממשיכים לעבוד שם */
-let CART = {items:[], info:{store:'', contact:'', phone:'', email:'', city:'', delivery:'', notes:''}, ref:null, sent:null};
+let CART = {items:[], info:{store:'', contact:'', phone:'', email:'', city:'', delivery:'', notes:''}, ref:null, sent:null, saved:null};
 /* גבול לכל שדה. עד 27/11/2026 כל השדות נחתכו בשקט ב-400 תווים — גם ההערות (סוקר); עכשיו גם maxlength בשדה עצמו */
 const INFO_MAX = {store:120, contact:80, phone:30, email:120, city:60, delivery:40, notes:1500};
 const DELIVERY = ['משלוח', 'משלוח והתקנה', 'איסוף עצמי'];
@@ -4912,6 +4920,8 @@ function loadCart(){
   if(c.info) for(const k of Object.keys(CART.info)) CART.info[k] = infoVal(k, c.info[k]);
   CART.ref = c.ref && REF_RE.test(c.ref.ref) && typeof c.ref.sig==='string' ? {ref:c.ref.ref, sig:c.ref.sig} : null;
   CART.sent = c.sent && typeof c.sent.sig==='string' && REF_RE.test(c.sent.ref) && Number.isFinite(c.sent.at) ? {sig:c.sent.sig, ref:c.sent.ref, at:c.sent.at} : null;
+  /* גרסה 70: תכנון שנשמר — הקישור נשמר רק אם הוא לכתובת המודל (מה שנכנס ל-wa.me) */
+  CART.saved = c.saved && typeof c.saved.sig==='string' && typeof c.saved.link==='string' && c.saved.link.startsWith(PUBLIC_URL + '#c=') && c.saved.link.length <= SAVE_LINK_MAX && /^[A-Za-z0-9_-]+$/.test(c.saved.link.slice(PUBLIC_URL.length + 3)) ? {sig:c.saved.sig, link:c.saved.link, at:c.saved.at} : null;
 }
 function cleanItem(x){
   if(!x || (x.kind!=='shelf' && x.kind!=='rig' && x.kind!=='hall')) return null;
@@ -4988,6 +4998,7 @@ function addCurrent(asNew){
   CART.items.push({id:uid(), kind, st, qty:1, img: s ? s.img : null, dims: s ? s.dims : null, at:Date.now()});
   endEdit(); saveCart(); paintCart(); bumpBadge(); render();
   toast('נוסף לסל', 'לצפייה בסל', openCart);
+  ga('planner_add_to_cart', {planner_kind: kind});
 }
 function editItem(id){
   const it = CART.items.find(x=>x.id===id); if(!it) return;
@@ -5077,7 +5088,7 @@ function renderCart(){
   /* בטלפון הפעולה הטבעית היא שיתוף (וואטסאפ) — הוא ראשי, וההדפסה משנית. מחובר: "שליחה לאיש המכירות" ראשי */
   const send = canSend(), sharePrimary = !send && COARSE && !!navigator.share;
   $('cartXlsx').hidden = !(SESSION && SESSION.kind==='staff');
-  $('cartSend').hidden = !send; $('cartPrint').classList.toggle('cta', !send && !sharePrimary); paintSend();
+  $('cartSend').hidden = !send; $('cartPrint').classList.toggle('cta', !send && !sharePrimary); paintSend(); paintSave();
   /* בלי כניסה זה לקוח פרטי או עסק שעוד לא מוכר: "שם מלא", בלי שדה איש קשר. מחובר — "שם החנות" */
   $('lbl-store').textContent = SESSION ? 'שם החנות' : 'שם מלא'; document.querySelector('#cartForm .fld[data-f="contact"]').hidden = !SESSION;
   $('cartShare').classList.toggle('cta', sharePrimary); $('cartShare').style.order = sharePrimary ? '-1' : '';
@@ -5166,6 +5177,7 @@ function cartText(url){
 }
 async function shareCart(){
   if(!CART.items.length) return;
+  ga('planner_share');
   const url = await cartLink(), text = cartText();
   if(navigator.share && COARSE){ try{ await navigator.share({title:'בקשה להצעת מחיר — מודל תכנון', text, url}); return; }catch(e){ if(e && e.name==='AbortError') return; } }
   const all = text + '\n' + url, fb = $('shareFallback');
@@ -5229,6 +5241,7 @@ async function buildPrint(){
 let printing = false, ownPrint = false;
 async function printCart(){
   if(printing || !CART.items.length || !checkInfo()) return;
+  ga('planner_print');
   printing = true; $('cartPrint').disabled = true;
   try{
     const pd = $('printdoc'); pd.innerHTML = await buildPrint();
@@ -5359,13 +5372,14 @@ function paintSend(){
   b.disabled = SENDING || done; b.lastChild.textContent = SENDING ? 'שולח…' : done ? 'הבקשה נשלחה' : 'שליחה לאיש המכירות';
   box.hidden = !done || !canSend(); if(done) $('cartSentRef').textContent = CART.sent.ref;
 }
-function cartPayload(link){
+function cartPayload(link, linkMax){
   const items = CART.items.map(it=>{ const info = designInfo(it.kind, it.st);
     return {title: (info.kind + ' · ' + info.title).slice(0, 160), spec: String(info.spec || '').slice(0, 240), dims: it.dims ? dimsText(it.dims).slice(0, 120) : '', qty: it.qty,
       lines: partsFor(it.kind, it.st).filter(r=>r.q > 0).slice(0, 80).map(r=>({sku: r.sku, name: String(r.name || '').slice(0, 120), qty: Math.round(r.q*100)/100}))}; });
   const f = CART.info, o = {name: f.store, phone: f.phone, email: f.email, city: f.city, delivery: f.delivery, notes: f.notes, ref: cartRef(), items, hp: $('f-hp').value};
   if(SESSION && f.contact) o.contact = f.contact;
-  if(link && link.length <= 1900) o.link = link;
+  if(link && link.length <= (linkMax || 1900)) o.link = link;
+  const a = attrPayload(document.cookie, landGet()); if(a.attribution) o.attribution = a.attribution; o.page = a.page;
   const t = tokGet(); if(SESSION && t) o.token = t;
   if(window.CART_TEST_FLAG === true) o.is_test = true;
   return o;
@@ -5376,19 +5390,116 @@ async function sendCart(){
   /* השרת מקבל עד 50 מתקנים בבקשה (planner-cart v3) — יותר מזה: הודעה ברורה ולא "לבדוק את השם והטלפון" (סקירה, 30/11/2026) */
   if(CART.items.length > 50){ toast('בסל יותר מ-50 מתקנים — אפשר לשלוח עד 50 בבקשה אחת, או לשתף את הסל'); return; }
   SENDING = true; paintSend();
-  let st = 0, j = null;
-  try{
-    let link = ''; try{ link = await cartLink(false); }catch(_){}
-    const ac = typeof AbortController === 'function' ? new AbortController() : null, tm = ac ? setTimeout(()=>ac.abort(), 25000) : 0;
-    try{ const r = await fetch(cartUrl(), {method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify(cartPayload(link)), cache:'no-store', signal: ac ? ac.signal : undefined});
-      st = r.status; try{ j = await r.json(); }catch(_){} }
-    finally { clearTimeout(tm); }
-  }catch(_){ st = 0; }
+  let link = ''; try{ link = await cartLink(false); }catch(_){}
+  const {st, j} = await postCart(cartPayload(link));
   SENDING = false;
-  if(st === 200 && j && j.ok === true){ CART.sent = {sig: itemsSig(), ref: cartRef(), at: Date.now()}; CART.ref = {ref: CART.sent.ref, sig: CART.sent.sig}; saveCart(); paintSend(); toast('הבקשה נשלחה. איש מכירות יחזור אליך'); $('cartSent').scrollIntoView({block:'nearest'}); return; }
+  if(st === 200 && j && j.ok === true){ CART.sent = {sig: itemsSig(), ref: cartRef(), at: Date.now()}; CART.ref = {ref: CART.sent.ref, sig: CART.sent.sig}; saveCart(); paintSend(); toast('הבקשה נשלחה. איש מכירות יחזור אליך'); $('cartSent').scrollIntoView({block:'nearest'}); ga('generate_lead', {method: 'planner_send'}); return; }
   paintSend();
   toast(st === 429 ? 'נשלחו יותר מדי בקשות. אפשר לנסות שוב בעוד שעה' : st === 400 ? 'הבקשה לא התקבלה — כדאי לבדוק את השם והטלפון' : 'השליחה לא הצליחה. אפשר לנסות שוב, או לשתף את הסל');
 }
+
+/* בקשה ל-planner-cart (שליחה לאיש המכירות / שמירת התכנון) — 25 שניות, ואז "לא הצליח" */
+async function postCart(body){
+  let st = 0, j = null;
+  try{
+    const ac = typeof AbortController === 'function' ? new AbortController() : null, tm = ac ? setTimeout(()=>ac.abort(), 25000) : 0;
+    try{ const r = await fetch(cartUrl(), {method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify(body), cache:'no-store', signal: ac ? ac.signal : undefined});
+      st = r.status; try{ j = await r.json(); }catch(_){} }
+    finally { clearTimeout(tm); }
+  }catch(_){ st = 0; }
+  return {st, j};
+}
+
+/* ===== מקור הגעה לליד (גרסה 70 — רומן, 04/12/2026: "כן תתחיל") =====
+   האתר שומר את מקור ההגעה בעוגייה iron_attr על כל הדומיין (.ironfitness.co.il, תג GTM) — המודל קורא אותה ושולח עם הליד,
+   בדיוק כמו דף הקביעה (book.html). ומי שנכנס למודל ישירות ממודעה (gclid/utm בכתובת): הכניסה נשמרת כאן, והיא המגע האחרון.
+   בלי שום נתון — הכניסה הראשונה למודל (ref ריק = ישיר). עד גרסה 70 ליד מהמודל הגיע בלי מקור, וערוצו "לא ידוע".
+   השרת (planner-cart v4) מסנן מפתחות ומקצר; lead-intake מחשב מזה את הערוץ */
+const ATTR_KEYS = ['gclid', 'gbraid', 'wbraid', 'fbclid', 'srsltid', 'gad_campaignid', 'utm_source', 'utm_medium', 'utm_campaign', 'utm_term', 'utm_content'];
+const LAND_KEY = 'steel-landing', SAVE_LINK_MAX = 3500;
+const hasClick = t => !!t && ATTR_KEYS.some(k=>t[k]);
+/* מגע מכתובת הכניסה: עם פרמטר מוכר — תמיד; בלי — רק כשאין עוד מגע שמור (plain) */
+function landingTouch(href, ref, now, plain){
+  let u; try{ u = new URL(href); }catch(_){ return null; }
+  const t = {}; for(const k of ATTR_KEYS){ const v = u.searchParams.get(k); if(v) t[k] = v.slice(0, 200); }
+  if(!Object.keys(t).length && !plain) return null;
+  t.lp = (u.origin + u.pathname + u.search).slice(0, 600); t.ref = String(ref || '').slice(0, 600); t.at = now; return t;
+}
+const landGet = () => { try{ const o = JSON.parse(localStorage.getItem(LAND_KEY) || 'null'); return o && typeof o==='object' && !Array.isArray(o) ? o : null; }catch(_){ return null; } };
+(function landKeep(){ try{ if(location.protocol === 'file:') return;
+  const t = landingTouch(location.href, document.referrer, new Date().toISOString(), !landGet()); if(t) localStorage.setItem(LAND_KEY, JSON.stringify(t)); }catch(_){} })();
+function siteAttr(cookieStr){
+  const m = /(?:^|;\s*)iron_attr=([^;]*)/.exec(cookieStr || ''); if(!m) return null;
+  let o = null; try{ o = JSON.parse(decodeURIComponent(m[1])); }catch(_){ try{ o = JSON.parse(m[1]); }catch(__){ return null; } }
+  return o && typeof o==='object' && !Array.isArray(o) ? o : null;
+}
+/* ⇒ {attribution, page}. עם עוגיית האתר: f מהאתר, l = המגע החדש מבין האחרון באתר וכניסה למודל ממודעה.
+   page נקי כשיש עוגייה — lead-intake מערבב את הפרמטרים של page לתוך המגע הראשון, ומודעה שהביאה למודל היא מגע אחרון */
+function attrPayload(cookieStr, land){
+  const site = siteAttr(cookieStr);
+  if(site){
+    const f = site.f && typeof site.f==='object' ? site.f : site;
+    const l = [site.l, hasClick(land) ? land : null].filter(x=>x && typeof x==='object').sort((a, b)=>String(b.at || '').localeCompare(String(a.at || '')))[0];
+    return {attribution: l ? {f, l} : {f}, page: PUBLIC_URL};
+  }
+  if(land && typeof land.lp==='string') return {attribution: {f: land}, page: land.lp.startsWith(PUBLIC_URL) ? land.lp : PUBLIC_URL};
+  return {attribution: null, page: PUBLIC_URL};
+}
+
+/* ===== שמירת התכנון ושליחה לוואטסאפ שלי (גרסה 70 — רומן, 04/12/2026) =====
+   מי שלא מוכן עוד לבקש הצעה: שם וטלפון ⇒ ליד (planner-cart, kind:'save', נושא "שמר תכנון במודל התכנון") עם הקישור לסל,
+   ואז "שליחה לוואטסאפ שלי" — wa.me למספר שלו עצמו (הודעה לעצמי) — ו"העתקת הקישור". כך הוא חוזר לתכנון מכל מכשיר, ואנחנו יודעים מי הוא.
+   הקישור הוא אותו #c= של "שיתוף": כל הסל בכתובת, בלי שרת. ההודעה יוצאת מהוואטסאפ שלו — לא מתבנית שלנו.
+   בלי כניסת צוות (העובדים שולחים מהמערכת) ובלי מצב איש מכירות */
+let SAVING = false;
+const canSave = () => canSend() && !(SESSION && SESSION.kind==='staff');
+const savedNow = () => !!(CART.saved && CART.saved.sig === itemsSig() && CART.saved.link);
+function waSelf(phone, text){
+  let d = String(phone || '').replace(/\D/g, ''); if(d.startsWith('0')) d = '972' + d.slice(1);
+  return d.length >= 11 && d.length <= 15 ? `https://wa.me/${d}?text=${encodeURIComponent(text)}` : '';
+}
+function paintSave(){
+  const b = $('cartSave'), box = $('cartSaved'), done = savedNow();
+  b.hidden = !canSave(); b.disabled = SAVING || done; b.lastChild.textContent = SAVING ? 'שומר…' : done ? 'התכנון נשמר' : 'שמירת התכנון';
+  box.hidden = !done || b.hidden;
+  const a = $('cartWa'), w = done ? waSelf(CART.info.phone, 'התכנון שלי במודל התכנון של איירון פיטנס:\n' + CART.saved.link) : '';
+  a.hidden = !w; if(w) a.href = w; else a.removeAttribute('href');
+}
+async function saveDesign(){
+  if(!canSave() || SAVING || !CART.items.length || savedNow()) return;
+  if(!checkInfo()) return;
+  if(CART.items.length > 50){ toast('בסל יותר מ-50 מתקנים — אפשר לשמור עד 50, או לשתף את הסל'); return; }
+  let link = ''; try{ link = await cartLink(false); }catch(_){}
+  if(!link || link.length > SAVE_LINK_MAX){ toast('התכנון גדול מדי לשמירה בקישור — אפשר לשלוח אותו לאיש המכירות'); return; }
+  SAVING = true; paintSave();
+  const body = cartPayload(link, SAVE_LINK_MAX); body.kind = 'save';
+  const {st, j} = await postCart(body);
+  SAVING = false;
+  if(st === 200 && j && j.ok === true){ CART.saved = {sig: itemsSig(), link, at: Date.now()}; saveCart(); paintSave(); toast('התכנון נשמר'); $('cartSaved').scrollIntoView({block:'nearest'}); ga('generate_lead', {method: 'planner_save'}); return; }
+  paintSave();
+  toast(st === 429 ? 'נשלחו יותר מדי בקשות. אפשר לנסות שוב בעוד שעה' : st === 400 ? 'השמירה לא התקבלה — כדאי לבדוק את השם והטלפון' : 'השמירה לא הצליחה. אפשר לנסות שוב, או לשתף את הסל');
+}
+async function copySaved(){
+  if(!savedNow()) return;
+  const fb = $('shareFallback');
+  try{ await navigator.clipboard.writeText(CART.saved.link); fb.hidden = true; toast('הקישור הועתק'); }
+  catch(_){ fb.hidden = false; fb.value = CART.saved.link; fb.focus(); fb.select(); toast('מסמנים ומעתיקים את הקישור'); }
+}
+
+/* ===== מדידה — Google Analytics של האתר (גרסה 70 — רומן, 04/12/2026) =====
+   אותו נכס GA4 כמו ironfitness.co.il (G-2CR0XC2C1V) ואותה עוגייה (_ga על כל הדומיין) — המסע מהאתר למודל הוא משתמש אחד.
+   אירועים: planner_add_to_cart · planner_share · planner_print · planner_tab · generate_lead (method planner_send / planner_save) ·
+   planner_save_whatsapp. רק בכתובת האמיתית (לא בקובץ מקומי ולא ב-claude.ai), לא במצב איש מכירות ולא בכניסת צוות —
+   העובדים לא נספרים, ובכניסת צוות אין בדף קוד חיצוני. ה-CSP של האתר (site.py) מתיר את הדומיינים של גוגל */
+const GA_ID = 'G-2CR0XC2C1V';
+function gaInit(){
+  if(!(window.GA_TEST === true || location.hostname === 'build.ironfitness.co.il') || SALES || tokStaff()) return;
+  window.dataLayer = window.dataLayer || []; window.gtag = function(){ window.dataLayer.push(arguments); };
+  window.gtag('js', new Date()); window.gtag('config', GA_ID, {page_title: 'מודל תכנון'});
+  const s = document.createElement('script'); s.async = true; s.src = 'https://www.googletagmanager.com/gtag/js?id=' + GA_ID; document.head.appendChild(s);
+  window.__GA_ON = true;
+}
+function ga(ev, p){ if(!window.__GA_ON || (SESSION && SESSION.kind==='staff')) return; try{ window.gtag('event', ev, p || {}); }catch(_){} }
 
 /* ===== הסל לאקסל — לאנשי מכירות בלבד (רומן, 03/12/2026) =====
    שורה לכל מק״ט מרוכז (cartLines — כמו בבקשה המודפסת): מק״ט · תיאור · כמות · מחיר ליחידה לפני מע״מ. המחיר רק למק״טים שבהגדרות
@@ -5452,6 +5563,7 @@ function cartInit(){
   if(EDIT && !CART.items.some(x=>x.id===EDIT.id)) EDIT = null;
   $('cartbtn').onclick = openCart; $('cartclose').onclick = closeCart; $('scrim').onclick = closeCart; $('cartBack').onclick = closeCart;
   $('cartXlsx').onclick = cartXlsx; $('cartPrint').onclick = printCart; $('cartShare').onclick = shareCart; $('cartSend').onclick = sendCart;
+  $('cartSave').onclick = saveDesign; $('cartCopy').onclick = copySaved; $('cartWa').onclick = ()=>ga('planner_save_whatsapp');
   $('acctScrim').onclick = acctClose;
   for(const k of Object.keys(CART.info)){ const f = $('f-' + k); if(!f) continue; f.maxLength = INFO_MAX[k]; f.addEventListener('change', saveInfo); f.addEventListener('input', ()=>clearErr(f.closest('.fld'))); }
 }
@@ -8083,6 +8195,7 @@ uiInit();
 hallUiInit();        /* תכנון אולם — הקטגוריה נוצרת רק בכניסת צוות (hallEnable, hall.js) */
 cartInit();
 acctInit();
+gaInit();           /* גרסה 70: מדידה — אחרי acctInit, שמעביר אסימון צוות מהכתובת ללשונית (בצוות אין מדידה) */
 render();
 loadCfg();          /* גובהי המתח מההגדרות של המערכת — כשהתשובה מגיעה, ציור נוסף */
 cartFromHash();
