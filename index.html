@@ -7814,6 +7814,12 @@ function projUiInit(){
    · רשימת הציוד: החלקים של המתקן (partsFor), כמו בסל. המחיר — סכום החלקים במחירון שנבחר.
    🔴 העיצוב שמגיע מפרויקט/סל/קישור עובר cleanRig/cleanShelf (hDzClean) — כמו כל עיצוב שנכנס מבחוץ. */
 const HDZ = new Map(), HDZ_FAIL = new Set(); let HDZ_BUSY = false, hDzT = 0;
+/* גרסה 74 (04/12/2026): מגרסה 73 המודלים הכבדים (עמודי הריג, קורות, פולי, משקולות) נטענים בעצלות (site.py — lz; mdlLoad ב-app.js).
+   מודל שעוד לא הגיע נבנה כריק — ותבנית שנבנתה אז הייתה נשמרת ב-HDZ חסרה, ומידות המתקן (dz.w/d/h/fp) נמדדות ממנה ונשמרות בפרויקט.
+   לכן: כל עוד יש מודל בדרך או שנכשל לאחרונה (MDL_WAIT — 1 או 'no'; 'no' נמחק אחרי 15 ש׳ ואז יש ניסיון חוזר) — לא שומרים תבנית,
+   מנסים שוב (hDzSoon), ומתקן שנכנס לאולם בזמן ההמתנה מקבל את המידות האמיתיות כשהתבנית נבנית (dz._pw — hDzClean מסיר אותו בשמירה, ולכן אינו נשמר בפרויקט) */
+let HDZ_PEND = false;
+const hMdlBusy = () => typeof MDL_WAIT === 'object' && !!MDL_WAIT && Object.values(MDL_WAIT).some(Boolean);
 function hDzClean(o){ if(!o || (o.kind!=='shelf' && o.kind!=='rig')) return null;
   let st = null; try{ st = o.kind==='rig' ? cleanRig(structuredClone(o.st)) : cleanShelf(structuredClone(o.st)); }catch(_){ st = null; } if(!st) return null;
   const dz = {kind:o.kind, st, w:hNum(o.w, 10, 3000, 200), d:hNum(o.d, 10, 3000, 100), h:hNum(o.h, 10, 1000, 230), n:hText(String(o.n == null ? '' : o.n).replace(/[<>]/g, '')) || 'מתקן'};
@@ -7840,9 +7846,11 @@ function hDzTpl(dz, make){
   const key = hDzKey(dz); if(HDZ.has(key)) return HDZ.get(key);
   if(!make || !V3.ok || HDZ_BUSY) return null;
   HDZ_BUSY = true; const c = V3.cam, sv = {TAB, S, RIG, HALL, FILL, sel, hot, sig:V3.sig, custom:V3.custom, th:c.theta, ph:c.phi, r:c.r, t:c.target.clone(), box:V3.box}; let out = null;
+  HDZ_PEND = false;
   try{
     TAB = dz.kind; if(dz.kind==='rig') RIG = structuredClone(dz.st); else S = structuredClone(dz.st); FILL = false; sel = null; hot = -1;
     build3D(true);
+    if(hMdlBusy()){ HDZ_PEND = true; throw new Error('models'); }   /* גרסה 74: מודל עוד בדרך — לא תבנית חסרה */
     const b = new THREE.Box3(), grp = new THREE.Group(), mats = new Map(), top = [], seen = new Set();
     V3.group.updateMatrixWorld(true);
     for(const ch of [...V3.group.children]){ if(ch.userData.nodim || ch.userData.pick || ch.userData.wall) continue; grp.add(ch); }
@@ -7870,7 +7878,12 @@ function hDzInst(tpl, base){ const g = tpl.grp.clone(true); if(!(base > 0.5)) re
   return g; }
 /* מתקן באולם שעוד אין לו תבנית (פרויקט שנפתח, פריט מהסל): בונים אחרי הציור, ומציירים שוב */
 function hDzSoon(){ clearTimeout(hDzT); hDzT = setTimeout(()=>{ if(TAB!=='hall' || HDZ_BUSY) return; const it = HALL.items.find(x=>x.dz && !HDZ.has(hDzKey(x.dz)) && !HDZ_FAIL.has(hDzKey(x.dz))); if(!it) return;
-  if(hDzTpl(it.dz, true)) hallPlan(); else HDZ_FAIL.add(hDzKey(it.dz)); }, 30); }
+  const t = hDzTpl(it.dz, true);
+  if(t){ for(const x of HALL.items) if(x.dz && x.dz._pw && hDzKey(x.dz) === hDzKey(it.dz)){   /* גרסה 74: המידות האמיתיות למתקן שנכנס בזמן ההמתנה */
+      const dz = Object.assign({}, x.dz, {w:t.w, d:t.d, h:t.h}); delete dz._pw; if(t.fp) dz.fp = t.fp.map(r=>r.map(v=>Math.round(v*10)/10)); else delete dz.fp; x.dz = dz; }
+    hallPlan(); if(typeof projTouch === 'function') projTouch(); if(HALL.items.some(x=>x.dz && !HDZ.has(hDzKey(x.dz)))) hDzSoon(); }
+  else if(HDZ_PEND) hDzT = setTimeout(hDzSoon, 400);   /* גרסה 74: מודל בדרך — ניסיון חוזר, לא כישלון */
+  else HDZ_FAIL.add(hDzKey(it.dz)); }, 30); }
 /* המתקן בתוכנית: מבט מלמעלה מהרשתות עצמן (רגליים, קורות, מדפים) — כך רואים איפה הגב ואיפה הפתח. עד שהתבנית נבנית — איקס */
 function hDzTop(it, p, sw){ const dz = it.dz, t = HDZ.get(hDzKey(dz));
   if(!t || !t.top.length){ if(!t && V3.ok) hDzSoon(); return `<path class="hp-dzx" d="M${-p.w/2} ${-p.d/2}L${p.w/2} ${p.d/2}M${p.w/2} ${-p.d/2}L${-p.w/2} ${p.d/2}" stroke-width="${sw(1)}"/>`; }
@@ -7879,11 +7892,13 @@ function hDzTop(it, p, sw){ const dz = it.dz, t = HDZ.get(hDzKey(dz));
 const HDZIMG = new Map(); let hDzImgT = 0;
 function hDzThumbs(L){ clearTimeout(hDzImgT); const s = L.find(x=>!x.img && !HDZIMG.has(hDzKey(x))); if(!s || !V3.ok) return;
   hDzImgT = setTimeout(()=>{ if(TAB!=='hall' || HCSRC!=='build' || HMODE!=='objects' || HDZ_BUSY) return; let r = null; try{ r = snapshotDesign(s.kind, structuredClone(s.st), 300, 300); }catch(_){}
+    if(hMdlBusy()){ hDzImgT = setTimeout(()=>hDzThumbs(L), 400); return; }   /* גרסה 74: מודל בדרך — לא שומרים תמונה חסרה */
     HDZIMG.set(hDzKey(s), r && r.img || ''); HCSIG = ''; hallCatList(); }, 60); }
 function hDzItem(kind, st, x, z){
   let dz = hDzClean({kind, st, w:200, d:100, h:230, n:''}); if(!dz){ note('המתקן הזה לא נקרא'); return null; }
   if(designOff(kind, dz.st)){ note('המתקן הזה אינו זמין כרגע'); return null; }
   const info = designInfo(kind, dz.st), t = hDzTpl(dz, true); if(t){ dz.w = t.w; dz.d = t.d; dz.h = t.h; if(t.fp) dz.fp = t.fp.map(r=>r.map(v=>Math.round(v*10)/10)); }
+  else if(HDZ_PEND){ dz._pw = 1; hDzSoon(); }   /* גרסה 74: המודלים בדרך — המידות יתעדכנו כשהתבנית נבנית */
   dz.n = hText(String(info.kind || '').replace(RLM, '').trim() + ' · ' + String(info.title || '')) || 'מתקן';
   return {id:hid(), k:'@dz', dz, x, z, r:0, y:0};
 }
