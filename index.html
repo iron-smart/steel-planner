@@ -531,7 +531,7 @@ body.hallmode aside.side{display:none}
   .stage:not(.full) .clear-tag{padding:2px 8px;margin-inline:10px;flex:0 0 auto}
   .stage:not(.full) .viewhint{flex:0 0 100%;padding:0 12px;opacity:.8}
   .stage:not(.full) .wm{bottom:auto;top:10px}
-  .stage.full .dims{top:10px;inset-inline-end:10px;font-size:12px}
+  .stage.full .dims{top:10px;bottom:auto;inset-inline-end:10px;font-size:12px}   /* גרסה 69: בלי bottom התגית נמתחה לכל גובה המסך (top+bottom) */
   .stage.full .anchor-tag{top:38px;font-size:12px}
   .stage.full .clear-tag{top:68px;font-size:12px}
   .stage.full .viewhint{display:none}
@@ -1133,6 +1133,21 @@ html.railhdr #navbtn,html.railhdr #navcur,html.railhdr #wsseg,html.railhdr #cart
 .brail.cmp button{height:47px;gap:2px;font-size:11px}
 .brail.cmp button .hi{width:20px;height:20px}
 .brail.cmp .sep{margin:2px 6px}
+/* גרסה 69: טאבלט — כמו במחשב, בלי פס המחיר התחתון (המחיר בפינת ההדמיה). טלפון — הפס בשורה קבועה מעל פס המחיר */
+@media (min-width:641px){ body.railmode .mbar{display:none!important} body.railmode{padding-bottom:0} }
+body.railph .stage:not(.full) .fsbuy,body.railph.rm-price .stage:not(.full) .fsbuy{display:none}
+body.railph.cta-vis .mbar{transform:none;visibility:visible}
+body.railph{padding-bottom:calc(84px + 66px + env(safe-area-inset-bottom,0px))}
+body.railph .brail{position:fixed;z-index:69;top:auto;bottom:calc(76px + env(safe-area-inset-bottom,0px));left:8px;right:8px;width:auto;flex-direction:row;align-items:stretch;padding:4px;gap:0}
+body.railph .stage.full .brail{display:none}   /* מסך מלא בטלפון = צפייה: בלי הפס, כמו לפני גרסה 69 (המחיר וההוספה בפינה) */
+body.railph .stage:not(.full) .wm{top:10px;bottom:auto;inset-inline-end:auto;inset-inline-start:14px}   /* בפינה הימנית — לא על "ביטול" */
+html.lock body.railph .stage:not(.full) .brail,body.railph.drawer-open .brail{display:none}
+body.railph .brail button{flex:1 1 0;min-width:0;height:54px;gap:3px;font-size:10px;line-height:1.1}
+body.railph .brail button .hi{width:21px;height:21px}
+body.railph .brail .sep{width:1px;height:auto;margin:8px 1px;flex:none}
+body.railph .brail .rb-n{top:2px;inset-inline-start:2px}
+body.railph .ctl[data-rmo]{position:fixed;top:auto;right:8px;left:8px;width:auto;max-width:none;bottom:calc(76px + 66px + env(safe-area-inset-bottom,0px));z-index:68}
+body.railph.rm-price aside.side{position:fixed;top:auto;right:8px;left:8px;width:auto;bottom:calc(76px + 66px + env(safe-area-inset-bottom,0px));max-height:calc(100dvh - 76px - 66px - 24px);z-index:68}
 #m-cat{width:320px;max-height:calc(100vh - 24px);overflow:auto;padding:6px}
 #m-cat .cats{padding:0;overflow:visible}
 #m-cat .cats [data-tab="hall"]{display:none}
@@ -4614,6 +4629,11 @@ function placeMenu(){
   const r = MENU.btn.getBoundingClientRect(), m = MENU.el, mw = m.offsetWidth, mh = m.offsetHeight;
   /* גרסה 67: תפריט שנפתח מפס הצד של בניית מוצר (brail.js) נפתח משמאל לפס, בגובה הכפתור — לא מתחתיו ולא עליו */
   const rail = MENU.btn.closest('.brail');
+  /* גרסה 69: בטלפון הפס שוכב בתחתית — התפריט נפתח מעליו, צמוד לימין, ולא גבוה מהמקום שמעליו (גולל בתוכו) */
+  if(rail && document.body.classList.contains('railph')){ const q = rail.getBoundingClientRect(), room = Math.max(160, q.top - 16);
+    m.style.maxHeight = room + 'px'; m.style.overflowY = 'auto'; const h = Math.min(m.offsetHeight, room);
+    m.style.left = Math.round(Math.max(8, window.innerWidth - m.offsetWidth - 8)) + 'px'; m.style.top = Math.round(Math.max(8, q.top - h - 8)) + 'px'; return; }
+  m.style.maxHeight = ''; m.style.overflowY = '';
   if(rail){ const q = rail.getBoundingClientRect(); m.style.left = Math.round(Math.max(12, q.left - mw - 10)) + 'px'; m.style.top = Math.round(Math.max(8, Math.min(r.top, window.innerHeight - mh - 8))) + 'px'; return; }
   /* מימין לשמאל: הקצה הימני של התפריט מול הקצה הימני של הכפתור */
   let x = Math.min(window.innerWidth - mw - 12, r.right - mw); x = Math.max(12, x);
@@ -5615,11 +5635,15 @@ async function instDownload(){
    "לנקות" את הכותרת): בראש הפס "תכנון אולם" (צוות בלבד, HALL_ON — כמו "בניית מוצר" בראש הפס של האולם), אחריו "מוצר" שפותח את
    הקטגוריות לידו, ובתחתית "הסל" עם מונה. במחשב הכותרת מאבדת את ☰, את שם הקטגוריה, את המתג בניית מוצר|תכנון אולם ואת "הסל"
    (html.railhdr). 🔴 הקטגוריות לא נבנו מחדש: אותו #cats עובר בין המגירה (#nav, מתחת ל-1100px) לתפריט #m-cat (catHome) — כל
-   המאזינים וכל הציורים (renderCats) ממשיכים לעבוד עליו. */
+   המאזינים וכל הציורים (renderCats) ממשיכים לעבוד עליו.
+   גרסה 69 (רומן: "אני רוצה גם בטלפון וטאבלט לשמר את העיצוב" ⇒ הדמיות ⇒ "ב — פס למטה"): הפס בכל רוחב. טאבלט (641–1099) — כמו
+   במחשב. טלפון (עד 640, body.railph) — אותם כפתורים בשורה אחת קבועה מעל פס המחיר התחתון (.mbar), והחלוניות (מידות/דגם, מחיר)
+   והתפריטים נפתחים מעליה. הכותרת בלי ☰ והסל — בכל רוחב. */
 let RM = '';   /* החלונית הפתוחה בפס: '' · 'size' · 'model' · 'price' */
 /* RAIL_OFF: רק בדף הבדיקות (steel-planner.test.html, build.py) — החבילות הוותיקות בודקות את הפריסה הקלאסית, שנשארת מתחת ל-1100px;
    v67test מדליקה את הפס (RAIL_OFF=false לפני הטעינה) */
-const railOn = () => TAB!=='hall' && !window.RAIL_OFF && MQ('(min-width:1100px)');
+const railOn = () => TAB!=='hall' && !window.RAIL_OFF;   /* מגרסה 69 בכל רוחב (עד 68: מ-1100px) */
+const railPh = () => MQ('(max-width:640px)');            /* טלפון: הפס שוכב בתחתית */
 const RI = {
   presets:'<rect x="4" y="4" width="7" height="7" rx="1.5"/><rect x="13" y="4" width="7" height="7" rx="1.5"/><rect x="4" y="13" width="7" height="7" rx="1.5"/><rect x="13" y="13" width="7" height="7" rx="1.5"/>',
   size:'<path d="M12 3v18M8 7l4-4 4 4M8 17l4 4 4-4"/>',
@@ -5639,7 +5663,7 @@ const RAIL_SETS = {
 /* מפרידים: אחרי "תכנון אולם" (מעבר סביבה), לפני "מחיר" ולפני "הסל" */
 const RAIL_SEP = {cat:1, price:1, cart:1};
 /* הכותרת הנקייה והקטגוריות בתפריט: במחשב בכל מצב (גם באולם, שבו הפס של האולם מחזיק "בניית מוצר" ו"הסל") */
-const hdrOn = () => !window.RAIL_OFF && MQ('(min-width:1100px)');
+const hdrOn = () => !window.RAIL_OFF;
 function catHome(){
   const on = hdrOn(), c = $('cats'), want = on ? $('m-cat') : $('nav'); if(!c || !want) return;
   document.documentElement.classList.toggle('railhdr', on);
@@ -5670,7 +5694,7 @@ function railClick(k, b){
 function railSync(){
   catHome();
   const on = railOn(), nav = $('brail'); if(!nav) return;
-  document.body.classList.toggle('railmode', on);
+  document.body.classList.toggle('railmode', on); document.body.classList.toggle('railph', on && railPh());
   const set = RAIL_SETS[TAB==='rig' ? 'rig' : 'shelf'], ctl = $(TAB==='rig' ? 'ctl-rig' : 'ctl-shelf');
   document.querySelectorAll('.ctl').forEach(c=>{ if(c !== ctl || !on){ delete c.dataset.rmo; delete c.dataset.t; } });
   nav.hidden = !on;
@@ -5685,7 +5709,7 @@ function railSync(){
     if(MENU && !document.contains(MENU.btn)){ const nb = nav.querySelector(`[data-rm="${MENU.btn.dataset.rm}"]`); if(nb){ MENU.btn = nb; nb.setAttribute('aria-expanded', 'true'); } else closeMenu(); }
   }
   /* במה נמוכה (מסך 700px): פס דחוס, כדי שלא ירד על תגית המידות שבפינה */
-  nav.classList.toggle('cmp', !!V3.vh && V3.vh < 680);
+  nav.classList.toggle('cmp', !!V3.vh && V3.vh < 680 && !railPh());
   /* מה גלוי ופעיל — לפי הסרגל הישן, שממשיך להתעדכן ב-render */
   const modelOk = railVis($('rmodel')) || railVis($('rcount').closest('.cg'));
   nav.querySelectorAll('button').forEach(b=>{
@@ -5703,7 +5727,7 @@ function railSync(){
   if(RM==='size' || RM==='model'){ ctl.dataset.rmo = RM; ctl.dataset.t = RM==='size' ? 'מידות' : (isCab() ? 'מערכת' : 'דגם'); }
   else { delete ctl.dataset.rmo; delete ctl.dataset.t; }
   document.body.classList.toggle('rm-price', RM==='price' && !V3.full);
-  const sd = document.querySelector('aside.side'); if(sd) sd.style.maxHeight = RM==='price' && V3.vh ? Math.max(260, V3.vh - 24) + 'px' : '';
+  const sd = document.querySelector('aside.side'); if(sd) sd.style.maxHeight = RM==='price' && V3.vh && !railPh() ? Math.max(260, V3.vh - 24) + 'px' : '';
 }
 window.addEventListener('resize', ()=>{ const was = document.body.classList.contains('railmode'); railSync(); if(was !== document.body.classList.contains('railmode') && V3.ok) resize3D(); });
 /* Esc סוגר את החלונית של הפס — אחרי תפריט פתוח וחלונית על ההדמיה (שאחראים עליהם המאזינים הקודמים) */
