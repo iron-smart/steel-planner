@@ -68,7 +68,9 @@ h1,h2,h3{font-family:var(--f-display);margin:0;text-wrap:balance}
 .brand h1{font-size:20px;font-weight:700;color:#fff;white-space:nowrap;line-height:1.1}
 /* 77: הלוגו BUILD הוא השם — "מודל תכנון" נשאר במסמך (כותרת הדף) ולא מוצג; הלוגו גבוה יותר כדי ש-POWER BY IRON FITNESS ייקרא */
 header.top .brand h1{display:none}
-header.top .brand img.logo{display:block;height:34px;width:auto;flex:none}   /* 78 (רומן: "את הלוגו BUILD עצמו תקטין ב-20%" · "תקטין רק בדסקטופ, בטלפון זה נראה טוב"): במחשב BUILD קטן ב-20%; בטלפון BUILD באותו גודל כמו ב-77.1 (הגובה ×1.1 כי השורה התחתונה גדלה) ובאותו רוחב */
+/* 84 (רומן, 06/12/2026: "שהלוגו BUILD יהיה בגודל של לוגו IRON למעלה. גם ב CRM וגם במערכת build"): 30px במחשב — המילה BUILD (128/180 מהתמונה)
+   ‎21.3px‎, כמו המילה IRON בכותרת ה-CRM (‎.topnav-wm‎ 34px, 193/304 ⇒ ‎21.6px‎). בטלפון — כמו קודם (רומן, 78: "בטלפון זה נראה טוב") */
+header.top .brand img.logo{display:block;height:30px;width:auto;flex:none}   /* 78 (רומן: "את הלוגו BUILD עצמו תקטין ב-20%" · "תקטין רק בדסקטופ, בטלפון זה נראה טוב"): במחשב BUILD קטן ב-20%; בטלפון BUILD באותו גודל כמו ב-77.1 (הגובה ×1.1 כי השורה התחתונה גדלה) ובאותו רוחב */
 @media (max-width:640px){header.top .brand img.logo{height:23px}}
 @media (max-width:400px){header.top .brand img.logo{height:20px}header.top .navcur{padding:0 8px;gap:4px}}
 @media (max-width:340px){header.top .brand img.logo{height:17px}}
