@@ -1,0 +1,124 @@
+/* ===== מיתוג אישי — קורא SVG (22/12/2026) =====
+   קורא טקסט בלבד: בלי DOM, בלי הכנסת HTML לדף, בלי סקריפטים, בלי הפניות חיצוניות ובלי ENTITY. רץ ב-Worker, בדף וב-node.
+   parse(text) ⇒ {shapes:[{fill:'#rrggbb', rule, rings:[[x,y,…]]}], box:[x,y,w,h], issues:[{code,n}]}  — מלמטה למעלה, y למטה, ביחידות המקור.
+   issues שחוסמים (HARD) אומרים: אי אפשר לשחזר את הקובץ במדויק כווקטור ⇒ העורך מציע המרה לתמונה, באישור */
+function LGS_make(){
+  const NAMED = Object.fromEntries('aliceblue:f0f8ff antiquewhite:faebd7 aqua:00ffff aquamarine:7fffd4 azure:f0ffff beige:f5f5dc bisque:ffe4c4 black:000000 blanchedalmond:ffebcd blue:0000ff blueviolet:8a2be2 brown:a52a2a burlywood:deb887 cadetblue:5f9ea0 chartreuse:7fff00 chocolate:d2691e coral:ff7f50 cornflowerblue:6495ed cornsilk:fff8dc crimson:dc143c cyan:00ffff darkblue:00008b darkcyan:008b8b darkgoldenrod:b8860b darkgray:a9a9a9 darkgreen:006400 darkgrey:a9a9a9 darkkhaki:bdb76b darkmagenta:8b008b darkolivegreen:556b2f darkorange:ff8c00 darkorchid:9932cc darkred:8b0000 darksalmon:e9967a darkseagreen:8fbc8f darkslateblue:483d8b darkslategray:2f4f4f darkslategrey:2f4f4f darkturquoise:00ced1 darkviolet:9400d3 deeppink:ff1493 deepskyblue:00bfff dimgray:696969 dimgrey:696969 dodgerblue:1e90ff firebrick:b22222 floralwhite:fffaf0 forestgreen:228b22 fuchsia:ff00ff gainsboro:dcdcdc ghostwhite:f8f8ff gold:ffd700 goldenrod:daa520 gray:808080 green:008000 greenyellow:adff2f grey:808080 honeydew:f0fff0 hotpink:ff69b4 indianred:cd5c5c indigo:4b0082 ivory:fffff0 khaki:f0e68c lavender:e6e6fa lavenderblush:fff0f5 lawngreen:7cfc00 lemonchiffon:fffacd lightblue:add8e6 lightcoral:f08080 lightcyan:e0ffff lightgoldenrodyellow:fafad2 lightgray:d3d3d3 lightgreen:90ee90 lightgrey:d3d3d3 lightpink:ffb6c1 lightsalmon:ffa07a lightseagreen:20b2aa lightskyblue:87cefa lightslategray:778899 lightslategrey:778899 lightsteelblue:b0c4de lightyellow:ffffe0 lime:00ff00 limegreen:32cd32 linen:faf0e6 magenta:ff00ff maroon:800000 mediumaquamarine:66cdaa mediumblue:0000cd mediumorchid:ba55d3 mediumpurple:9370db mediumseagreen:3cb371 mediumslateblue:7b68ee mediumspringgreen:00fa9a mediumturquoise:48d1cc mediumvioletred:c71585 midnightblue:191970 mintcream:f5fffa mistyrose:ffe4e1 moccasin:ffe4b5 navajowhite:ffdead navy:000080 oldlace:fdf5e6 olive:808000 olivedrab:6b8e23 orange:ffa500 orangered:ff4500 orchid:da70d6 palegoldenrod:eee8aa palegreen:98fb98 paleturquoise:afeeee palevioletred:db7093 papayawhip:ffefd5 peachpuff:ffdab9 peru:cd853f pink:ffc0cb plum:dda0dd powderblue:b0e0e6 purple:800080 rebeccapurple:663399 red:ff0000 rosybrown:bc8f8f royalblue:4169e1 saddlebrown:8b4513 salmon:fa8072 sandybrown:f4a460 seagreen:2e8b57 seashell:fff5ee sienna:a0522d silver:c0c0c0 skyblue:87ceeb slateblue:6a5acd slategray:708090 slategrey:708090 snow:fffafa springgreen:00ff7f steelblue:4682b4 tan:d2b48c teal:008080 thistle:d8bfd8 tomato:ff6347 turquoise:40e0d0 violet:ee82ee wheat:f5deb3 white:ffffff whitesmoke:f5f5f5 yellow:ffff00 yellowgreen:9acd32'.split(' ').map(s=>s.split(':')));
+  const HARD = ['text', 'image', 'gradient', 'pattern', 'mask', 'filter', 'clip', 'opacity', 'color', 'dash', 'nested', 'blend', 'marker'];
+  const LIM = {chars:6e6, nodes:40000, pts:400000, use:2000, depth:60};
+  const err = (code, x) => Object.assign(new Error(code), {code}, x || {});
+  /* ---------- XML ---------- */
+  const ent = s => s.indexOf('&') < 0 ? s : s.replace(/&(#x[0-9a-f]{1,6}|#\d{1,7}|lt|gt|amp|quot|apos);/gi, (_, e)=>{ const k = e.toLowerCase(); if(k[0]==='#'){ const c = k[1]==='x' ? parseInt(k.slice(2), 16) : +k.slice(1); return c > 0 && c < 0x110000 ? String.fromCodePoint(c) : ''; } return {lt:'<', gt:'>', amp:'&', quot:'"', apos:"'"}[k]; });
+  function xml(t){
+    const root = {t:'#', a:{}, c:[]}, st = [root]; let i = 0, n = 0, css = '';
+    while(i < t.length){ const j = t.indexOf('<', i); const cur = st[st.length - 1];
+      if(j < 0) break; if(j > i && cur.t==='style') css += t.slice(i, j); if(j > i && (cur.t==='text' || cur.t==='tspan') && t.slice(i, j).trim()) cur.txt = true;
+      if(t.startsWith('<!--', j)){ const e = t.indexOf('-->', j); if(e < 0) throw err('xml'); i = e + 3; continue; }
+      if(t.startsWith('<![CDATA[', j)){ const e = t.indexOf(']]>', j); if(e < 0) throw err('xml'); if(cur.t==='style') css += t.slice(j + 9, e); i = e + 3; continue; }
+      if(t.startsWith('<!', j)){ /* DOCTYPE — כולל תת־קבוצה פנימית; הישויות שבה אינן נקראות */ let d = 0, k = j; for(;k<t.length;k++){ if(t[k]==='[') d++; else if(t[k]===']') d--; else if(t[k]==='>' && d <= 0) break; } i = k + 1; continue; }
+      if(t.startsWith('<?', j)){ const e = t.indexOf('?>', j); if(e < 0) throw err('xml'); i = e + 2; continue; }
+      if(t[j+1]==='/'){ const e = t.indexOf('>', j); if(e < 0) throw err('xml'); const nm = t.slice(j + 2, e).trim().replace(/^.*:/, ''); if(st.length < 2 || st[st.length - 1].t !== nm) throw err('xml'); st.pop(); i = e + 1; continue; }
+      let k = j + 1, q = ''; for(;k<t.length;k++){ const c = t[k]; if(q){ if(c===q) q = ''; } else if(c==='"' || c==="'") q = c; else if(c==='>') break; } if(k >= t.length) throw err('xml');
+      let body = t.slice(j + 1, k); const self = body.endsWith('/'); if(self) body = body.slice(0, -1);
+      const m = /^([^\s/>]+)/.exec(body); if(!m) throw err('xml'); const node = {t:m[1].replace(/^svg:/, ''), a:{}, c:[]};
+      const re = /([^\s=]+)\s*=\s*("([^"]*)"|'([^']*)')/g; re.lastIndex = m[1].length; let r; while((r = re.exec(body))) node.a[r[1]] = ent(r[3]!==undefined ? r[3] : r[4]);
+      if(++n > LIM.nodes) throw err('complex'); cur.c.push(node); if(!self){ if(st.length > LIM.depth*4) throw err('complex'); st.push(node); } i = k + 1; }
+    if(st.length !== 1) throw err('xml'); return {root, css}; }
+  /* ---------- CSS פשוט: תג, .מחלקה, #id, וצירוף שלהם; השאר — מתעלמים ומדווחים ---------- */
+  function sheet(css, iss){ const R = []; css = css.replace(/\/\*[\s\S]*?\*\//g, ''); if(/@import|url\(\s*['"]?(?!#)/i.test(css)) iss('external');
+    const re = /([^{}]+)\{([^{}]*)\}/g; let m; while((m = re.exec(css))){ const d = decl(m[2]); for(let s of m[1].split(',')){ s = s.trim(); if(s[0]==='@'){ continue; } const q = /^([\w-]+|\*)?((?:[.#][\w-]+)*)$/.exec(s); if(!q){ if(Object.keys(d).some(k=>/^(fill|stroke|display|clip-path|opacity)/.test(k))) iss('css'); continue; }
+      const ps = q[2].match(/[.#][\w-]+/g) || []; R.push({tag:q[1] && q[1]!=='*' ? q[1] : null, cls:ps.filter(x=>x[0]==='.').map(x=>x.slice(1)), id:ps.filter(x=>x[0]==='#').map(x=>x.slice(1)), d, w:ps.filter(x=>x[0]==='#').length*100 + ps.filter(x=>x[0]==='.').length*10 + (q[1] ? 1 : 0), n:R.length}); } }
+    return R.sort((a, b)=>a.w - b.w || a.n - b.n); }
+  const decl = s => { const o = {}; for(const p of s.split(';')){ const i = p.indexOf(':'); if(i > 0) o[p.slice(0, i).trim().toLowerCase()] = p.slice(i + 1).replace(/!important/i, '').trim(); } return o; };
+  const PROPS = ['fill', 'stroke', 'stroke-width', 'fill-rule', 'clip-rule', 'opacity', 'fill-opacity', 'stroke-opacity', 'stroke-linejoin', 'stroke-linecap', 'stroke-miterlimit', 'stroke-dasharray', 'display', 'visibility', 'color', 'clip-path', 'mask', 'filter', 'mix-blend-mode', 'transform', 'marker', 'marker-start', 'marker-mid', 'marker-end'];
+  const NOINH = new Set(['opacity', 'clip-path', 'mask', 'filter', 'display', 'transform', 'mix-blend-mode']);
+  function style(n, par, rules){ const o = {}; for(const k in par) if(!NOINH.has(k)) o[k] = par[k];
+    const own = {}; for(const k of PROPS) if(n.a[k]!==undefined) own[k] = n.a[k]; const cl = (n.a.class || '').split(/\s+/);
+    for(const r of rules) if((!r.tag || r.tag===n.t) && r.cls.every(c=>cl.includes(c)) && r.id.every(c=>c===n.a.id)) Object.assign(own, r.d); if(n.a.style) Object.assign(own, decl(n.a.style));
+    for(const k in own) if(own[k]!=='inherit' && PROPS.includes(k)) o[k] = own[k]; return o; }
+  const num = (v, ref, d) => { const m = /^\s*([-+]?(?:\d+\.?\d*|\.\d+)(?:e[-+]?\d+)?)\s*([a-z%]*)/i.exec(v===undefined ? '' : v); if(!m) return d; const x = +m[1], u = m[2].toLowerCase(); return u==='%' ? x*ref/100 : x*({'':1, px:1, pt:4/3, pc:16, mm:96/25.4, cm:96/2.54, in:96, em:16, rem:16}[u] || 1); };
+  function color(v, cur){ v = (v || '').trim().toLowerCase(); if(v==='none' || v==='transparent' || v==='') return {c:null}; if(v==='currentcolor') return color(cur || 'black'); if(/^url\(/.test(v)) return {ref:v};
+    let m = /^#([0-9a-f]{3,8})$/.exec(v); if(m){ let h = m[1]; if(h.length < 5) h = [...h].map(x=>x + x).join(''); if(h.length!==6 && h.length!==8) return {bad:true}; return {c:'#' + h.slice(0, 6), a:h.length===8 ? parseInt(h.slice(6), 16)/255 : 1}; }
+    if(Object.prototype.hasOwnProperty.call(NAMED, v)) return {c:'#' + NAMED[v], a:1};
+    m = /^(rgb|hsl)a?\(([^)]*)\)$/.exec(v); if(!m) return {bad:true}; const p = m[2].split(/[\s,/]+/).filter(Boolean), f = (s, k) => /%$/.test(s) ? parseFloat(s)*k/100 : +s, al = p[3]!==undefined ? f(p[3], 1) : 1; let r;
+    if(m[1]==='rgb') r = p.slice(0, 3).map(s=>f(s, 255)); else { const h = ((parseFloat(p[0]) % 360) + 360) % 360, s = parseFloat(p[1])/100, l = parseFloat(p[2])/100, a = s*Math.min(l, 1 - l); r = [0, 8, 4].map(n=>{ const k = (n + h/30) % 12; return 255*(l - a*Math.max(-1, Math.min(k - 3, 9 - k, 1))); }); }
+    if(r.length < 3 || r.some(x=>!isFinite(x))) return {bad:true}; return {c:'#' + r.map(x=>Math.max(0, Math.min(255, Math.round(x))).toString(16).padStart(2, '0')).join(''), a:al}; }
+  /* ---------- מטריצות ---------- */
+  const mul = (a, b) => [a[0]*b[0] + a[2]*b[1], a[1]*b[0] + a[3]*b[1], a[0]*b[2] + a[2]*b[3], a[1]*b[2] + a[3]*b[3], a[0]*b[4] + a[2]*b[5] + a[4], a[1]*b[4] + a[3]*b[5] + a[5]], ID = [1, 0, 0, 1, 0, 0];
+  function xform(s, iss){ if(!s || s==='none') return ID; let m = ID, k; const re = /([a-zA-Z]+)\s*\(([^)]*)\)/g; while((k = re.exec(s))){ const p = (k[2].match(/[-+]?(?:\d+\.?\d*|\.\d+)(?:e[-+]?\d+)?/gi) || []).map(Number), R = Math.PI/180; let q;
+      switch(k[1]){ case 'matrix': q = p.length===6 ? p : null; break; case 'translate': q = [1, 0, 0, 1, p[0] || 0, p[1] || 0]; break; case 'scale': q = [p[0], 0, 0, p[1]===undefined ? p[0] : p[1], 0, 0]; break; case 'skewX': q = [1, 0, Math.tan(p[0]*R), 1, 0, 0]; break; case 'skewY': q = [1, Math.tan(p[0]*R), 0, 1, 0, 0]; break;
+        case 'rotate': { const c = Math.cos(p[0]*R), n = Math.sin(p[0]*R); q = [c, n, -n, c, 0, 0]; if(p.length > 2) q = mul(mul([1, 0, 0, 1, p[1], p[2]], q), [1, 0, 0, 1, -p[1], -p[2]]); break; } }
+      if(!q || q.some(x=>!isFinite(x))){ iss('css'); continue; } m = mul(m, q); } return m; }
+  const ap = (m, r) => { const o = new Array(r.length); for(let i=0;i<r.length;i+=2){ o[i] = m[0]*r[i] + m[2]*r[i+1] + m[4]; o[i+1] = m[1]*r[i] + m[3]*r[i+1] + m[5]; } return o; };
+  const sc = m => Math.sqrt(Math.abs(m[0]*m[3] - m[1]*m[2])) || Math.max(Math.hypot(m[0], m[1]), Math.hypot(m[2], m[3]), 1e-9);
+  /* ---------- מסלולים. tol — סטייה מרבית מהעקומה, ביחידות מקומיות ---------- */
+  function cubic(o, x0, y0, x1, y1, x2, y2, x3, y3, tol){ const d = Math.max(Math.hypot(x0 - 2*x1 + x2, y0 - 2*y1 + y2), Math.hypot(x1 - 2*x2 + x3, y1 - 2*y2 + y3)), n = Math.min(400, Math.max(1, Math.ceil(Math.sqrt(0.75*d/tol)))); for(let i=1;i<=n;i++){ const t = i/n, u = 1 - t, a = u*u*u, b = 3*u*u*t, c = 3*u*t*t, e = t*t*t; o.push(a*x0 + b*x1 + c*x2 + e*x3, a*y0 + b*y1 + c*y2 + e*y3); } }
+  function arc(o, x0, y0, rx, ry, phi, fa, fs, x, y, tol){ rx = Math.abs(rx); ry = Math.abs(ry); if(!rx || !ry){ o.push(x, y); return; } if(x0===x && y0===y) return; const p = phi*Math.PI/180, c = Math.cos(p), s = Math.sin(p), dx = (x0 - x)/2, dy = (y0 - y)/2, u = c*dx + s*dy, v = -s*dx + c*dy; const L = u*u/rx/rx + v*v/ry/ry; if(L > 1){ rx *= Math.sqrt(L); ry *= Math.sqrt(L); }
+    const k = (fa===fs ? -1 : 1)*Math.sqrt(Math.max(0, (rx*rx*ry*ry - rx*rx*v*v - ry*ry*u*u)/(rx*rx*v*v + ry*ry*u*u))), cx = k*rx*v/ry, cy = -k*ry*u/rx, X = c*cx - s*cy + (x0 + x)/2, Y = s*cx + c*cy + (y0 + y)/2, a = Math.atan2((v - cy)/ry, (u - cx)/rx); let d = Math.atan2((-v - cy)/ry, (-u - cx)/rx) - a; if(fs && d < 0) d += 2*Math.PI; if(!fs && d > 0) d -= 2*Math.PI;
+    const R = Math.max(rx, ry), n = Math.min(720, Math.max(2, Math.ceil(Math.abs(d)/(2*Math.acos(Math.max(0.5, 1 - tol/R)))))); for(let i=1;i<n;i++){ const t = a + d*i/n, e = rx*Math.cos(t), f = ry*Math.sin(t); o.push(c*e - s*f + X, s*e + c*f + Y); } o.push(x, y); }
+  function path(d, tol){ const out = [], tk = d.match(/[a-zA-Z]|[-+]?(?:\d+\.?\d*|\.\d+)(?:[eE][-+]?\d+)?/g) || []; let i = 0, cmd = '', x = 0, y = 0, sx = 0, sy = 0, cur = null, px = 0, py = 0, pc = '';
+    /* דגלי הקשת ("a5 5 0 01 10") צמודים לפעמים — מפצלים את הטוקן */
+    const flag = () => { const t = tk[i]; if(t===undefined || !/^[01]/.test(t)) throw err('path'); if(t.length===1){ i++; return +t; } tk[i] = t.slice(1); return +t[0]; };
+    const N = () => { const t = tk[i++]; if(t===undefined || /^[a-zA-Z]$/.test(t)) throw err('path'); return +t; };
+    const start = () => { if(!cur){ cur = [x, y]; out.push({p:cur, closed:false}); } };
+    while(i < tk.length){ if(/^[a-zA-Z]$/.test(tk[i])) cmd = tk[i++]; else if(!cmd || /z/i.test(cmd)) throw err('path'); const r = cmd===cmd.toLowerCase(), C = cmd.toUpperCase(), ox = r ? x : 0, oy = r ? y : 0;
+      switch(C){
+        case 'M': x = N() + ox; y = N() + oy; sx = x; sy = y; cur = null; start(); cmd = r ? 'l' : 'L'; break;
+        case 'L': start(); x = N() + ox; y = N() + oy; cur.push(x, y); break;
+        case 'H': start(); x = N() + ox; cur.push(x, y); break; case 'V': start(); y = N() + oy; cur.push(x, y); break;
+        case 'C': { start(); const a = N() + ox, b = N() + oy; px = N() + ox; py = N() + oy; const X = N() + ox, Y = N() + oy; cubic(cur, x, y, a, b, px, py, X, Y, tol); x = X; y = Y; break; }
+        case 'S': { start(); const a = /[CS]/.test(pc) ? 2*x - px : x, b = /[CS]/.test(pc) ? 2*y - py : y; px = N() + ox; py = N() + oy; const X = N() + ox, Y = N() + oy; cubic(cur, x, y, a, b, px, py, X, Y, tol); x = X; y = Y; break; }
+        case 'Q': case 'T': { start(); if(C==='Q'){ px = N() + ox; py = N() + oy; } else { const h = /[QT]/.test(pc); px = h ? 2*x - px : x; py = h ? 2*y - py : y; } const X = N() + ox, Y = N() + oy; cubic(cur, x, y, x + 2/3*(px - x), y + 2/3*(py - y), X + 2/3*(px - X), Y + 2/3*(py - Y), X, Y, tol); x = X; y = Y; break; }
+        case 'A': { start(); const a = N(), b = N(), p = N(), f = flag(), g = flag(), X = N() + ox, Y = N() + oy; arc(cur, x, y, a, b, p, f, g, X, Y, tol); x = X; y = Y; break; }
+        case 'Z': if(cur) out[out.length - 1].closed = true; x = sx; y = sy; cur = null; break;
+        default: throw err('path'); } pc = C; }
+    return out.filter(s=>s.p.length > 2 || s.closed); }
+  const ell = (cx, cy, rx, ry, tol) => { const o = [cx + rx, cy]; arc(o, cx + rx, cy, rx, ry, 0, 0, 1, cx - rx, cy, tol); arc(o, cx - rx, cy, rx, ry, 0, 0, 1, cx + rx, cy, tol); o.length -= 2; return o; };
+  /* קו ⇒ שטח: כל קטע מלבן, וכל חיבור מצולע; הכול באותו כיוון, ולכן איחוד nonzero נותן את הצורה המדויקת */
+  function stroke(subs, w, join, cap, ml, tol){ const R = w/2, out = [], pos = p => { let a = 0; for(let i=0;i<p.length;i+=2){ const j = (i + 2)%p.length; a += p[i]*p[j+1] - p[j]*p[i+1]; } if(a < 0){ const q = []; for(let i=p.length-2;i>=0;i-=2) q.push(p[i], p[i+1]); return q; } return p; }, add = p => out.push(pos(p));
+    for(const s of subs){ const P = []; for(let i=0;i<s.p.length;i+=2) if(!P.length || Math.hypot(P[P.length-1][0] - s.p[i], P[P.length-1][1] - s.p[i+1]) > 1e-9) P.push([s.p[i], s.p[i+1]]); let cl = s.closed; if(cl && P.length > 1 && Math.hypot(P[0][0] - P[P.length-1][0], P[0][1] - P[P.length-1][1]) < 1e-9) P.pop();
+      if(P.length < 2){ if(P.length && cap==='round') add(ell(P[0][0], P[0][1], R, R, tol)); continue; } if(P.length < 3) cl = false; const n = P.length, m = cl ? n : n - 1, D = []; for(let i=0;i<m;i++){ const a = P[i], b = P[(i + 1)%n], l = Math.hypot(b[0] - a[0], b[1] - a[1]); D.push([(b[0] - a[0])/l, (b[1] - a[1])/l]); }
+      for(let i=0;i<m;i++){ let a = P[i], b = P[(i + 1)%n]; const [u, v] = D[i]; if(!cl && cap==='square'){ if(i===0) a = [a[0] - u*R, a[1] - v*R]; if(i===m-1) b = [b[0] + u*R, b[1] + v*R]; } add([a[0] - v*R, a[1] + u*R, b[0] - v*R, b[1] + u*R, b[0] + v*R, b[1] - u*R, a[0] + v*R, a[1] - u*R]); }
+      if(!cl && cap==='round') for(const q of [P[0], P[n - 1]]) add(ell(q[0], q[1], R, R, tol));
+      for(let i=cl ? 0 : 1;i<(cl ? n : n - 1);i++){ const q = P[i], a = D[(i - 1 + m)%m], b = D[i%m], x = a[0]*b[1] - a[1]*b[0], c = a[0]*b[0] + a[1]*b[1]; if(Math.abs(x) < 1e-9 && c > 0) continue; if(join==='round'){ add(ell(q[0], q[1], R, R, tol)); continue; }
+        const g = x > 0 ? 1 : -1, A = [q[0] + g*a[1]*R, q[1] - g*a[0]*R], B = [q[0] + g*b[1]*R, q[1] - g*b[0]*R], sh = Math.sqrt((1 - c)/2), co = Math.sqrt((1 + c)/2);   /* זווית הפנייה θ: יחס המיטר = 1/cos(θ/2) */
+        if(join!=='bevel' && co > 1e-6 && 1/co <= ml){ const t = R*sh/co; add([q[0], q[1], A[0], A[1], A[0] + a[0]*t, A[1] + a[1]*t, B[0], B[1]]); } else add([q[0], q[1], A[0], A[1], B[0], B[1]]); } }
+    return out; }
+  /* חיתוך טבעת במצולע קמור (Sutherland–Hodgman) — מדויק לכל כלל מילוי, כי הוא פועל על כל טבעת בנפרד */
+  function convex(r){ let s = 0; const n = r.length/2; if(n < 3) return false; for(let i=0;i<n;i++){ const a = i*2, b = (i + 1)%n*2, c = (i + 2)%n*2, x = (r[b] - r[a])*(r[c+1] - r[b+1]) - (r[b+1] - r[a+1])*(r[c] - r[b]); if(Math.abs(x) < 1e-9) continue; if(s && Math.sign(x)!==s) return false; s = Math.sign(x); } return s; }
+  function clipR(r, k, s){ let o = r; const n = k.length/2; for(let i=0;i<n && o.length;i++){ const ax = k[i*2], ay = k[i*2+1], bx = k[(i + 1)%n*2], by = k[(i + 1)%n*2+1], f = (x, y) => s*((bx - ax)*(y - ay) - (by - ay)*(x - ax)), q = []; for(let j=0;j<o.length;j+=2){ const x0 = o[j], y0 = o[j+1], x1 = o[(j + 2)%o.length], y1 = o[(j + 3)%o.length], u = f(x0, y0), v = f(x1, y1); if(u >= 0) q.push(x0, y0); if((u >= 0)!==(v >= 0)){ const t = u/(u - v); q.push(x0 + t*(x1 - x0), y0 + t*(y1 - y0)); } } o = q; } return o; }
+
+  function parse(text, o){
+    o = o || {}; if(typeof text!=='string' || text.length > LIM.chars) throw err('size'); if(text.charCodeAt(0)===0xFEFF) text = text.slice(1);
+    const I = new Map(), iss = c => I.set(c, (I.get(c) || 0) + 1), {root, css} = xml(text), svg = root.c.find(n=>n.t==='svg'); if(!svg) throw err('not-svg');
+    const rules = sheet(css, iss), ids = new Map(); (function w(n){ if(n.a.id && !ids.has(n.a.id)) ids.set(n.a.id, n); n.c.forEach(w); })(svg);
+    const vb = (svg.a.viewBox || '').trim().split(/[\s,]+/).map(Number), W = num(svg.a.width, 100, 0), H = num(svg.a.height, 100, 0); let box = vb.length===4 && vb.every(isFinite) && vb[2] > 0 && vb[3] > 0 ? vb : W > 0 && H > 0 && !/%/.test(svg.a.width + svg.a.height) ? [0, 0, W, H] : null;
+    const ref = box ? Math.max(box[2], box[3]) : 1000, TOL = o.tol || ref/24000, shapes = []; let pts = 0, uses = 0;
+    const url = v => { const m = /url\(\s*['"]?#([^'")]+)['"]?\s*\)/.exec(v || ''); return m ? ids.get(m[1]) || null : null; };
+    const push = (rings, rule, col, op, clips) => { if(col.ref){ const g = url(col.ref); iss(g && /Gradient$/.test(g.t) ? 'gradient' : g && g.t==='pattern' ? 'pattern' : 'color'); return; } if(col.bad){ iss('color'); return; } if(!col.c) return; if(op*col.a < 0.02) return; if(op*col.a < 0.98) iss('opacity');
+      for(const k of clips){ rings = rings.map(r=>clipR(r, k.r, k.s)).filter(r=>r.length > 5); } rings = rings.filter(r=>r.length > 5); if(!rings.length) return; for(const r of rings){ pts += r.length/2; if(r.some(v=>!isFinite(v) || Math.abs(v) > 1e9)) throw err('coords'); } if(pts > LIM.pts) throw err('complex'); shapes.push({fill:col.c, rule, rings}); };
+    function geom(n, tol){ const a = n.a, B = box || [0, 0, 100, 100], g = (k, r, d) => num(a[k], r, d===undefined ? 0 : d);
+      switch(n.t){ case 'path': return a.d ? path(a.d, tol) : []; case 'line': return [{p:[g('x1', B[2]), g('y1', B[3]), g('x2', B[2]), g('y2', B[3])], closed:false, line:true}];
+        case 'polygon': case 'polyline': { const p = (a.points || '').match(/[-+]?(?:\d+\.?\d*|\.\d+)(?:e[-+]?\d+)?/gi) || []; if(p.length % 2) p.pop(); return p.length > 3 ? [{p:p.map(Number), closed:n.t==='polygon'}] : []; }
+        case 'circle': { const r = g('r', B[2]); return r > 0 ? [{p:ell(g('cx', B[2]), g('cy', B[3]), r, r, tol), closed:true}] : []; } case 'ellipse': { const x = g('rx', B[2]), y = g('ry', B[3]); return x > 0 && y > 0 ? [{p:ell(g('cx', B[2]), g('cy', B[3]), x, y, tol), closed:true}] : []; }
+        case 'rect': { const x = g('x', B[2]), y = g('y', B[3]), w = g('width', B[2]), h = g('height', B[3]); if(!(w > 0 && h > 0)) return []; let rx = a.rx===undefined ? g('ry', B[3]) : g('rx', B[2]), ry = a.ry===undefined ? rx : g('ry', B[3]); rx = Math.min(rx, w/2); ry = Math.min(ry, h/2); if(!(rx > 0 && ry > 0)) return [{p:[x, y, x + w, y, x + w, y + h, x, y + h], closed:true}];
+          const p = [x + rx, y, x + w - rx, y]; arc(p, x + w - rx, y, rx, ry, 0, 0, 1, x + w, y + ry, tol); p.push(x + w, y + h - ry); arc(p, x + w, y + h - ry, rx, ry, 0, 0, 1, x + w - rx, y + h, tol); p.push(x + rx, y + h); arc(p, x + rx, y + h, rx, ry, 0, 0, 1, x, y + h - ry, tol); p.push(x, y + ry); arc(p, x, y + ry, rx, ry, 0, 0, 1, x + rx, y, tol); p.length -= 2; return [{p, closed:true}]; } }
+      return null; }
+    function clipOf(v, m){ const c = url(v); if(!c || c.t!=='clipPath' || c.a.clipPathUnits==='objectBoundingBox') return null; const m0 = mul(m, xform(c.a.transform, iss)), S = c.c.filter(x=>!/^(title|desc|metadata)$/.test(x.t)); if(S.length!==1) return null; let n = S[0], mm = mul(m0, xform(style(n, {}, rules).transform, iss)); if(n.t==='use'){ const t = ids.get((n.a.href || n.a['xlink:href'] || '').slice(1)); if(!t) return null; mm = mul(mm, [1, 0, 0, 1, num(n.a.x, 1, 0), num(n.a.y, 1, 0)]); n = t; mm = mul(mm, xform(n.a.transform, iss)); }
+      const g = geom(n, TOL/sc(mm)); if(!g || g.length!==1) return null; const r = ap(mm, g[0].p), s = convex(r); return s ? {r, s} : null; }
+    function walk(n, m, par, op, clips, dep, stack){ if(dep > LIM.depth) throw err('complex'); const t = n.t; if(/^(defs|symbol|clipPath|mask|linearGradient|radialGradient|pattern|filter|marker|style|title|desc|metadata|script|foreignObject)$/.test(t) && !(t==='symbol' && stack.sym===n)){ if(t==='script' || t==='foreignObject') iss('active'); return; } if(t.indexOf(':') > 0) return;
+      if(Object.keys(n.a).some(k=>/^on/i.test(k))) iss('active'); const s = style(n, par, rules); if(s.display==='none') return; m = mul(m, xform(s.transform, iss)); const oo = s.opacity===undefined ? 1 : num(s.opacity, 1, 1); op *= oo; if(op < 0.02) return;
+      if(s.mask && s.mask!=='none') iss('mask'); if(s.filter && s.filter!=='none') iss('filter'); if(s['mix-blend-mode'] && s['mix-blend-mode']!=='normal') iss('blend');
+      if(s['clip-path'] && s['clip-path']!=='none'){ const c = clipOf(s['clip-path'], m); if(c) clips = clips.concat(c); else iss('clip'); }
+      if(t==='image'){ iss('image'); return; } if(t==='text'){ if(n.txt || n.c.length) iss('text'); return; }
+      if(t==='use'){ const h = n.a.href || n.a['xlink:href'] || ''; if(h[0]!=='#'){ iss('external'); return; } const q = ids.get(h.slice(1)); if(!q || stack.L.includes(q)) return; if(++uses > LIM.use) throw err('complex'); if(q.t==='symbol' && q.a.viewBox) iss('nested'); walk(q, mul(m, [1, 0, 0, 1, num(n.a.x, 1, 0), num(n.a.y, 1, 0)]), s, op, clips, dep + 1, {L:stack.L.concat(q), sym:q}); return; }
+      if(t==='svg' && dep > 0){ iss('nested'); return; } if(/^(svg|g|a|symbol|switch)$/.test(t)){ for(const c of n.c) walk(c, m, s, op, clips, dep + 1, stack); return; }
+      const k = sc(m), g = geom(n, TOL/k); if(!g) return; if(s.visibility==='hidden' || s.visibility==='collapse') return; if(['marker', 'marker-start', 'marker-mid', 'marker-end'].some(q=>s[q] && s[q]!=='none')) iss('marker');
+      if(!g.some(q=>q.line)) push(g.map(q=>ap(m, q.p)), s['fill-rule']==='evenodd' ? 'evenodd' : 'nonzero', color(s.fill===undefined ? 'black' : s.fill, s.color), op*num(s['fill-opacity'], 1, 1), clips);
+      const sk = color(s.stroke, s.color), w = num(s['stroke-width'], ref, 1); if((sk.c || sk.ref || sk.bad) && w > 0){ if(s['stroke-dasharray'] && s['stroke-dasharray']!=='none' && /[1-9]/.test(s['stroke-dasharray'])) iss('dash'); push(stroke(g, w, s['stroke-linejoin'], s['stroke-linecap'], num(s['stroke-miterlimit'], 1, 4), TOL/k).map(r=>ap(m, r)), 'nonzero', sk, op*num(s['stroke-opacity'], 1, 1), clips); } }
+    walk(svg, ID, {}, 1, [], 0, {L:[]});
+    const issues = [...I].map(([code, n])=>({code, n, hard:HARD.includes(code)})); if(!shapes.length && !issues.some(i=>i.hard)) throw err('empty');
+    return {shapes, box, issues, pts}; }
+  return {parse, HARD, LIM};
+}
+globalThis.LGS_make = LGS_make; if(typeof module !== 'undefined') module.exports = {LGS_make};
