@@ -58,6 +58,15 @@ function LGE_make(C){
     return out;
   }
 
+  /* כמה באמת רחב מקום שסומן כצר (רומן, 23/12/2026: "אתה יכול להוסיף פירוט מה הרוחב שלו?"), במ״מ. מכווצים בהדרגה את הקטע הצר עם שני קצותיו:
+     הרוחב הוא הנקודה שבה הוא נקרע. קטע עם קצה אחד בלבד — הרוחב הגדול ביותר שלו */
+  function widthAt(p, q, w){ const r = w*U/2 - 2, X = Math.round(q.at[0]*U), Y = Math.round(q.at[1]*U), far = z => { const b = bounds(z); return Math.hypot(Math.max(b.x0 - X, 0, X - b.x1), Math.max(b.y0 - Y, 0, Y - b.y1)); }, by = L => L.sort((a, b)=>far(a) - far(b))[0];
+    const win = r*24 + mm(4), b = by(bodies(inter(p, [[{x:X - win, y:Y - win}, {x:X + win, y:Y - win}, {x:X + win, y:Y + win}, {x:X - win, y:Y + win}]]))); if(!b) return null;
+    const O = off(off(b, -r, C.JoinType.Round), r + 4, C.JoinType.Round), z = O.length ? by(bodies(diff(b, O)).filter(s=>area(s) > 3*r*r/4)) : b; if(!z) return null;
+    const ends = O.length ? bodies(inter(off(z, 40), O)).length : 0, loc = ends > 1 ? by(bodies(inter(b, off(z, 3*r, C.JoinType.Round)))) : z, n0 = bodies(loc).length, big = L => L.filter(s=>area(s) > 4e4).length;
+    const cut = t => { const e = off(loc, -t/2, C.JoinType.Round); return ends > 1 ? big(bodies(e)) > n0 || !e.length : !e.length; };
+    let lo = 0, hi = w*U + 8; if(!cut(hi)) return null; for(let i=0;i<14;i++){ const t = (lo + hi)/2; if(cut(t)) hi = t; else lo = t; } return Math.max(.01, Math.min(w - .01, Math.round(hi/10)/100)); }
+
   /* ---------- תבנית ---------- */
   function template(T){
     const outline = union([T.outline.map(([x, y])=>({x:mm(x), y:mm(y)}))]), holes = T.holes.map(h=>circle(h[0], h[1], h[2]));
@@ -70,8 +79,8 @@ function LGE_make(C){
   /* ---------- יעד ----------
      regions: [{id, paths(art ints), ral|'base'}] ⇒ V לפי RAL, זרים זה לזה, בתוך D. מחזיר גם מה נחתך בגבול */
   function target(tp, regions, edits){
-    const by = new Map(), order = [], outside = [];
-    for(const g of regions){ if(!g.ral || g.ral === 'base' || g.ral === tp.T.baseRal) continue; if(!by.has(g.ral)){ by.set(g.ral, []); order.push(g.ral); } by.get(g.ral).push(...g.paths);
+    const by = new Map(), order = [], outside = [], bk = [];   /* 'back' (רומן, 23/12/2026: "צריך לחתוך עד שכבת הבסיס הראשונה"): חלק שחתוך דרך כל הפלטות, ורואים בו את הגב */
+    for(const g of regions){ if(g.ral === 'back'){ bk.push(...g.paths); const o = diff(g.paths, tp.A); if(area(o) > EPS_AREA) outside.push({id:g.id, ral:g.ral, area:a2(area(o)), at:center(o)}); continue; } if(!g.ral || g.ral === 'base' || g.ral === tp.T.baseRal) continue; if(!by.has(g.ral)){ by.set(g.ral, []); order.push(g.ral); } by.get(g.ral).push(...g.paths);
       const o = diff(g.paths, tp.A); if(area(o) > EPS_AREA) outside.push({id:g.id, ral:g.ral, area:a2(area(o)), at:center(o)}); }
     const V = {}; let all = [];
     for(const c of order){ const v = diff(inter(union(by.get(c)), tp.D), all); V[c] = v; all = union(all, v); }
@@ -79,9 +88,10 @@ function LGE_make(C){
     let sl = diff(inter(off(off(all, 6), -6), tp.D), all);
     for(const c of order){ if(!sl.length) break; const t = inter(sl, off(V[c], 12)); if(t.length){ V[c] = union(V[c], t); sl = diff(sl, t); } }
     /* שינויים גלויים שאושרו (גשר): השטח עובר לצבע הגשר */
-    for(const e of edits || []){ if(e.t !== 'bridge' || (e.ral !== 'base' && !V[e.ral])) continue; const z = inter(unpack(e.poly), tp.D); for(const c of order) if(c !== e.ral) V[c] = diff(V[c], z); if(e.ral !== 'base') V[e.ral] = union(V[e.ral], z); }
+    let H = diff(inter(union(bk), tp.D), all);
+    for(const e of edits || []){ if(e.t === 'bridge' && H.length) H = diff(H, inter(unpack(e.poly), tp.D)); if(e.t !== 'bridge' || (e.ral !== 'base' && !V[e.ral])) continue; const z = inter(unpack(e.poly), tp.D); for(const c of order) if(c !== e.ral) V[c] = diff(V[c], z); if(e.ral !== 'base') V[e.ral] = union(V[e.ral], z); }
     for(const c of [...order]) if(area(V[c]) <= EPS_AREA){ delete V[c]; order.splice(order.indexOf(c), 1); }
-    return {V, rals:order, outside};
+    return {V, rals:order, outside, H};
   }
 
   /* ---------- הפתרון המצטבר ---------- order: RAL מאחור קדימה, בלי הבסיס */
@@ -240,11 +250,11 @@ function LGE_make(C){
     return {T, back:diff(back, holes), outline:face, holes, mark, D:diff(face, holes), A:diff(off(face, -mm(T.margin || 0)), box)}; }
   const holeIn = (tp, b) => tp.T.holes.some(h=>area(diff([circle(h[0], h[1], h[2] + 2)], [...b, circle(h[0], h[1], h[2] + .1)])) < 2*EPS_AREA);
   /* חלק צף בפלטת צבע שאיש לא רואה (מאחורי החלל השחור של O) — לא נחתך כלל, ולכן גם לא צריך גשר */
-  const solveS = (tp, V, order) => { const M = []; let K = []; for(const c of order){ let m = diff(tp.D, K); for(const b of bodies(off(m, -5))) if(!holeIn(tp, b) && area(inter(b, V[c])) < EPS_AREA) m = diff(m, off(b, 10)); M.push(m); K = union(K, V[c]); } M.push(diff(tp.D, K)); return M; };
+  const solveS = (tp, V, order, H) => { const M = []; let K = H || []; for(const c of order){ let m = diff(tp.D, K); for(const b of bodies(off(m, -5))) if(!holeIn(tp, b) && area(inter(b, V[c])) < EPS_AREA) m = diff(m, off(b, 10)); M.push(m); K = union(K, V[c]); } M.push(diff(tp.D, K)); return M; };
   /* מה העין רואה, מלוחות הפלטות בלבד: החזית קודם, ומה שחתוך בה — מהפלטה הבאה */
-  function verifyS(tp, V, plates, order){ const lab = [...order, 'base'], seen = {}, per = {}, bad = []; let front = [], tot = 0, dev = 0, all = [];
+  function verifyS(tp, V, plates, order, H = []){ const lab = [...order, 'base'], seen = {}, per = {}, bad = []; let front = [], tot = 0, dev = 0, all = [];
     for(let i=plates.length-1;i>=0;i--){ const v = diff(plates[i], front); seen[lab[i]] = seen[lab[i]] ? union(seen[lab[i]], v) : v; front = union(front, plates[i]); }
-    for(const c of order) all = union(all, V[c]); const want = Object.assign({}, V, {base:diff(tp.D, all)}), hole = diff(tp.D, front);
+    for(const c of order) all = union(all, V[c]); const want = Object.assign({}, V, {base:diff(tp.D, union(all, H))}), hole = xor(diff(tp.D, front), H);
     for(const c of lab){ const x = xor(want[c], seen[c] || []); per[c] = a2(area(x)); tot += area(x); for(const b of bodies(x)) if(area(b) > EPS_AREA){ const q = bounds(b); dev = Math.max(dev, Math.min(q.x1 - q.x0, q.y1 - q.y0)/U); bad.push({ral:c, at:center(b), area:a2(area(b)), poly:pack(b)}); } }
     if(area(hole) > EPS_AREA) bad.push({ral:'base', open:true, at:center(hole), area:a2(area(hole))});
     plates.forEach((m, i)=>{ const o = diff(m, tp.D); if(area(o) > EPS_AREA) bad.push({ral:lab[i], outside:true, at:center(o), area:a2(area(o))}); });
@@ -254,15 +264,15 @@ function LGE_make(C){
     for(const r of m) for(let i=0;i<r.length;i++){ const a = r[i], b = r[(i + 1)%r.length]; len += Math.hypot(a.x - b.x, a.y - b.y); }
     return {parts:bs.length, float:fl, narrow:narrow(union(m, tp.mark), prof.minBridgeMm).filter(q=>!fl.some(b=>{ const z = bounds(b); return q.at[0]*U >= z.x0 && q.at[0]*U <= z.x1 && q.at[1]*U >= z.y0 && q.at[1]*U <= z.y1 && q.kind === 'thin-part'; })), loops:m.length, cutMm:len/U, areaMm2:a2(area(m)), pads:tp.T.holes.map(h=>[h[0], h[1]])}; }
   /* הפלטה ה-i תלויה רק בקבוצת הצבעים שמאחוריה — אותו תכנות דינמי, על קבוצות */
-  function searchS(tp, V, rals, prof, o){ const n = rals.length, L = [...rals].sort(), t0 = Date.now(), lim = o.ms || 6000; if(n > 30) throw Object.assign(new Error('colors'), {code:'colors'}); let f = 1, ev = 0, partial = false; for(let i=2;i<=n;i++) f *= i;
-    const cache = new Map(); let level = new Map([[0, {cost:[0, 0, 0, 0, 0, 0], ord:[], K:[]}]]);
+  function searchS(tp, V, rals, prof, o, H = []){ const n = rals.length, L = [...rals].sort(), t0 = Date.now(), lim = o.ms || 6000; if(n > 30) throw Object.assign(new Error('colors'), {code:'colors'}); let f = 1, ev = 0, partial = false; for(let i=2;i<=n;i++) f *= i;
+    const cache = new Map(); let level = new Map([[0, {cost:[0, 0, 0, 0, 0, 0], ord:[], K:H}]]);
     for(let k=1;k<=n;k++){ const next = new Map(); for(const [S, st] of level){ if(!cache.has(S)){ if(o.tick && o.tick(ev, ev/(2**Math.min(n, 12)))) throw Object.assign(new Error('cancelled'), {code:'cancelled'}); const q = measureS(tp, diff(tp.D, st.K), prof); cache.set(S, [q.float.length, q.parts - 1, q.narrow.length, q.loops, q.cutMm, q.areaMm2]); ev++; }
         const cost = addC(st.cost, cache.get(S)); for(let c=0;c<n;c++){ if(S & (1<<c)) continue; const Q = S | (1<<c), ord = [...st.ord, L[c]], e = next.get(Q), d = e ? cmpC(cost, e.cost) : -1; if(d < 0 || (d === 0 && ord.join() < e.ord.join())) next.set(Q, {cost, ord, K:e ? e.K : union(st.K, V[L[c]])}); } }
       if(next.size > 48 && k < n && (Date.now() - t0 > lim*k/n || next.size > 1000)){ partial = true; level = new Map([...next].sort((a, b)=>cmpC(a[1].cost, b[1].cost) || a[0] - b[0]).slice(0, 48)); } else level = next; }
     const r = level.get(2**n - 1); return {order:r.ord, cost:r.cost, exact:!partial, partial, evaluated:ev, orders:f}; }
   /* גשרים לחלקים הצפים: פס דרך מרכז החלק, משני צדדיו, בכיוון שמשנה פחות מהלוגו. הצעה בלבד — הלוגו משתנה רק בלחיצה */
-  function bridgesS(tp, V0, order, prof){ const V = Object.assign({}, V0), out = [], lab = [...order, 'base'], X = mm(tp.T.w + 10), Y = mm(tp.T.h + 10);
-    for(let round=0;round<5;round++){ let any = false; const M = solveS(tp, V, order);
+  function bridgesS(tp, V0, order, prof, H = []){ const V = Object.assign({}, V0), out = [], lab = [...order, 'base'], X = mm(tp.T.w + 10), Y = mm(tp.T.h + 10);
+    for(let round=0;round<5;round++){ let any = false; const M = solveS(tp, V, order, H);
       for(let i=M.length-1;i>=0;i--){ const fl = measureS(tp, M[i], {minBridgeMm:0}).float; if(!fl.length) continue;   /* מהחזית לאחור: גשר בחזית מחבר גם את מה שמאחוריו */
         const K = diff(tp.D, M[i]);
         for(const b of fl.slice(0, 60)){ const q = bounds(b), cx = Math.round((q.x0 + q.x1)/2), cy = Math.round((q.y0 + q.y1)/2), near = off(b, 20); let best = null;
@@ -271,27 +281,27 @@ function LGE_make(C){
           /* תמיד מהצד: הפס אופקי, מימין ומשמאל לחלל (רומן, 22/12/2026: "את החיתוכי לייזר תמיד תעשה מהצד זה הכלל"). מלמעלה רק אם אין שום דרך מהצד */
           for(const band of [[[{x:-X, y:cy - w}, {x:X, y:cy - w}, {x:X, y:cy + w}, {x:-X, y:cy + w}]], [[{x:cx - w, y:-Y}, {x:cx + w, y:-Y}, {x:cx + w, y:Y}, {x:cx - w, y:Y}]]]){ const P = best ? [] : bodies(inter(band, K)).filter(p=>area(inter(p, near)) > 0); if(!P.length) continue; best = {A:P.reduce((s, p)=>s + area(p), 0), P}; }
           if(!best) continue; const poly = union(best.P.flatMap(p=>off(p, 10))); out.push({t:'bridge', ral:lab[i], layer:i + 1, poly:pack(poly), at:center(b), n:best.P.length, areaMm2:+a2(best.A).toFixed(1)}); any = true;
-          for(const c of order) V[c] = diff(V[c], poly); if(lab[i] !== 'base') V[lab[i]] = union(V[lab[i]], inter(poly, tp.D)); } if(any) break; }
+          for(const c of order) V[c] = diff(V[c], poly); H = diff(H, poly); if(lab[i] !== 'base') V[lab[i]] = union(V[lab[i]], inter(poly, tp.D)); } if(any) break; }
       if(!any) break; }
     return out; }
   /* קצה מחודד (סהר, קצה של אות) מצטמצם לאפס בכל לוגו, והוא נחתך ונראה כמו שצויר. קצה = מחובר לגוף בצד אחד בלבד; פס דק ממש, צוואר וגשר בין שני צדדים עדיין מסומנים (22/12/2026, הלוגו של DM: שש אזהרות על קצות הסהר והרץ) */
   const tip = (q, w) => q.kind==='thin' && q.ends===1 && off(q.poly, -w*U*.3).length > 0;
   /* כל חלק פנימי שמוקף בחיתוך (O, D, ם) נופל, ולכן הגשר נוסף תמיד ולבד (רומן, 22/12/2026: "אתה צריך להוסיף קו חיתוך כי זה ברזל וזה נכון לכל לולאה או עיגול") */
   function planS(o){ let r = planS0(o), E = [], sr = r.search; for(let i=0;i<4 && o.profile.autoBridge && r.fix.length;i++){ E = E.concat(r.fix.map(({t, ral, poly})=>({t, ral, poly}))); r = planS0(Object.assign({}, o, {order:r.order, edits:(o.edits || []).concat(E)})); } r.search = sr; r.bridges = E.length; return r; }
-  function planS0(o){ const prof = o.profile, t0 = Date.now(), tp = templateS(o.template, prof), tg = target(tp, o.regions, o.edits), D = [], add = (code, sev, layer, at, x) => D.push(Object.assign({code, sev, layer, at:at ? at.map(v=>+v.toFixed(1)) : null}, x || {})); let order, sr = null;
+  function planS0(o){ const prof = o.profile, t0 = Date.now(), tp = templateS(o.template, prof), tg = target(tp, o.regions, o.edits), H = tg.H, D = [], add = (code, sev, layer, at, x) => D.push(Object.assign({code, sev, layer, at:at ? at.map(v=>+v.toFixed(1)) : null}, x || {})); let order, sr = null;
     const mk = tg.rals.length && tp.mark.length ? (o.markPref || []).find(c=>tg.V[c]) || tg.rals[0] : null; if(mk) tg.V[mk] = union(tg.V[mk], tp.mark);
-    if(o.order){ order = o.order.filter(c=>tg.V[c]); for(const c of tg.rals) if(!order.includes(c)) order.push(c); } else { sr = searchS(tp, tg.V, tg.rals, prof, o); order = sr.order; }
-    const plates = order.length ? solveS(tp, tg.V, order) : [tp.D], chk = verifyS(tp, tg.V, plates, order), ks = plates.map(m=>measureS(tp, m, prof)), N = order.length + 2, st = {z:[0], t:[prof.baseThickMm], total:0};
+    if(o.order){ order = o.order.filter(c=>tg.V[c]); for(const c of tg.rals) if(!order.includes(c)) order.push(c); } else { sr = searchS(tp, tg.V, tg.rals, prof, o, H); order = sr.order; }
+    const plates = order.length ? solveS(tp, tg.V, order, H) : [diff(tp.D, H)], chk = verifyS(tp, tg.V, plates, order, H), ks = plates.map(m=>measureS(tp, m, prof)), N = order.length + 2, st = {z:[0], t:[prof.baseThickMm], total:0};
     for(let i=1;i<N;i++){ st.z.push(+(st.z[i-1] + st.t[i-1]).toFixed(3)); st.t.push(prof.thickMm); } st.total = +(st.z[N-1] + st.t[N-1]).toFixed(3);
     if(!chk.ok) add('mismatch', 'block', 0, chk.bad[0].at, {area:chk.areaMm2}); if(!order.length) add('empty', 'block', 0, null); for(const q of tg.outside) add('outside', 'block', 0, q.at, {area:+q.area.toFixed(1), region:q.id});
-    let all = []; for(const c of order) all = union(all, tg.V[c]); const art = diff(all, off(tp.mark, 20));
-    ks.forEach((k, i)=>{ k.float.slice(0, 40).forEach(b=>add('island', prof.allowDetached ? 'warn' : 'block', i + 1, center(b))); const seen = new Set(); for(const q of k.narrow){ if(tip(q, prof.minBridgeMm)) continue; const key = q.at.map(v=>Math.round(v/3)).join(); if(seen.has(key) || seen.size > 11) continue; seen.add(key); add(q.kind, 'block', i + 1, q.at, {min:prof.minBridgeMm}); } });
-    if(prof.minSlotMm) narrow(art, prof.minSlotMm).filter(q=>!tip(q, prof.minSlotMm)).slice(0, 40).forEach(q=>add('slot', 'block', 0, q.at, {min:prof.minSlotMm}));
+    let all = []; for(const c of order) all = union(all, tg.V[c]); all = union(all, H); const art = diff(all, off(tp.mark, 20));
+    ks.forEach((k, i)=>{ k.float.slice(0, 40).forEach(b=>add('island', prof.allowDetached ? 'warn' : 'block', i + 1, center(b))); const seen = new Set(); for(const q of k.narrow){ if(tip(q, prof.minBridgeMm)) continue; const key = q.at.map(v=>Math.round(v/3)).join(); if(seen.has(key) || seen.size > 11) continue; seen.add(key); add(q.kind, 'block', i + 1, q.at, {min:prof.minBridgeMm, w:widthAt(union(plates[i], tp.mark), q, prof.minBridgeMm)}); } });
+    if(prof.minSlotMm) narrow(art, prof.minSlotMm).filter(q=>!tip(q, prof.minSlotMm)).slice(0, 40).forEach(q=>add('slot', 'block', 0, q.at, {min:prof.minSlotMm, w:widthAt(art, q, prof.minSlotMm)}));
     tp.T.holes.forEach((h, j)=>{ if(area(inter(all, [circle(h[0], h[1], h[2] + 2*(prof.holeMarginMm - .004), 96)])) > 2000) add('hole-edge', 'block', 0, [h[0], h[1]], {hole:j + 1, min:prof.holeMarginMm}); });
     if(!prof.approved) add('profile', 'block', 0, null, {name:prof.id});
-    return {eng:VER, mode:'stencil', order, layers:[...order, 'base'], mark:mk, plates:plates.map(pack), base:pack(tp.back), seen:Object.fromEntries(order.map(c=>[c, pack(tg.V[c])])), ks:ks.map(k=>({parts:k.parts, float:k.float.length, pads:k.pads, narrow:k.narrow.length, loops:k.loops, cutMm:+k.cutMm.toFixed(1), areaMm2:+k.areaMm2.toFixed(1)})),
-      check:{ok:chk.ok, areaMm2:chk.areaMm2, devMm:chk.devMm, perColor:chk.perColor, bad:chk.bad.slice(0, 40)}, diag:D, stack:st, search:sr ? {exact:sr.exact, partial:sr.partial, evaluated:sr.evaluated, orders:sr.orders, why:null} : null, fix:ks.some(k=>k.float.length) ? bridgesS(tp, tg.V, order, prof) : [], ms:Date.now() - t0}; }
-  return {VER, U, mm, a2, union, diff, inter, xor, off, area, bounds, bodies, narrow, nearest, circle, pack, unpack, template, target, solve, composite, verify, measure, search, diagnose, stack, bridges, plan, planS, templateS, place, artFromShapes, inside};
+    return {eng:VER, mode:'stencil', order, layers:[...order, 'base'], mark:mk, plates:plates.map(pack), base:pack(tp.back), seen:Object.assign(Object.fromEntries(order.map(c=>[c, pack(tg.V[c])])), H.length ? {back:pack(H)} : {}), ks:ks.map(k=>({parts:k.parts, float:k.float.length, pads:k.pads, narrow:k.narrow.length, loops:k.loops, cutMm:+k.cutMm.toFixed(1), areaMm2:+k.areaMm2.toFixed(1)})),
+      check:{ok:chk.ok, areaMm2:chk.areaMm2, devMm:chk.devMm, perColor:chk.perColor, bad:chk.bad.slice(0, 40)}, diag:D, stack:st, search:sr ? {exact:sr.exact, partial:sr.partial, evaluated:sr.evaluated, orders:sr.orders, why:null} : null, fix:ks.some(k=>k.float.length) ? bridgesS(tp, tg.V, order, prof, H) : [], ms:Date.now() - t0}; }
+  return {VER, U, mm, a2, union, diff, inter, xor, off, area, bounds, bodies, narrow, nearest, circle, pack, unpack, template, target, solve, composite, verify, measure, search, diagnose, stack, bridges, plan, planS, templateS, place, artFromShapes, inside, widthAt};
 }
 if(typeof module !== 'undefined') module.exports = {LGE_make};
 globalThis.LGE_make = LGE_make;   /* ה-Worker הוא מודול: בלי זה הפונקציה אינה נראית לו */

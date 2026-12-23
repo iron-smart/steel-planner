@@ -14,7 +14,7 @@
 .lge-st figure{margin:0}.lge-st figcaption{font-size:14px;margin-bottom:6px}.lge-src img{display:block;max-width:100%;max-height:22vh;margin:auto;background:#c5ced5;border-radius:6px;padding:8px}
 .lge-2d{touch-action:none;cursor:grab}.lge-2d svg,.lge-em svg{display:block;width:100%;height:auto}.lge-em{opacity:.9}
 .lge .pl{fill:#0e0e10}.lge .hl{fill:#c3ccd3}.lge .wait{opacity:.55}.lge .sel{fill:none;stroke:#00a3ff;stroke-width:3;vector-effect:non-scaling-stroke}
-.lge .mk{fill:none;stroke-width:3;stroke:#ffb020}.lge .mk.block{stroke:#ff4d3d}.lge .fc{fill:none;stroke:#00a3ff;stroke-width:4}
+.lge .mk{fill:none;stroke-width:3;stroke:#ffb020}.lge .mk.block{stroke:#ff4d3d}.lge .mw{font:700 13px var(--font,inherit);fill:#fff;stroke:#0b1f2e;stroke-width:3.5;paint-order:stroke;text-anchor:middle;direction:rtl;pointer-events:none}.lge .fc{fill:none;stroke:#00a3ff;stroke-width:4}
 .lge-3{position:absolute;inset:0;width:100%;height:100%;touch-action:none;cursor:grab}
 .lge-v{display:flex;flex-direction:column;align-items:center;gap:8px;padding:8px 16px;background:var(--surface);border-top:1px solid var(--line)}.lge-v:empty{display:none}
 .lge-seg{display:flex;width:100%;max-width:480px;background:var(--surface-3);border-radius:8px;padding:3px;gap:2px}.lge-seg button{flex:1;min-height:40px;padding:0 4px;border:0;border-radius:6px;background:none;cursor:pointer;font-weight:700;font-size:14px;white-space:nowrap}.lge-seg button[aria-pressed=true]{background:var(--seg-on);color:var(--seg-on-ink);box-shadow:0 1px 3px rgba(10,30,45,.12)}

@@ -1,7 +1,7 @@
 /* מיתוג אישי — Worker (מודול). ביטול = סגירת ה-Worker ופתיחת חדש; כל תשובה נושאת id, והדף זורק תשובה שאינה של הבקשה האחרונה */
 import './svgin.js'; import './raster.js';
 const S = LGS_make(), R = LGR_make(); let E = null;
-async function eng(){ if(E) return E; try{ const [C] = await Promise.all([import('./vendor/clipper2.min.mjs'), import('./engine.js')]); E = globalThis.LGE_make(C); }catch(e){ throw Object.assign(new Error('engine'), {code:'engine'}); } return E; }
+async function eng(){ if(E) return E; try{ const [C] = await Promise.all([import('./vendor/clipper2.min.mjs'), import('./engine.js?v=2')]); E = globalThis.LGE_make(C); }catch(e){ throw Object.assign(new Error('engine'), {code:'engine'}); } return E; }
 const OPS = {
   svg: a => S.parse(a.text), raster: a => R.run(a.img, a.o),
   art: async a => { const e = await eng(), t = e.artFromShapes(a.shapes, {box:a.box || null}); return {w:t.w, h:t.h, regions:t.regions.map(({id, src, paths, a:ar})=>({id, src, paths, a:ar})), dropped:t.dropped}; },
