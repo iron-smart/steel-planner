@@ -67,10 +67,22 @@ const fc = () => S3() && Q && Q.fc || LG_RAL, eff = c => c===fc() ? 'base' : c;
 /* 102.6.1 (רומן, 23/12/2026: "אם אני בוחר את האות בצבע שחור RAL9005 אז הוא מעלים אותה, במקום להבין שצריך לחתוך עד שכבת הבסיס הראשונה"):
    שחור שנבחר לחלק כשגם החזית שחורה = חיתוך דרך כל הפלטות, ורואים את הגב השחור בעומק */
 const part = c => c===LG_RAL && fc()===LG_RAL ? 'back' : eff(c);
+/* 102.6.2 (רומן, 23/12/2026: "תתקן גם את מה שעדיין לא תוקן"): גם שחור שמגיע מתוך הקובץ נחתך עד הגב — אם הוא עומד לבדו על החזית השחורה, ששם הוא פשוט נעלם.
+   שחור שגובל בצבע (קו מתאר, רקע, כיתוב שחור על אדום) נשאר החזית עצמה: הוא כבר נראה, מול הצבע שלידו. הבדיקה: כמה מהגבול של החלק נוגע בצבע */
+const inR = (r, x, y) => { let c = false; for(const z of r.paths) for(let i = 0, n = z.length, j = n - 2; i < n; j = i, i += 2) if((z[i+1] > y)!==(z[j+1] > y) && x < (z[j] - z[i])*(y - z[i+1])/(z[j+1] - z[i+1]) + z[i]) c = !c; return c; };
+function blkCut(){ if(BC.art===Q.art && BC.blk===Q.blk) return BC.set; const set = new Set(), by = new Map(Q.art.regions.map(r=>[r.id, r])), bb = r => { if(!BB.has(r)){ const b = [1/0, 1/0, -1/0, -1/0]; for(const z of r.paths) for(let i=0;i<z.length;i+=2){ b[0] = Math.min(b[0], z[i]); b[1] = Math.min(b[1], z[i+1]); b[2] = Math.max(b[2], z[i]); b[3] = Math.max(b[3], z[i+1]); } BB.set(r, b); } return BB.get(r); }, BB = new Map();
+  const col = Q.cl.flatMap(c=>c.ids).map(id=>by.get(id)).filter(Boolean), e = Math.max(Q.art.w, Q.art.h)*.006;
+  for(const id of Q.blk.ids){ const r = by.get(id); if(!r) continue; let L = 0; for(const z of r.paths) for(let i=0;i<z.length;i+=2){ const j = (i + 2)%z.length; L += Math.hypot(z[j] - z[i], z[j+1] - z[i+1]); }
+    const st = L/240, b = bb(r), near = col.filter(q=>{ const k = bb(q); return k[0] < b[2] + e && k[2] > b[0] - e && k[1] < b[3] + e && k[3] > b[1] - e; }); let n = 0, hit = 0, acc = 0;
+    for(const z of r.paths) for(let i=0;i<z.length;i+=2){ const j = (i + 2)%z.length, dx = z[j] - z[i], dy = z[j+1] - z[i+1], l = Math.hypot(dx, dy); if(!l) continue;
+      while(acc < l){ const x = z[i] + dx*acc/l, y = z[i+1] + dy*acc/l, ux = -dy/l*e, uy = dx/l*e; n++; if(near.some(q=>inR(q, x + ux, y + uy) || inR(q, x - ux, y - uy))) hit++; acc += st; } acc -= l; }
+    if(n && hit < n*.15) set.add(id); }
+  BC = {art:Q.art, blk:Q.blk, set}; return set; }
+let BC = {};
 /* ov: חלק בלוגו שקיבל צבע משלו בלחיצה עליו (רומן, 22/12/2026: "את החצי ירח בצבע אחר"). צבע חדש מוסיף פלטה. pk: החלקים שנבחרו עכשיו, לא נשמר */
 /* 1 כשהחלקים השחורים בלוגו הם פלטה משלהם */
 const bkp = () => Q.blk && eff(Q.bk)!=='base' && !Q.cols.slice(0, Q.n).includes(Q.bk) ? 1 : 0;
-function remap(){ const m = {}; Q.ov = Q.ov || {}; Q.cl.forEach((c, k)=>c.ids.forEach(id=>{ m[id] = part(Q.cols[into(k)]); })); if(Q.blk) Q.blk.ids.forEach(id=>{ m[id] = eff(Q.bk); }); for(const id in Q.ov) if(id in m) m[id] = part(Q.ov[id]); Q.inn.forEach(id=>{ m[id] = 'base'; }); Q.map = m; }
+function remap(){ const m = {}; Q.ov = Q.ov || {}; Q.cl.forEach((c, k)=>c.ids.forEach(id=>{ m[id] = part(Q.cols[into(k)]); })); if(Q.blk){ const cut = part(Q.bk)==='back' ? blkCut() : null; Q.blk.ids.forEach(id=>{ m[id] = cut && cut.has(id) ? 'back' : eff(Q.bk); }); } for(const id in Q.ov) if(id in m) m[id] = part(Q.ov[id]); Q.inn.forEach(id=>{ m[id] = 'base'; }); Q.map = m; }
 const leadRal = () => { const c = Q.cols.slice(0, Q.n).map(eff), v = c[Q.lead]; return v && v!=='base' ? v : c.find(x=>x!=='base'); };
 /* מי בוחר צבע מוביל: הצוות, ואיש מכירות גם במצב "מול לקוח" */
 const rep = () => (!!SESSION && SESSION.kind==='staff') || (typeof SALES_WHO!=='undefined' && !!SALES_WHO);
