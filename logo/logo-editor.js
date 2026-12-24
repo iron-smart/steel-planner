@@ -48,7 +48,7 @@ async function load(f){ const n = Q; const st = {name:f.name.replace(/[\p{C}\uFF
   }catch(e){ if(n===Q) fail(e); } }
 async function fromImage(st, n, bg){ busy('מזהים צבעים וקווי מתאר…'); if(st.pdf){ st.src = await (await pdf()).image(st.pdf.slice(0)); delete st.pdf; st.kind = 'png'; if(n!==Q) return; } const img = await pixels(st.src, st.kind==='svg' ? st.size : null), r = await ask('raster', {img, o:{bg:bg || 'auto'}}); if(n!==Q) return; st.raster = true; st.more = r.more; st.soft = r.soft; st.bg = r.bg; st.bgAsk = !!r.bg && r.bg.kind==='border' && !bg; await adopt(st, r.shapes, r.box, n); }
 async function adopt(st, shapes, box, n){ const art = await ask('art', {shapes, box}); if(n!==Q) return; const map = {}, cols = [...new Set(art.regions.map(r=>r.src))]; cols.forEach(c=>{ const k = nearRal(c); art.regions.forEach(r=>{ if(r.src===c) map[r.id] = k.ral===LG_RAL ? 'base' : k.ral; }); });
-  if(S3()){ Object.assign(Q, {src:st, art, order:null, edits:[], sel:null, res:null}); colors(); hist(true); await calc(); return; }
+  if(S3()){ Object.assign(Q, {src:st, art, order:null, edits:[], sel:null, res:null, mk:false, dd:null, fan:false, stf:false}); colors(); hist(true); await calc(); return; }
   const fw = Math.min(T.safe[2] - T.safe[0], (T.safe[3] - T.safe[1])*art.w/art.h); Object.assign(Q, {src:st, art, map, order:null, edits:[], pos:{x:CX, y:CY, w:Math.floor(fw*10)/10}, sel:null, res:null}); hist(true); await calc(); }
 /* ---------- הצבעים של הפלטה הבודדת (22/12/2026, רומן) ----------
    cl: צבעי הלוגו, מהגדול לקטן; גוונים שמתאימים לאותו RAL הם צבע אחד. n: כמה צבעים רוצים — מי שמעבר ל-n מצטרף לצבע הקרוב מבין הנשארים (1 = הכול בצבע אחד).
@@ -103,9 +103,14 @@ const nm = c => stock(c) ? CNAME[c] : cl_(c);
 const mat = ral => stock(ral) ? lgMat(ral) : RM[ral] || (RM[ral] = (()=>{ const h = hexOf(ral), m = new THREE.MeshStandardMaterial({color:h, roughness:.6, metalness:.05}); m.userData.rgb = [1, 3, 5].map(i=>parseInt(h.slice(i, i + 2), 16)); m.color.convertSRGBToLinear(); return m; })());
 
 /* ---------- חישוב ---------- */
-let deb = 0; function later(){ Q.sx = ''; Q.pd = false; Q.stop = false; Q.res = null; Q.stale = true; clearTimeout(deb); busy('מחשבים פלטות…'); draw2(); deb = setTimeout(()=>calc(), 260); }
+let deb = 0; function later(){ Q.spot = 0; Q.sx = ''; Q.pd = false; Q.stop = false; Q.res = null; Q.stale = true; clearTimeout(deb); busy('מחשבים פלטות…'); draw2(); deb = setTimeout(()=>calc(), 260); }
 async function calc(){ const n = Q, k = JSON.stringify([Q.map, Q.pos, Q.order, Q.edits, Q.prof, Q.lead, Q.fc]); busy('מחשבים פלטות…');
-  try{ const r = await ask('plan', {art:Q.art, map:Q.map, pos:Q.pos, template:S3() ? Object.assign({}, T, {baseRal:fc()}) : T, profile:prof(Q.prof), order:Q.order, edits:Q.edits, markPref:S3() ? [leadRal()].filter(Boolean) : null}); if(n!==Q || k!==JSON.stringify([Q.map, Q.pos, Q.order, Q.edits, Q.prof, Q.lead, Q.fc])) return; Q.res = r; Q.stale = false; Q.err = null; idle(); paint(); save(); }catch(e){ if(n===Q) fail(e); } }
+  try{ const r = await ask('plan', {art:Q.art, map:Q.map, pos:Q.pos, template:S3() ? Object.assign({}, T, {baseRal:fc()}) : T, profile:prof(Q.prof), order:Q.order, edits:Q.edits, markPref:S3() ? [leadRal()].filter(Boolean) : null}); if(n!==Q || k!==JSON.stringify([Q.map, Q.pos, Q.order, Q.edits, Q.prof, Q.lead, Q.fc])) return; Q.res = r; Q.stale = false;
+    if(Q.solo){
+      Q.lastOrder = r.order;
+      if(Q.view==='one') Q.one = Math.min(Q.one, r.order.length ? r.order.length + 1 : 0);
+    }
+    Q.err = null; idle(); paint(); save(); }catch(e){ if(n===Q) fail(e); } }
 const save = () => { if(Q.solo) lgIdb('priv', 'solo', Object.assign({v:3, src:Q.src, art:Q.art, lib:Q.lib || null, dirty:dirty()}, JSON.parse(snap()))); };
 /* שמור (23/12/2026): Q.lib = {id, rev, customer, name, can, k} הלוגו במאגר שעליו עובדים; k = טביעת העיצוב כפי שנשמר. "חזית הכלוב" (fr) היא תצוגה בלבד ואינה שינוי */
 const mark = () => { const o = JSON.parse(snap()); delete o.fr; const t = JSON.stringify([o, Q.src && Q.src.name]); let h = 5381; for(let i=0;i<t.length;i++) h = (h*33 ^ t.charCodeAt(i)) >>> 0; return h.toString(36) + t.length; }, dirty = () => !Q.lib || Q.lib.k!==mark();
@@ -116,11 +121,55 @@ function change(f){ f(); if(Q.solo) remap(); hist(); later(); paint(); }
 
 /* ---------- הממשק ---------- */
 const seg = (name, L, cur) => `<div class="lge-seg" role="group" aria-label="${name}">${L.map(([k, t])=>`<button type="button" data-view="${k}" data-fk="v${k}" aria-pressed="${k===cur}">${t}</button>`).join('')}</div>`;
+/* ארבע זוויות הפלטה חולקות בורר אחד. "על מוצר" נשאר נגיש בלחיצה אחת. */
+const plateViews = [['2d','חזית','logo'], ['in','על הקורה','struct'], ['ex','מפורק','layers'], ['one','פלטה בודדת','fold']];
+function viewBar(){
+  if(!Q.solo) return seg('תצוגה', [['2d','על הקורה'], ['in','מורכב'], ['ex','מפורק'], ['one','פלטה בודדת']], Q.view);
+  const active = plateViews.find(([k])=>k===Q.view);
+  return `<div class="lgs-views" role="group" aria-label="תצוגה">
+    <div class="lgs-modes">
+      <button type="button" id="lgs-mode" data-fk="mode" aria-expanded="false" aria-controls="lgs-options" class="${active ? 'current' : ''}">
+        ${fIco('logo')}תצוגת פלטה${active ? `<span>${active[1]}</span>` : ''}${fIco('down')}
+      </button>
+      <div id="lgs-options" role="group" aria-label="תצוגת פלטה" hidden>
+        ${plateViews.map(([k,t,icon])=>`<button type="button" data-view="${k}" aria-pressed="${Q.view===k}">${fIco(icon)}${t}${Q.view===k ? fIco('check') : ''}</button>`).join('')}
+      </div>
+    </div>
+    <button type="button" data-view="rig" data-fk="vrig" aria-pressed="${!active}">${fIco('product')}על מוצר</button>
+  </div>`;
+}
+function wireModes(){
+  const b = el('lgs-mode'), menu = el('lgs-options');
+  if(!b) return;
+  const items = [...menu.querySelectorAll('button')];
+  const toggle = (open, focus)=>{
+    menu.hidden = !open;
+    b.setAttribute('aria-expanded', String(open));
+    if(focus) (open ? menu.querySelector('[aria-pressed=true]') || items[0] : b).focus({preventScroll:true});
+  };
+  b.onclick = ()=>toggle(menu.hidden, true);
+  b.parentElement.onfocusout = e=>{ if(e.relatedTarget && !b.parentElement.contains(e.relatedTarget)) toggle(false); };
+  b.parentElement.onkeydown = e=>{
+    if(e.key==='Escape' && !menu.hidden){ e.preventDefault(); e.stopPropagation(); toggle(false, true); return; }
+    if(!['ArrowUp','ArrowDown','Home','End'].includes(e.key)) return;
+    e.preventDefault();
+    if(menu.hidden) return toggle(true, true);
+    const i = items.indexOf(D.activeElement), n = items.length;
+    items[e.key==='Home' ? 0 : e.key==='End' ? n - 1 : (i + (e.key==='ArrowUp' ? -1 : 1) + n)%n].focus();
+  };
+}
 function open(key, rec){ const solo = key==='solo', m = solo ? {key, name:'פלטת לוגו בודדת', ref:null} : lgMounts().find(x=>x.key===key); if(!m) return; last = D.activeElement;
-  close(true); use(solo ? SOLO : LG_TPL['ST-LP109']); Q = {key, solo, name:m.name, had:m.ref, prof:solo ? 'solo' : 'demo', view:'2d', one:0, at:rec && rec.at || ''}; const d = D.createElement('div'); d.id = 'lge'; d.className = 'lge'; d.tabIndex = -1; d.setAttribute('role', 'dialog'); d.setAttribute('aria-modal', 'true'); d.setAttribute('aria-labelledby', 'lge-t');
-  d.innerHTML = `<header class="lge-h"><h2 id="lge-t">מיתוג אישי</h2><span id="lge-sub"></span><div id="lge-rp" class="lgs-rp" hidden></div><button type="button" class="lge-i" id="lge-undo" aria-label="ביטול פעולה" title="ביטול פעולה">${fIco('undo')}</button><button type="button" class="lge-i" id="lge-redo" aria-label="ביצוע חוזר" title="ביצוע חוזר">${fIco('redo')}</button><button type="button" class="lge-i" id="lge-x" aria-label="סגירה בלי לשנות את התכנון" title="סגירה">${fIco('x')}</button></header>
+  close(true); use(solo ? SOLO : LG_TPL['ST-LP109']); Q = {key, solo, name:m.name, had:m.ref, prof:solo ? 'solo' : 'demo', view:'2d', one:0, at:rec && rec.at || ''}; const d = D.createElement('div'); d.id = 'lge'; d.className = solo ? 'lge lgs' : 'lge'; d.tabIndex = -1; d.setAttribute('role', 'dialog'); d.setAttribute('aria-modal', 'true'); d.setAttribute('aria-labelledby', 'lge-t');
+  d.innerHTML = `<header class="lge-h"><h2 id="lge-t">${solo ? fIco('logo') : ''}מיתוג אישי</h2><span id="lge-sub"></span><div id="lge-rp" class="lgs-rp" hidden></div><button type="button" class="lge-i" id="lge-undo" aria-label="ביטול פעולה" title="ביטול פעולה">${fIco('undo')}</button><button type="button" class="lge-i" id="lge-redo" aria-label="ביצוע חוזר" title="ביצוע חוזר">${fIco('redo')}</button><button type="button" class="lge-i" id="lge-x" aria-label="סגירה בלי לשנות את התכנון" title="סגירה">${fIco('x')}</button></header>
     <div class="lge-m"><section class="lge-s" aria-label="תצוגה"><div class="lge-st" id="lge-st" ${solo ? '' : 'tabindex="0" '}aria-label="הלוגו על הקורה${solo ? '' : '. חצים מזיזים במילימטר, עם Shift בעשרה'}"></div><div class="lge-v" id="lge-v"></div><div class="lge-b" id="lge-b" role="status" aria-live="polite" hidden></div></section><section class="lge-p" id="lge-p" aria-label="הגדרות הלוגו"></section></div><footer class="lge-f" id="lge-f"></footer><input type="file" id="lge-file" accept=".svg,.png,.jpg,.jpeg,.pdf" hidden>`;
   D.body.appendChild(d); D.documentElement.classList.add('lge-on'); el('lge-x').onclick = ()=>close(); el('lge-undo').onclick = ()=>step(-1); el('lge-redo').onclick = ()=>step(1); const fi = el('lge-file'); fi.onchange = ()=>{ const f = fi.files[0]; fi.value = ''; if(f) load(f); };
+  if(solo) d.addEventListener('pointerdown', e=>{
+    const list = el('lgs-options');
+    if(list && !list.hidden && !e.target.closest('.lgs-modes')){
+      list.hidden = true;
+      el('lgs-mode').setAttribute('aria-expanded', 'false');
+    }
+  });
   d.addEventListener('keydown', keys); d.addEventListener('dragover', e=>{ e.preventDefault(); }); d.addEventListener('drop', e=>{ e.preventDefault(); const f = e.dataTransfer && e.dataTransfer.files[0]; if(f) load(f); }); drag(); paint(); el('lge-x').focus(); if(solo) start(rec); else if(m.ref) reopen(m.ref.id); }
 /* מקום פנוי לטיוטה שלא נשמרה (עד חמש; כשהכול מלא — על האחרונה) */
 async function slot(){ for(const k of LG_DRAFTS.slice(1)){ const p = await lgIdb('priv', k); if(!p || !p.art) return k; } return LG_DRAFTS[LG_DRAFTS.length - 1]; }
@@ -155,7 +204,10 @@ const opts = v => `<option value="base"${v==='base' ? ' selected' : ''}>שחור
 const fanBox = v => `<div class="lgs-fan"><input type="search" inputmode="numeric" maxlength="4" placeholder="מספר RAL" aria-label="חיפוש לפי מספר RAL" data-rs data-fk="rs"><div class="lgs-fl">${Object.keys(FAM).map(f=>`<div><b>${FAM[f]}</b><span>${[...RAL.keys()].filter(c=>c[0]===f).map(c=>`<button type="button" data-ral="${c}" style="--c:${hexOf(c)}" aria-label="RAL ${c}" aria-pressed="${c===v}"><i></i>${c}</button>`).join('')}</span></div>`).join('')}<p class="lge-n" hidden>אין מספר כזה במניפה.</p></div></div>`;
 const sws = (v, L) => `<div class="lgs-sw">${L.map(c=>`<button type="button" data-pc="${c}" style="--c:${hexOf(c)}" title="${esc(cl_(c))}" aria-label="${esc(cl_(c))}" aria-pressed="${c===v}"></button>`).join('')}</div>`;
 const pal = (k, v) => `<div class="lgs-pal" data-pal="${k}">${sws(v, k==='ld' ? leads() : COLORS.map(c=>c[0]))}${k==='ld' ? '' : `<button type="button" class="lge-t" data-fan data-fk="fan" aria-expanded="${!!Q.fan}">${Q.fan ? 'סגירת המניפה' : 'כל מניפת RAL'}</button>${Q.fan ? fanBox(v) : ''}`}${String(k)[0]==='o' ? `<button type="button" class="lge-t" data-ox="${k.slice(1)}">חזרה לצבע של הלוגו</button>` : ''}</div>`;
-const crow = (k, t, v, dot) => { const on = Q.dd===String(k); return `<li><div class="lgs-r"><span class="lgs-t">${dot ? `<i class="o" style="--c:${dot}" title="הצבע בקובץ"></i>` : ''}${t}</span><button type="button" class="lgs-dd" data-dd="${k}" data-fk="dd${k}" aria-expanded="${on}" aria-label="${t}: ${esc(cl_(v))}"><i style="--c:${hexOf(v)}"></i><span>${esc(cl_(v))}</span></button></div>${on ? pal(k, v) : ''}</li>`; };
+const colorName = v => `<i style="--c:${hexOf(v)}"></i><span>${stock(v) ? esc(nm(v)) : ''}</span><bdi dir="ltr">RAL ${esc(v)}</bdi>`;
+const colorButton = (k, t, v) => `<button type="button" class="lgs-dd" data-dd="${k}" data-fk="dd${k}" aria-expanded="${Q.dd===String(k)}" aria-label="${t}: ${esc(cl_(v))}">${colorName(v)}</button>`;
+const crow = (k, t, v, dot) => `<li><div class="lgs-r"><span class="lgs-t">${dot ? `<i class="o" style="--c:${dot}" title="הצבע בקובץ"></i>` : ''}${t}</span>${colorButton(k,t,v)}</div>${Q.dd===String(k) ? pal(k, v) : ''}</li>`;
+
 const leads = () => [...new Set(Q.cols.slice(0, Q.n).map(eff).filter(c=>c!=='base'))], real = c => c==='base' ? fc() : c;
 function paint(keep){ if(!Q || !el('lge')) return; const p = el('lge-p'), top = p.scrollTop, fk = D.activeElement && D.activeElement.dataset ? D.activeElement.dataset.fk : null; sub(); el('lge-undo').disabled = HI <= 0 || !Q.art; el('lge-redo').disabled = HI >= H.length - 1 || !Q.art; let h = '';
   if(Q.solo) h = soloPanel();
@@ -168,50 +220,181 @@ function paint(keep){ if(!Q || !el('lge')) return; const p = el('lge-p'), top = 
         + (r.order.length > 1 ? `<p class="lge-n">${auto ? (r.search && r.search.partial ? 'נבדק חלק מהסדרים בלבד. זה סדר מתאים, לא בהכרח הטוב ביותר.' : `הסדר חושב לפי חיבור הפלטות ואורך החיתוך${r.search && r.search.why ? ` (הכריע: ${esc(r.search.why)})` : ''}.`) : 'סדר ידני.'}</p>${auto ? '' : '<button type="button" class="lge-t" data-a="auto">חזרה לסדר המומלץ</button>'}` : '');
       h += diag(r); if(staff()) h += `<details class="lge-c" ${Q.stf ? 'open' : ''} data-stf><summary>לצוות: בדיקת חיתוך ו-DXF</summary><label>פרופיל<select data-prof data-fk="prof">${Object.entries(PROF).filter(([k])=>(k==='solo')===S3()).map(([k, q])=>`<option value="${k}"${k===Q.prof ? ' selected' : ''}>${esc(q.name)}</option>`).join('')}</select></label><p class="lge-n">${S3() ? 'המתאר, החורים והעובי נמדדו מהפלטות הקיימות ב-Fusion. מידות המינימום הן הנחה.' : 'חומר, עובי, מידות מינימום ושיטת החיבור הם נתוני הדגמה.'} הקבצים מסומנים DRAFT ואינם מיועדים לחיתוך.</p><table class="lge-tb"><tr><th>פלטה</th><th>חלקים</th><th>חיתוך (מ׳)</th><th>שטח (סמ״ר)</th></tr>${r.ks.map((k, i)=>`<tr><td>${i + 2} · ${r.order[i] || 'חזית'}</td><td>${k.parts}</td><td>${(k.cutMm/1000).toFixed(2)}</td><td>${(k.areaMm2/100).toFixed(0)}</td></tr>`).join('')}</table><p class="lge-n">סטייה מהלוגו: ${r.check.areaMm2} ממ״ר. עובי כולל: ${r.stack.total} מ״מ.</p><button type="button" class="lge-w" data-a="dxf">הורדת קובצי בדיקה</button>${window.LOGO_ADMIN===true ? '<button type="button" class="lge-w" data-a="admin">תעריפים והגדרות</button>' : ''}<p class="lge-n" id="lge-dx"></p></details>`; } } }
   p.innerHTML = h; if(!keep) p.scrollTop = top; wire(p); 
-  el('lge-v').innerHTML = Q.art ? seg('תצוגה', [['2d', S3() ? 'חזית' : 'על הקורה'], ['in', S3() ? 'על הקורה' : 'מורכב'], ['ex', 'מפורק'], ['one', 'פלטה בודדת'], ...(S3() ? [['rig', 'על מוצר']] : [])], RIGS[Q.view] && S3() ? 'rig' : Q.view) + (S3() && RIGS[Q.view] ? `<div class="lge-ones" role="group" aria-label="על איזה מוצר">${[['gl', 'כלוב Gladiator'], ['pu', 'שני פולי']].map(([k, t])=>`<button type="button" data-rig="${k}" data-fk="r${k}" aria-pressed="${k===Q.view}">${t}</button>`).join('')}<span class="lgs-sep"></span>${Object.keys(ANG).map(a=>`<button type="button" data-ang="${a}" data-fk="a${a}" aria-pressed="${a===(V && V.fit ? V.an : Q.an || 's')}">${ANG[a][0]}</button>`).join('')}</div>` : '') + (Q.view==='one' && Q.res ? `<div class="lge-ones" role="group" aria-label="בחירת פלטה">${['base', ...Q.res.order, ...(S3() && Q.res.order.length ? [fc()] : [])].map((c, i)=>`<button type="button" data-one="${i}" data-fk="o${i}" aria-pressed="${i===Q.one}" aria-label="פלטה ${i + 1}: ${esc(cl_(c==='base' ? LG_RAL : c))}"><i style="--c:${hexOf(c)}"></i>${i + 1}</button>`).join('')}</div>` : '') : '';
-  el('lge-v').querySelectorAll('[data-view]').forEach(b=>b.onclick = ()=>{ if(S3() && b.dataset.view==='one' && Q.view!=='one' && Q.res) Q.one = Q.res.order.length + (Q.res.order.length ? 1 : 0); Q.view = b.dataset.view==='rig' ? Q.rg || 'gl' : b.dataset.view; Q.fan = false; Q.dd = null; Q.pk = []; paint(); }); el('lge-v').querySelectorAll('[data-ang]').forEach(b=>b.onclick = ()=>{ if(!V) return; aim(b.dataset.ang); frame(); }); el('lge-v').querySelectorAll('[data-rig]').forEach(b=>b.onclick = ()=>{ Q.view = Q.rg = b.dataset.rig; Q.fan = false; Q.dd = null; paint(); }); el('lge-v').querySelectorAll('[data-one]').forEach(b=>b.onclick = ()=>{ Q.one = +b.dataset.one; paint(); }); foot(); show();
+  el('lge-v').innerHTML = Q.art ? viewBar() + (S3() && RIGS[Q.view] ? `<div class="lge-ones" role="group" aria-label="על איזה מוצר">${[['gl', 'כלוב Gladiator'], ['pu', 'שני פולי']].map(([k, t])=>`<button type="button" data-rig="${k}" data-fk="r${k}" aria-pressed="${k===Q.view}">${t}</button>`).join('')}<span class="lgs-sep"></span>${Object.keys(ANG).map(a=>`<button type="button" data-ang="${a}" data-fk="a${a}" aria-pressed="${a===(V && V.fit ? V.an : Q.an || 's')}">${ANG[a][0]}</button>`).join('')}</div>` : '') + (Q.view==='one' && Q.res ? `<div class="lge-ones" role="group" aria-label="בחירת פלטה">${['base', ...Q.res.order, ...(S3() && Q.res.order.length ? [fc()] : [])].map((c, i)=>`<button type="button" data-one="${i}" data-fk="o${i}" aria-pressed="${i===Q.one}" aria-label="פלטה ${i + 1}: ${esc(cl_(c==='base' ? LG_RAL : c))}"><i style="--c:${hexOf(c)}"></i>${i + 1}</button>`).join('')}</div>` : '') : '';
+  wireModes();
+  el('lge-v').querySelectorAll('[data-view]').forEach(b=>b.onclick = ()=>{ if(S3() && b.dataset.view==='one' && Q.view!=='one' && Q.res) Q.one = Q.res.order.length + (Q.res.order.length ? 1 : 0); if(Q.solo && b.dataset.view!=='2d') Q.mk = false; Q.view = b.dataset.view==='rig' ? Q.rg || 'gl' : b.dataset.view; Q.fan = false; Q.dd = null; Q.pk = []; paint(); if(Q.solo && b.dataset.view!=='rig') el('lgs-mode').focus({preventScroll:true}); }); el('lge-v').querySelectorAll('[data-ang]').forEach(b=>b.onclick = ()=>{ if(!V) return; aim(b.dataset.ang); frame(); }); el('lge-v').querySelectorAll('[data-rig]').forEach(b=>b.onclick = ()=>{ Q.view = Q.rg = b.dataset.rig; Q.fan = false; Q.dd = null; paint(); }); el('lge-v').querySelectorAll('[data-one]').forEach(b=>b.onclick = ()=>{ Q.one = +b.dataset.one; paint(); }); foot(); show();
   /* הציור מחליף אלמנטים: המיקוד חוזר לאותו פקד, ואם נעלם — לחלון עצמו, אחרת Esc ו-Tab מפסיקים לעבוד */
   if(!el('lge').contains(D.activeElement)){ const f = fk && el('lge').querySelector(`[data-fk="${fk}"]`); (f && !f.disabled ? f : el('lge')).focus({preventScroll:true}); } }
-/* הפלטה הבודדת: פאנל קצר (22/12/2026, רומן: "נקי ומינימליסטי ומובן כמה שרק אפשר"). לוגו, צבעים, גודל, ומה שדורש פעולה. כל השאר ב"עוד אפשרויות" */
 const fit = () => { const w = Math.min(T.safe[2] - T.safe[0], (T.safe[3] - T.safe[1])*Q.art.w/Q.art.h); return {x:CX, y:CY, w:Math.floor(w*10)/10}; };
-function soloPanel(){ const s = Q.src, r = Q.res; let h = '';
-  if(!Q.art) return `<div class="lge-c drop"><b>העלאת לוגו</b><p class="lge-n">SVG, PDF, PNG או JPG</p><button type="button" class="lge-w pri" data-a="pick">בחירת קובץ</button></div>`;
-  const N = Q.cl.length, F = Math.round(fit().w), dg = r ? diag(r) : '', C = {}; if(r) r.diag.forEach(d=>{ C[d.code] = (C[d.code] || 0) + 1; }); const thin = ['neck', 'thin', 'thin-part', 'slot'].reduce((n, k)=>n + (C[k] || 0), 0), out = C.outside || C['hole-edge'];
-  h += `<div class="lgs-f"><img alt="" src="${esc(s.src)}"><b class="lge-fn" dir="auto">${esc(s.name.replace(/\.[a-z0-9]+$/i, ''))}</b><button type="button" class="lge-t" data-a="pick">החלפה</button><button type="button" class="lge-t" data-a="new">${Q.lib ? 'לוגו חדש' : 'מחיקה'}</button></div>`
+/* מיתוג אישי (24/12/2026) — הרוחב והצבעים נשארים זמינים גם כשהצוות בודק את סדר הפלטות. */
+function soloPanel(){
+  if(!Q.art) return `<div class="lge-c drop">${fIco('logo')}<b>העלאת לוגו</b><p class="lge-n">גררו לכאן קובץ או בחרו מהמכשיר</p><button type="button" class="lge-w pri" data-a="pick">בחירת קובץ</button><p class="lge-n">SVG, PDF, PNG או JPG עד <bdi dir="ltr">12 MB</bdi></p></div>`;
+  const s = Q.src, r = Q.res, N = Q.cl.length, F = Math.round(fit().w);
+  const source = s.name.replace(/\.[a-z0-9]+$/i, '');
+  let h = `<div class="lgs-f"><img alt="" src="${esc(s.src)}"><b class="lge-fn" title="${esc(s.name)}"><bdi>${esc(source)}</bdi></b>
+    <button type="button" class="lge-t" data-a="pick">החלפה</button>
+    <button type="button" class="lge-t" data-a="new">${Q.lib ? 'לוגו חדש' : 'מחיקה'}</button></div>`
     + (s.more ? `<p class="lge-n w">זוהו ${s.more} צבעים, ונשארו 12 הגדולים.</p>` : '') + (s.pages > 1 ? `<p class="lge-n w">בקובץ ${s.pages} עמודים. נלקח הראשון.</p>` : '') + (s.soft ? '<p class="lge-n w">אין בתמונה משטחי צבע ברורים. כדאי לבדוק את הצבעים.</p>' : '') + (s.ign && s.ign.includes('external') ? '<p class="lge-n w">חלק מהקובץ מפנה לקובץ אחר ולא נטען.</p>' : '');
-  const sg = (t, k, L, cur, un) => `<div class="lgs-h"><h3>${t}</h3><div class="lge-seg" role="group" aria-label="${t}">${L.map(v=>`<button type="button" data-${k}="${v}" data-fk="${k}${v}" aria-pressed="${v===cur}" aria-label="${v} ${un}">${v}</button>`).join('')}</div></div>`;
-  const ovc = [...new Set(Object.values(Q.ov))], tot = new Set(Object.values(Q.map).filter(c=>c!=='base' && c!=='back')).size + 1, bp = bkp(), cur = ovc.length ? tot : Q.n + 1 + bp;
+  const ovc = [...new Set(Object.values(Q.ov))];
+  const tot = new Set(Object.values(Q.map).filter(c=>c!=='base' && c!=='back')).size + 1, bp = bkp(), cur = ovc.length ? tot : Q.n + 1 + bp;
   if(Q.pk.length) h += `<div class="lge-c lgs-pk"><div class="lgs-h"><b>${cnt(Q.pk.length, 'צבע לחלק שנבחר', 'חלקים נבחרו')}</b><button type="button" class="lge-t" data-px>ביטול</button></div>${pal('pk', Q.pk.length===1 ? real(Q.map[Q.pk[0]]) : '')}</div>`;
-  /* 'fr', צבע המוצר: כמו ב-BUILD, נצבעים העמודים בלבד; הקורות, קורת הלוגו ומכסי הפולי תמיד שחורים. אינו חלק מהפלטה ולכן אין חישוב */
-  h += sg('כמה צבעים', 'n', [...new Set([...Array(N)].map((_, i)=>i + 2 + bp).concat(cur))].sort((a, b)=>a - b), cur, 'צבעים, כולל הפלטה הקדמית') + `<ul class="lgs-g">${Q.cl.slice(0, Q.n).map((c, i)=>crow(i, 'צבע ' + (i + 1), real(Q.cols[i]), Q.n > 1 || N===1 ? c.src : '')).join('')}${Q.blk ? crow('bk', 'שחור', real(Q.bk), Q.blk.src) : ''}${ovc.map(c=>crow('o' + c, 'חלק נפרד', c)).join('')}${crow('fc', 'חזית', fc())}${rep() && leads().length > 1 ? crow('ld', 'לוגו IRON', leadRal()) : ''}${RIGS[Q.view] ? crow('fr', Q.view==='gl' ? 'כלוב' : 'פולי', Q.fr || LG_RAL) : ''}</ul>${Q.view==='2d' && !Q.pk.length ? '<p class="lge-n">לחיצה על חלק בלוגו, או גרירה סביב כמה חלקים, נותנת להם צבע משלהם.</p>' : ''}`;
-  /* הגב השחור קבוע (רומן, 22/12/2026: "אין דבר כזה בלי גב שחור"), ולכן מספר השכבות נגזר ממספר הצבעים */
-  if(r && r.order.length) h += `<h3>שכבות<output>${r.order.length + 2}</output></h3><p class="lge-n lgs-y">מהגב לחזית: ${[LG_RAL, ...r.order, fc()].map(c=>esc(nm(c))).join(', ')}</p>`;
-  h += `<h3>גודל<output id="lgs-w">${Math.round(Q.pos.w)} מ״מ</output></h3><input type="range" min="${Math.min(60, F)}" max="${F}" step="1" value="${Math.round(Q.pos.w)}" data-range data-fk="rg" aria-label="רוחב הלוגו במ״מ">`;
+  if(rep()) h += layerPanel(r, ovc);
+  else {
+    const counts = [...new Set([...Array(N)].map((_, i)=>i + 2 + bp).concat(cur))].sort((a, b)=>a - b);
+    h += `<div class="lgs-h"><h3>${counts.length > 1 ? 'מספר צבעים' : 'צבעים'}</h3>${counts.length > 1 ? `<div class="lge-seg" role="group" aria-label="מספר צבעים כולל החזית">${counts.map(v=>`<button type="button" data-n="${v}" data-fk="n${v}" aria-pressed="${v===cur}" aria-label="${v} צבעים, כולל הפלטה הקדמית">${v}</button>`).join('')}</div>` : ''}</div>`;
+    h += `<ul class="lgs-g">${Q.cl.slice(0, Q.n).map((c, i)=>crow(i, Q.n===1 ? 'לוגו' : 'צבע ' + (i + 1), real(Q.cols[i]), Q.n > 1 ? c.src : '')).join('')}${Q.blk ? crow('bk', 'שחור', real(Q.bk), Q.blk.src) : ''}${ovc.map(c=>crow('o' + c, 'חלק נפרד', c)).join('')}${crow('fc', 'חזית', fc())}${RIGS[Q.view] ? crow('fr', Q.view==='gl' ? 'כלוב' : 'פולי', Q.fr || LG_RAL) : ''}</ul>`;
+  }
+  const limits = `min="${Math.min(60, F)}" max="${F}" step="1" value="${Math.round(Q.pos.w)}"`;
+  h += `<div class="lgs-size"><label for="lgs-w">רוחב הלוגו</label><div><input type="number" inputmode="numeric" id="lgs-w" dir="ltr" data-fk="width" ${limits} aria-label="רוחב הלוגו במ״מ"><span>מ״מ</span></div>
+    <input type="range" ${limits} data-range data-fk="rg" aria-label="רוחב הלוגו במ״מ"></div>`;
   if(!r && Q.stop) h += '<div class="lge-c warn"><b>החישוב בוטל</b><button type="button" class="lge-w" data-a="recalc">חישוב מחדש</button></div>';
-  if(r){ const L = [];
-    if(!r.order.length) L.push('<div class="lge-c warn"><b>כל הלוגו בצבע של הפלטה הקדמית, ולכן הוא לא ייראה</b><p>בחרו צבע לפחות לחלק אחד.</p></div>');
-    if(r.fix.length) L.push('<div class="lge-c warn"><b>יש חלק פנימי בלי חיבור, והוא ייפול אחרי החיתוך</b></div>');
-    if(out || thin) L.push(`<div class="lge-c warn"><b>${out ? 'הלוגו קרוב מדי לניט' : thinTxt(r, thin)}</b><button type="button" class="lge-w" data-a="marks" aria-pressed="${!!Q.mk}">${Q.mk ? 'הסתרת הסימון' : 'הצגה על הפלטה'}</button></div>`);
-    if(!r.check.ok) L.push(`<div class="lge-c warn"><b>${esc(DG.mismatch)}</b></div>`);
-    h += L.length ? L.join('') : `<p class="lgs-ok">${fIco('check')}לא נמצאו בעיות בצורה</p>`; }
-  if(r && staff()) h += `<details class="lgs-m" ${Q.stf ? 'open' : ''} data-stf><summary>לצוות: פלטות וקובצי חיתוך</summary><p class="lge-n">${r.order.length + 2} פלטות, ${r.stack.total} מ״מ יחד. מהגב לחזית:</p><ol class="lge-o"><li><i style="--c:#0e0e10"></i><span>1 · שחור, גב</span></li>${r.order.map((c, i)=>`<li><i style="--c:${hexOf(c)}"></i><span>${i + 2} · ${esc(cl_(c))}</span><button type="button" class="lge-i" data-mv="${i}:-1" data-fk="u${i}" ${i ? '' : 'disabled'} aria-label="${esc(cl_(c))}: פלטה אחת אחורה">▲</button><button type="button" class="lge-i" data-mv="${i}:1" data-fk="d${i}" ${i < r.order.length - 1 ? '' : 'disabled'} aria-label="${esc(cl_(c))}: פלטה אחת קדימה">▼</button></li>`).join('')}<li><i style="--c:${hexOf(fc())}"></i><span>${r.order.length + 2} · ${esc(nm(fc()))}, חזית חתוכה</span></li></ol>${Q.order ? '<button type="button" class="lge-t" data-a="auto">חזרה לסדר המומלץ</button>' : ''}${dg}<table class="lge-tb"><tr><th>פלטה</th><th>חלקים</th><th>חיתוך (מ׳)</th><th>שטח (סמ״ר)</th></tr>${r.ks.map((k, i)=>`<tr><td>${i + 2}</td><td>${k.parts}</td><td>${(k.cutMm/1000).toFixed(2)}</td><td>${(k.areaMm2/100).toFixed(0)}</td></tr>`).join('')}</table>${s.raster ? `<p class="lge-n w">${rasTxt()}</p>` : ''}<button type="button" class="lge-w" data-a="dxf">הורדת קובצי בדיקה</button><p class="lge-n">קובצי הבדיקה מסומנים DRAFT ואינם מיועדים לחיתוך.</p><p class="lge-n" id="lge-dx"></p></details>`;
-  return h; }
-/* ממצאים: מה דורש תיקון קודם, עם מקום ועם פעולה. מה שתלוי בהכרעה שלנו — בשורה אחת, לא כתקלה של הלקוח */
-function diag(r){ const by = new Map(); r.diag.filter(d=>!SOFT.has(d.code) && (staff() || d.sev==='block' || d.code==='hole-in-art')).forEach(d=>{ const k = d.code + d.layer; if(!by.has(k)) by.set(k, {d, n:0, at:[]}); const q = by.get(k); q.n++; if(d.at){ if(d.w) d.at.w = d.w; q.at.push(d.at); } }); const L = [...by.values()].sort((a, b)=>(a.d.sev==='block' ? 0 : 1) - (b.d.sev==='block' ? 0 : 1)); Q.marks = L.flatMap(q=>q.at.map(a=>[a, q.d.sev]));
+  if(r){
+    h += soloCheck(r);
+    if(staff()) h += cutPanel(r);
+    else if(!rep() && r.order.length) h += `<div class="lgs-layers"><h3>שכבות<output>${r.order.length + 2}</output></h3><p class="lge-n lgs-y">מהגב לחזית: ${[LG_RAL, ...r.order, fc()].map(c=>esc(nm(c))).join(', ')}</p></div>`;
+  }
+  return h;
+}
+
+/* מקבצים כל ממצא פעם אחת. הסימון נשען על נקודות הבדיקה המקוריות, כולל הרוחב שנמדד. */
+function soloCheck(r){
+  const groups = findings(r), issues = [], thin = r.diag.filter(d=>THIN.includes(d.code));
+  const layers = [...new Set(thin.map(d=>d.layer).filter(k=>k>0).map(k=>k + 1))];
+  if(!r.order.length) issues.push('הלוגו והחזית באותו צבע. בחרו צבע אחר ללוגו.');
+  if(r.fix.length) issues.push('יש חלק פנימי בלי חיבור, והוא ייפול אחרי החיתוך');
+  if(!r.check.ok) issues.push(DG.mismatch);
+  if(thin.length) issues.push(thinTxt(r, thin.length));
+  for(const {d, n} of groups){
+    if(THIN.includes(d.code) || (d.code==='island' && r.fix.length) || (d.code==='mismatch' && !r.check.ok) || (d.code==='empty' && !r.order.length)) continue;
+    issues.push((DG[d.code] || d.code) + (d.layer>0 ? ` בפלטה ${d.layer + 1}` : '') + (d.parts ? ` (${d.parts} חלקים)` : n > 1 ? ` (${n} מקומות)` : ''));
+  }
+  if(!issues.length) return `<p class="lgs-ok">${fIco('check')}לא נמצאו בעיות בצורה</p>`;
+  const marked = !!Q.mk && Q.view==='2d', single = thin.length===1 && issues.length===1;
+  const title = single ? DG[thin[0].code] : 'בדיקת חיתוך';
+  const where = layers.length===1 && issues.length===1 ? ' בפלטה ' + layers[0] : '';
+  const count = Q.marks.length;
+  return `<div class="lge-c warn lgs-alert">
+    <div>${fIco('warn')}<strong>${esc(title)}${where}</strong>
+      ${count ? `<button type="button" class="lge-t" data-a="marks" data-fk="marks" aria-pressed="${marked}">${fIco('target')}${marked ? 'הסתרת הסימון' : 'הצגה על הפלטה'}</button>` : ''}</div>
+    ${issues.map(t=>`<b>${esc(t)}</b>`).join('')}
+    ${marked && count > 1 ? `<div class="lgs-spots"><span aria-live="polite">אזור ${Q.spot + 1} מתוך ${count}</span><button class="lge-t" type="button" data-fk="spot" data-a="spot">לאזור הבא</button></div>` : ''}</div>`;
+}
+
+/* צבעי הלוגו והחזית נספרים פעם אחת. הגב הקבוע מוסיף שכבה.
+   בחירת כמות עוברת דרך אותו מנגנון מיזוג צבעים כמו בעורך הרגיל. */
+function layerOptions(order){
+  const selected = order.length + 1, choices = new Map(), colors = new Set();
+  if(Q.blk && eff(Q.bk)!=='base') colors.add(Q.bk);
+  Q.cl.forEach((_, i)=>{
+    const c = part(Q.cols[i]);
+    if(c!=='base' && c!=='back') colors.add(c);
+    if(colors.size && !choices.has(colors.size + 1)) choices.set(colors.size + 1, i + 1);
+  });
+  choices.set(selected, Q.n);
+  const caption = n => cnt(n,'צבע אחד','צבעים');
+  const heading = `<h3>${fIco('layers')}צבעים ושכבות</h3>`;
+  if(choices.size===1) return `<div class="lgs-h">${heading}<span class="lge-n">${caption(selected)} · ${selected+1} שכבות</span></div>`;
+  return `<div class="lgs-choices">${heading}
+    <div class="lge-seg" role="group" aria-label="מספר צבעים כולל החזית ומספר שכבות כולל הגב">
+    ${[...choices.keys()].sort((a,b)=>a-b).map(n=>`<button type="button" data-n="${n}" data-groups="${choices.get(n)}" data-fk="n${n}" aria-pressed="${n===selected}"><b>${caption(n)}</b><small>${n+1} שכבות</small></button>`).join('')}</div></div>`;
+}
+
+/* הסדר נקבע לפי הפלטות שחושבו. מקורות צבע שאוחדו נשארים זמינים לעריכה גם כשאין להם פלטה משלהם. */
+function layerPanel(r, overrides){
+  const active = [...new Set(Object.values(Q.map).filter(c=>c!=='base' && c!=='back'))];
+  const previous = Q.order || Q.lastOrder || [];
+  const order = r ? r.order : [...previous.filter(c=>active.includes(c)), ...active.filter(c=>!previous.includes(c))];
+  const inputs = Q.cl.slice(0,Q.n).map((c,i)=>({k:i, c:real(Q.cols[i]), label:'צבע '+(i+1), src:c.src}));
+  if(Q.blk) inputs.push({k:'bk', c:real(Q.bk), label:'שחור', src:Q.blk.src});
+  overrides.forEach(c=>inputs.push({k:'o'+c, c, label:'חלק נפרד'}));
+  const move = (c, j, d, label)=>`<button type="button" class="lge-i" data-mv="${j}:${d}" data-fk="${d===1 ? 'd' : 'u'}${j}" ${!r || j+d<0 || j+d>=order.length ? 'disabled' : ''} aria-label="${esc(cl_(c))}, ${label}" title="${label}">${fIco('down')}</button>`;
+  const rows = [LG_RAL, ...order, fc()].map((c,i)=>{
+    const front = i===order.length+1, middle = i && !front, name = !i ? 'גב' : front ? 'חזית' : 'לוגו';
+    const index = middle ? inputs.findIndex(x=>x.c===c) : -1;
+    const source = front ? {k:'fc'} : index>=0 ? inputs.splice(index,1)[0] : null;
+    const buttons = middle && order.length>1 ? move(c,i-1,-1,'שכבה אחת אחורה') + move(c,i-1,1,'שכבה אחת קדימה') : '';
+    const picker = source ? colorButton(source.k,'שכבה '+(i+1)+' · '+name,c) : `<div class="lgs-fixed">${colorName(c)}</div>`;
+    return `<li data-layer="${i}" data-color="${c}"><div class="lgs-stack-row">
+      <span><b>${i+1}</b>${name}</span>${picker}
+      <div class="lgs-move">${!i ? `${fIco('lock')}קבוע` : buttons}</div>
+      </div>${source && Q.dd===String(source.k) ? pal(source.k,c) : ''}</li>`;
+  });
+  const extra = inputs.map(x=>crow(x.k,x.label,x.c,x.src)).join('')
+    + (leads().length>1 ? crow('ld','לוגו IRON',leadRal()) : '')
+    + (RIGS[Q.view] ? crow('fr',Q.view==='gl' ? 'כלוב' : 'פולי',Q.fr || LG_RAL) : '');
+  return layerOptions(order) + `<section class="lgs-stack" aria-label="סדר השכבות">
+    <div class="lgs-h"><strong>מהגב לחזית</strong><span class="lge-n" aria-live="polite">${r ? 'עובי כולל '+r.stack.total+' מ״מ' : 'מעדכנים…'}</span></div>
+    <ol class="lgs-g">${rows.join('')}</ol>
+    ${Q.order ? '<button type="button" class="lge-t" data-a="auto">חזרה לסדר המומלץ</button>' : ''}</section>
+    ${extra ? `<ul class="lgs-g lgs-extras">${extra}</ul>` : ''}`;
+}
+
+function cutPanel(r){
+  const row = (k, i)=>`<tr><th scope="row">${i+2}</th><td>${k.parts}</td><td>${(k.cutMm/1000).toFixed(2)}</td><td>${(k.areaMm2/100).toFixed(0)}</td></tr>`;
+  return `<details class="lgs-m" ${Q.stf ? 'open' : ''} data-stf>
+    <summary data-fk="cut">${fIco('ruler')}<span>נתוני חיתוך</span></summary>
+    <div class="lgs-cut"><table class="lge-tb"><thead><tr><th scope="col">שכבה</th><th scope="col">חלקים</th><th scope="col">חיתוך (מ׳)</th><th scope="col">שטח (סמ״ר)</th></tr></thead><tbody>${r.ks.map(row).join('')}</tbody></table>
+    ${Q.src.raster ? `<p class="lge-n w">${rasTxt()}</p>` : ''}
+    <button type="button" class="lge-w" data-a="dxf">${fIco('dl')}הורדת קובצי בדיקה</button>
+    <p class="lge-n">קובצי הבדיקה מסומנים DRAFT ואינם מיועדים לחיתוך.</p><p class="lge-n" id="lge-dx" role="status"></p></div></details>`;
+}
+
+
+function findings(r){
+  const by = new Map();
+  for(const d of r.diag){
+    if(SOFT.has(d.code) || (!staff() && d.sev!=='block' && d.code!=='hole-in-art')) continue;
+    const k = d.code + ':' + d.layer;
+    if(!by.has(k)) by.set(k, {d, n:0, at:[]});
+    const q = by.get(k);
+    q.n++;
+    if(d.at){
+      const point = d.at.slice();
+      if(d.w) point.w = d.w;
+      q.at.push(point);
+    }
+  }
+  const L = [...by.values()].sort((a, b)=>(a.d.sev==='block' ? 0 : 1) - (b.d.sev==='block' ? 0 : 1));
+  Q.marks = L.flatMap(q=>q.at.map(a=>[a, q.d.sev]));
+  return L;
+}
+function diag(r){
+  const L = findings(r);
   let h = `<h3>בדיקה</h3>`; if(!L.length) h += '<p class="lge-n">לא נמצאו נקודות לתיקון בצורה. הכול עדיין עובר בדיקת ייצור לפני הזמנה.</p>'; else h += `<ul class="lge-d">${L.map((q, i)=>`<li class="${q.d.sev}"><span>${esc(DG[q.d.code] || q.d.code)}${q.d.layer ? `, פלטה ${q.d.layer + 1}` : ''}${q.d.parts ? ` (${q.d.parts} חלקים)` : q.n > 1 ? ` (${q.n} מקומות)` : ''}</span>${q.at.length ? `<button type="button" class="lge-t" data-at="${q.at[0].join()}">הצגה</button>` : ''}</li>`).join('')}</ul>`;
-  if(S3()) return h; if(0){ if(r.fix.length) h += `<div class="lge-c warn"><b>${cnt(r.fix.length, 'חלק פנימי אחד', 'חלקים פנימיים')} בלי חיבור</b><p>למשל העיגול שבתוך O. בלי גשר הוא נופל אחרי החיתוך. הגשר הוא פס ברוחב ${prof(Q.prof).bridgeMm} מ״מ, והוא ייראה בלוגו.</p><button type="button" class="lge-w" data-a="bridge">הוספת ${cnt(r.fix.length, 'גשר', 'גשרים')}</button></div>`; }
-  else if(r.fix && r.fix.length) h += `<div class="lge-c warn"><b>גשר מחבר</b><p>אפשר לחבר חלקים מנותקים בפס ברוחב ${prof(Q.prof).bridgeMm} מ״מ. הפס ייראה בלוגו.</p>${r.fix.slice(0, 6).map((b, i)=>`<button type="button" class="lge-w" data-br="${i}">הוספת גשר בפלטה ${b.layer + 1}: ${b.lenMm} מ״מ</button>`).join('')}</div>`;
+  if(r.fix && r.fix.length) h += `<div class="lge-c warn"><b>גשר מחבר</b><p>אפשר לחבר חלקים מנותקים בפס ברוחב ${prof(Q.prof).bridgeMm} מ״מ. הפס ייראה בלוגו.</p>${r.fix.slice(0, 6).map((b, i)=>`<button type="button" class="lge-w" data-br="${i}">הוספת גשר בפלטה ${b.layer + 1}: ${b.lenMm} מ״מ</button>`).join('')}</div>`;
   if(Q.edits.length) h += `<button type="button" class="lge-t" data-a="noedits">הסרת ${cnt(Q.edits.length, 'הגשר שנוסף', 'הגשרים שנוספו')}</button>`; return h; }
 function wire(p){ const on = (s, f) => p.querySelectorAll(s).forEach(b=>f(b)); on('[data-a]', b=>b.onclick = ()=>act(b.dataset.a)); on('[data-col]', b=>b.onchange = ()=>{ if(!b.value) return; const R = groups()[+b.dataset.col][1]; change(()=>R.forEach(r=>{ Q.map[r.id] = b.value; })); }); on('[data-reg]', b=>b.onchange = ()=>change(()=>{ Q.map[b.dataset.reg] = b.value; }));
   on('[data-sp]', b=>b.onclick = ()=>{ const c = groups()[+b.dataset.sp][0]; Q.open = Q.open===c ? null : c; paint(); }); on('[data-hl]', b=>b.onclick = ()=>{ Q.sel = b.dataset.hl; Q.view = '2d'; paint(); }); on('[data-at]', b=>b.onclick = ()=>{ Q.focus = b.dataset.at.split(',').map(Number); Q.view = '2d'; paint(); });
   on('[data-pos]', b=>b.onchange = ()=>{ const v = parseFloat(b.value), k = b.dataset.pos; if(!isFinite(v)){ paint(); return; } change(()=>{ if(k==='w') Q.pos.w = Math.max(20, Math.min(T.w, v)); else if(k==='x') Q.pos.x = CX + Math.max(-T.w, Math.min(T.w, v)); else Q.pos.y = CY + Math.max(-T.h, Math.min(T.h, v)); }); });
-  on('[data-range]', b=>{ b.oninput = ()=>{ Q.pos.w = +b.value; const i = p.querySelector('[data-pos="w"]'); if(i) i.value = b.value; const o = el('lgs-w'); if(o) o.textContent = b.value + ' מ״מ'; later(); }; b.onchange = ()=>hist(); }); on('[data-mv]', b=>b.onclick = ()=>{ const [i, d] = b.dataset.mv.split(':').map(Number), o = [...Q.res.order]; [o[i], o[i + d]] = [o[i + d], o[i]]; change(()=>{ Q.order = o; }); });
-  on('[data-br]', b=>b.onclick = ()=>{ const {t, ral, poly} = Q.res.fix[+b.dataset.br]; change(()=>{ Q.edits = Q.edits.concat({t, ral, poly}); }); }); on('[data-prof]', b=>b.onchange = ()=>{ Q.prof = b.value; later(); paint(); }); on('[data-n]', b=>b.onclick = ()=>b.getAttribute('aria-pressed')==='true' || change(()=>{ Q.n = Math.max(1, Math.min(Q.cl.length, +b.dataset.n - 1 - bkp())); Q.ov = {}; Q.pk = []; Q.order = null; Q.fan = false; Q.dd = null; if(Q.cols[Q.lead]==='base' || Q.lead >= Q.n) Q.lead = 0; })); on('[data-dd]', b=>b.onclick = ()=>{ Q.dd = Q.dd===b.dataset.dd ? null : b.dataset.dd; Q.fan = false; Q.pk = []; paint(); const o = el('lge-p').querySelector('.lgs-g .lgs-pal'); if(o) o.scrollIntoView({block:'nearest'}); }); on('[data-pc]', b=>b.onclick = ()=>pick1(b.closest('[data-pal]').dataset.pal, b.dataset.pc)); on('[data-fan]', b=>b.onclick = ()=>{ Q.fan = !Q.fan; paint(); const i = el('lge-p').querySelector('[data-rs]'); if(i) i.focus({preventScroll:true}); });
+  on('#lgs-w', b=>{
+    /* שני הפקדים חולקים את גבולות הפלטה ואת פעולת הביטול. מקלידים מספר שלם לפני חישוב מחדש. */
+    const slider = p.querySelector('[data-range]');
+    b.onchange = ()=>{
+      if(!Number.isFinite(b.valueAsNumber)){ b.value = slider.value; return; }
+      slider.value = String(Math.round(b.valueAsNumber));
+      b.value = slider.value;
+      if(+b.value!==Math.round(Q.pos.w)){ Q.pos.w = +b.value; hist(); later(); }
+    };
+    b.onkeydown = e=>{
+      if(e.key==='Enter'){ e.preventDefault(); b.blur(); b.focus({preventScroll:true}); }
+      if(e.key==='Escape' && b.value!==slider.value){ e.stopPropagation(); b.value = slider.value; b.select(); }
+    };
+  });
+  on('[data-range]', b=>{ b.oninput = ()=>{ Q.pos.w = +b.value; const i = p.querySelector('[data-pos="w"]'); if(i) i.value = b.value; const o = el('lgs-w'); if(o) o.value = b.value; later(); }; b.onchange = ()=>hist(); }); on('[data-mv]', b=>b.onclick = ()=>{ if(!Q.res) return; const [i, d] = b.dataset.mv.split(':').map(Number), o = [...Q.res.order]; [o[i], o[i + d]] = [o[i + d], o[i]]; change(()=>{ Q.order = o; }); });
+  on('[data-br]', b=>b.onclick = ()=>{ const {t, ral, poly} = Q.res.fix[+b.dataset.br]; change(()=>{ Q.edits = Q.edits.concat({t, ral, poly}); }); }); on('[data-prof]', b=>b.onchange = ()=>{ Q.prof = b.value; later(); paint(); }); on('[data-n]', b=>b.onclick = ()=>b.getAttribute('aria-pressed')==='true' || change(()=>{ Q.n = +b.dataset.groups || Math.max(1, Math.min(Q.cl.length, +b.dataset.n - 1 - bkp())); Q.ov = {}; Q.pk = []; Q.order = null; Q.fan = false; Q.dd = null; if(Q.cols[Q.lead]==='base' || Q.lead >= Q.n) Q.lead = 0; })); on('[data-dd]', b=>b.onclick = ()=>{ Q.dd = Q.dd===b.dataset.dd ? null : b.dataset.dd; Q.fan = false; Q.pk = []; paint(); const o = el('lge-p').querySelector('.lgs-g .lgs-pal'); if(o) o.scrollIntoView({block:'nearest'}); }); on('[data-pc]', b=>b.onclick = ()=>pick1(b.closest('[data-pal]').dataset.pal, b.dataset.pc)); on('[data-fan]', b=>b.onclick = ()=>{ Q.fan = !Q.fan; paint(); const i = el('lge-p').querySelector('[data-rs]'); if(i) i.focus({preventScroll:true}); });
   on('[data-px]', b=>b.onclick = ()=>{ Q.pk = []; Q.fan = false; paint(); }); on('[data-ox]', b=>b.onclick = ()=>{ Q.fan = false; Q.dd = null; change(()=>{ for(const id in Q.ov) if(Q.ov[id]===b.dataset.ox) delete Q.ov[id]; Q.order = null; }); }); fanWire(p);
-  on('[data-stf]', b=>b.ontoggle = ()=>{ Q.stf = b.open; }); }
+  on('[data-stf]', b=>b.ontoggle = ()=>{
+    if(!b.isConnected || !Q) return;
+    const reveal = Q.solo && b.open && !Q.stf;
+    Q.stf = b.open;
+    if(reveal) b.scrollIntoView({block:b.offsetHeight > p.clientHeight ? 'start' : 'nearest'});
+  }); }
 const fsel = k => el('lge-p').querySelector(`[data-dd="${k}"]`);
 function pick1(k, v){ if(!stock(v) && !RAL.has(v)) return; Q.fan = false; Q.dd = null;
-  if(k==='fr'){ Q.fr = v; hist(); if(!Q.stale) save(); paint(); } else change(()=>{ if(k==='bk') Q.bk = v; else if(k==='fc'){ Q.fc = v; Q.order = null; } else if(k==='ld') Q.lead = Math.max(0, Q.cols.slice(0, Q.n).map(eff).indexOf(v)); else if(k==='pk'){ Q.pk.forEach(id=>{ Q.ov[id] = v; }); Q.pk = []; Q.order = null; } else if(k[0]==='o'){ for(const id in Q.ov) if(Q.ov[id]===k.slice(1)) Q.ov[id] = v; Q.order = null; } else Q.cols[+k] = v; });
+  if(k==='fr'){ Q.fr = v; hist(); if(!Q.stale) save(); paint(); } else change(()=>{ if(k==='bk') Q.bk = v; else if(k==='fc'){ Q.fc = v; Q.order = null; } else if(k==='ld') Q.lead = Math.max(0, Q.cols.slice(0, Q.n).map(eff).indexOf(v)); else if(k==='pk'){ Q.pk.forEach(id=>{ Q.ov[id] = v; }); Q.pk = []; Q.order = null; } else if(k[0]==='o'){ for(const id in Q.ov) if(Q.ov[id]===k.slice(1)) Q.ov[id] = v; Q.order = null; } else {
+    if(Q.order && !Q.cols.slice(0,Q.n).includes(v)) Q.order = Q.order.map(c=>c===Q.cols[+k] ? v : c);
+    Q.cols[+k] = v;
+  } });
   const s = fsel(k[0]==='o' ? 'o' + v : k); if(s) s.focus({preventScroll:true}); }
 /* Esc סוגר קודם את מה שפתוח: תפריט ההורדה, המניפה, בורר הצבע, הבחירה בלוגו — ורק אז את החלון */
 function back(){ if(Q.rv){ revs(false); return true; } if(Q.sv){ Q.sv = false; foot(); const b = el('lge-save'); if(b) b.focus(); return true; } if(Q.dl){ Q.dl = false; foot(); el('lge-ok').focus(); return true; } if(Q.fan){ Q.fan = false; paint(); const b = el('lge-p').querySelector('[data-fan]'); if(b) b.focus({preventScroll:true}); return true; } if(Q.dd!=null){ const k = Q.dd; Q.dd = null; paint(); const s = fsel(k); if(s) s.focus({preventScroll:true}); return true; } if(Q.pk && Q.pk.length){ Q.pk = []; paint(); return true; } return false; }
@@ -219,10 +402,13 @@ function fanWire(p){ const f = p.querySelector('.lgs-fan'); if(!f) return; const
   B.forEach(b=>b.onclick = ()=>pick1(k, b.dataset.ral)); f.onkeydown = e=>{ if(e.key==='Enter' && e.target===i && RAL.has(i.value.trim())){ e.preventDefault(); pick1(k, i.value.trim()); } };
   i.oninput = ()=>{ const q = i.value.replace(/\D/g, ''); let n = 0; B.forEach(b=>{ const on = b.dataset.ral.startsWith(q); b.hidden = !on; n += on; }); f.querySelectorAll('.lgs-fl>div').forEach(d=>{ d.hidden = !d.querySelector('[data-ral]:not([hidden])'); }); f.querySelector('.lgs-fl>p').hidden = n > 0; }; }
 function act(a){ const n = Q; if(a==='pick') return pick(); if(a==='bgok'){ Q.src.bgAsk = false; return paint(); } if(a==='bg'){ const s = Object.assign({}, Q.src, {keep:!Q.src.keep}), old = Q.src.bg; fromImage(s, n, s.keep ? 'none' : 'border').then(()=>{ if(n===Q){ s.bg = s.bg || old; paint(); } }).catch(e=>{ if(n===Q) fail(e); }); return; }
-  if(a==='recalc'){ Q.stop = false; return calc(); } if(a==='marks'){ Q.mk = !Q.mk; if(Q.mk) Q.view = '2d'; return paint(); } if(a==='new'){ if(Q.lib) return open('solo', {fresh:true}); lgIdb('priv', 'solo', {v:3}); return open('solo'); } if(a==='center') return change(()=>{ Q.pos.x = CX; Q.pos.y = CY; }); if(a==='auto') return change(()=>{ Q.order = null; }); if(a==='bridge'){ const F = Q.res.fix.map(({t, ral, poly})=>({t, ral, poly})); return change(()=>{ Q.edits = Q.edits.concat(F); }); } if(a==='noedits') return change(()=>{ Q.edits = []; }); if(a==='dxf') return exportDraft(); if(a==='admin'){ if(window.LogoAdmin) return LogoAdmin.open(); const s = D.createElement('script'); s.src = LG_BASE + 'logo-admin.js?v=1'; s.onload = ()=>LogoAdmin.open(); s.onerror = ()=>fail({code:'internal'}); D.head.appendChild(s); } }
+  if(a==='recalc'){ Q.stop = false; return calc(); } if(a==='spot'){ Q.spot = (Q.spot + 1) % Q.marks.length; return paint(); } if(a==='marks'){ Q.spot = 0; Q.mk = !(Q.mk && Q.view==='2d'); if(Q.mk){ Q.view = '2d'; Q.dd = null; Q.fan = false; } return paint(); } if(a==='new'){ if(Q.lib) return open('solo', {fresh:true}); lgIdb('priv', 'solo', {v:3}); return open('solo'); } if(a==='center') return change(()=>{ Q.pos.x = CX; Q.pos.y = CY; }); if(a==='auto') return change(()=>{ Q.order = null; }); if(a==='bridge'){ const F = Q.res.fix.map(({t, ral, poly})=>({t, ral, poly})); return change(()=>{ Q.edits = Q.edits.concat(F); }); } if(a==='noedits') return change(()=>{ Q.edits = []; }); if(a==='dxf') return exportDraft(); if(a==='admin'){ if(window.LogoAdmin) return LogoAdmin.open(); const s = D.createElement('script'); s.src = LG_BASE + 'logo-admin.js?v=1'; s.onload = ()=>LogoAdmin.open(); s.onerror = ()=>fail({code:'internal'}); D.head.appendChild(s); } }
 function foot(){ const f = el('lge-f'); if(!f || !Q) return; const r = Q.res, n = r ? r.order.length : 0; let s = 0; if(r) for(let k=1;k<=n;k++){ const u = unitPrice('LOGO-P' + k); s = u==null || s==null ? null : s + u; } const all = lgMounts().filter(m=>m.tpl===T.id).length, ok = !!r && n > 0 && !Q.stale;
   /* רומן, 22/12/2026: "כרגע תוריד מחירים לגמרי" */
-  if(Q.solo){ const L = dlOk(); f.innerHTML = `<div class="lge-pr">${svText(ok)}</div>${svHtml(ok)}${L.length ? `<div class="lgs-dl">${Q.dl && ok ? `<div class="lgs-dm" role="group" aria-label="גודל התמונה">${L.map(d=>`<button type="button" data-dl="${d[0]}"><b>${d[0]==='4k' ? '4K' : d[0]}</b><small>${d[3]} <bdi dir="ltr">${d[1]}×${d[2]}</bdi></small></button>`).join('')}</div>` : ''}<button type="button" class="lge-w pri" id="lge-ok" aria-expanded="${!!Q.dl}" ${ok ? '' : 'disabled'}>הורדת תמונה</button></div>` : ''}`;
+  if(Q.solo){
+    if(!Q.art){ f.innerHTML = ''; return; }
+    const L = dlOk(), hint = Q.view==='2d' ? 'לחצו על חלק בלוגו או גררו סביב כמה חלקים כדי לצבוע אותם בנפרד' : 'גררו את התצוגה כדי לסובב אותה';
+    f.innerHTML = `<div class="lge-pr">${svText(ok) || `<small class="lgs-hint">${fIco(Q.view==='2d' ? 'pen' : 'product')}${hint}</small>`}</div>${svHtml(ok)}${L.length ? `<div class="lgs-dl">${Q.dl && ok ? `<div class="lgs-dm" role="group" aria-label="גודל התמונה">${L.map(d=>`<button type="button" data-dl="${d[0]}"><b>${d[0]==='4k' ? '4K' : d[0]}</b><small>${d[3]} <bdi dir="ltr">${d[1]}×${d[2]}</bdi></small></button>`).join('')}</div>` : ''}<button type="button" class="lge-w pri" id="lge-ok" title="הורדת תמונה" aria-expanded="${!!Q.dl}" ${ok ? '' : 'disabled'}>${fIco('dl')}הורדת תמונה${L.length > 1 ? fIco('down') : ''}</button></div>` : ''}`;
     svWire(f, ok); if(L.length){ el('lge-ok').onclick = ()=>{ Q.sv = false; if(L.length===1) return picture(L[0][0]); Q.dl = !Q.dl; foot(); el('lge-ok').focus(); }; f.querySelectorAll('[data-dl]').forEach(b=>b.onclick = ()=>{ Q.dl = false; foot(); picture(b.dataset.dl); }); } return; }
   f.innerHTML = `<div class="lge-pr">${!r ? '' : !n ? '<b>אין תוספת</b><small>כל הלוגו שחור ולכן לא ייראה. בחרו צבע לפחות לחלק אחד.</small>' : prices() ? `<b>${s==null ? 'נדרש תמחור' : `<bdi dir="ltr">+${fmtMoney(s)}</bdi>`}</b><small>${cnt(n, 'פלטה נוספת אחת', 'פלטות נוספות')} לקורה${lgCfg().demo ? ' · מחיר הדגמה' : ''}</small>` : `<b>${cnt(n, 'פלטה נוספת אחת', 'פלטות נוספות')}</b>`}</div>${all > 1 ? `<button type="button" class="lge-w" id="lge-all" ${ok ? '' : 'disabled'}>החלה על כל ${all} הקורות${ok && prices() && s!=null ? ` · <bdi dir="ltr">+${fmtMoney(s*all)}</bdi>` : ''}</button>` : ''}<button type="button" class="lge-w pri" id="lge-ok" ${ok ? '' : 'disabled'}>החלה על הקורה הזו</button>`; el('lge-ok').onclick = ()=>apply(false); if(el('lge-all')) el('lge-all').onclick = ()=>apply(true); }
 
@@ -231,9 +417,9 @@ function foot(){ const f = el('lge-f'); if(!f || !Q) return; const r = Q.res, n 
 const libOn = () => typeof lgCan==='function' && lgCan();
 /* על מה חל "החלה על המוצר": הקורה שלחצו עליה, ואם הגיעו מהסרגל או מהמאגר — כל קורות הלוגו שבמוצר */
 const useOn = () => { const L = lgMounts(), one = L.filter(x=>x.key===Q.at); return one.length ? one : L; };
-function svText(ok){ if(!libOn() || !Q.art) return ''; if(Q.sve) return `<small class="w">${esc(Q.sve)}</small>`; if(Q.sx) return `<small id="lge-sx" role="status"${Q.sxe ? ' class="w"' : ''}>${esc(Q.sx)}</small>`; const l = Q.lib; if(!l || dirty()) return l && !l.can ? '<small>הלוגו של עובד אחר. שמירה תיצור עותק שלך</small>' : ok ? `<small>${l ? 'יש שינויים שלא נשמרו. ' : ''}אחרי שמירה אפשר ${boss() ? 'להוריד קובץ STEP לייצור' : 'לשלוח לייצור'}.</small>` : ''; if(!Q.svd) return ''; const m = useOn().some(x=>!x.ref || x.ref.id!==lgSid(l.id)); return `<small>${l.rev > 1 ? `מהדורה ${l.rev} נשמרה. מוצרים עם הלוגו הזה מציגים אותה.` : 'נשמר ב"תכנונים", בלשונית "לוגואים". אפשר לבחור אותו גם בלחיצה על הלוגו שעל מוצר.'}</small>${m ? '<button type="button" class="lge-t" data-use>החלה על המוצר</button>' : ''}`; }
+function svText(ok){ if(!libOn() || !Q.art) return ''; if(Q.sve) return `<small class="w">${esc(Q.sve)}</small>`; if(Q.sx) return `<small id="lge-sx" role="status"${Q.sxe ? ' class="w"' : ''}>${esc(Q.sx)}</small>`; const l = Q.lib; if(!l || dirty()) return l && !l.can ? '<small>הלוגו של עובד אחר. שמירה תיצור עותק שלך</small>' : ok ? `<small>${l ? 'יש שינויים שלא נשמרו. ' : ''}אחרי שמירה אפשר ${boss() ? 'להוריד קובץ STEP לייצור' : 'לשלוח לייצור'}.</small>` : ''; if(!Q.svd) return ''; const m = useOn().some(x=>!x.ref || x.ref.id!==lgSid(l.id)); return `<small>${l.rev > 1 ? `מהדורה ${l.rev} נשמרה והוחלה על המוצרים עם הלוגו.` : 'הלוגו נשמר בלשונית ״לוגואים״ בתכנונים.'}</small>${m ? '<button type="button" class="lge-t" data-use>החלה על המוצר</button>' : ''}`; }
 function svHtml(ok){ if(!libOn() || !Q.art) return ''; const l = Q.lib, d = dirty(), own_ = l && l.can; const t = Q.svb ? 'שומרים…' : own_ ? d ? `שמירה כמהדורה ${l.rev + 1}` : 'נשמר' : 'שמירה';
-  return `<div class="lgs-dl">${Q.sv && ok ? `<form class="lgs-dm lgs-sf" aria-label="שמירת הלוגו"><label>שם הלקוח<input type="text" maxlength="80" id="lge-cu" autocomplete="off" value="${esc(Q.svc || '')}"></label><label>הערה, לא חובה<input type="text" maxlength="80" id="lge-nt" autocomplete="off" value="${esc(Q.svn || '')}"></label><button type="submit" class="lge-w pri">שמירה</button></form>` : ''}<button type="button" class="lge-w" id="lge-save" ${own_ ? '' : `aria-expanded="${!!Q.sv}"`} ${ok && !Q.svb && (d || !own_) ? '' : 'disabled'}>${t}</button></div>${prodHtml(ok)}`; }
+  return `<div class="lgs-dl">${Q.sv && ok ? `<form class="lgs-dm lgs-sf" aria-label="שמירת הלוגו"><label>שם הלקוח<input type="text" maxlength="80" id="lge-cu" autocomplete="off" value="${esc(Q.svc || '')}"></label><label>הערה, לא חובה<input type="text" maxlength="80" id="lge-nt" autocomplete="off" value="${esc(Q.svn || '')}"></label><button type="submit" class="lge-w pri">שמירה</button></form>` : ''}<button type="button" class="lge-w" id="lge-save" data-saved="${!!own_ && !d}" ${own_ ? '' : `aria-expanded="${!!Q.sv}"`} ${ok && !Q.svb && (d || !own_) ? '' : 'disabled'}>${fIco(own_ && !d ? 'check' : 'dsg')}${t}</button></div>${prodHtml(ok)}`; }
 /* רומן, 24/12/2026: "להוריד קובץ step … רק לאחר שמירה. רק אני יכול להוריד step. איש מכירות יופיע לו כפתור ״לשליחה לייצור״" — הקובץ מגיע אליו בצ׳אט של המערכת */
 const boss = () => SESSION && SESSION.kind==='staff' && SESSION.admin===true, prodOk = ok => ok && !Q.pb && !Q.svb && Q.lib && !dirty() && (boss() || Q.lib.can);
 const prodHtml = ok => `<button type="button" class="lge-w" id="lge-prod" ${prodOk(ok) && !Q.pd ? '' : 'disabled'}>${Q.pb ? 'מכינים את הקובץ…' : boss() ? 'הורדת STEP לייצור' : Q.pd ? 'נשלח לייצור' : 'לשליחה לייצור'}</button>`;
@@ -269,7 +455,8 @@ const beam2 = (a, b) => !S3() ? '' : `<path class="bm" fill="${a}" stroke="${b}"
 const ln = R => R.map(r=>'M' + r.map(p=>p.join(' ')).join('L') + 'Z').join('');
 const plateSvg = () => `<g transform="translate(0 ${T.h}) scale(1 -1)"><path class="pl" d="${ln([T.outline])}"/>${S3() ? `<path class="pf" ${fc()===LG_RAL ? '' : `style="fill:${hexOf(fc())}"`} d="${ln([T.face])}"/>${Q && Q.res && Q.res.order.length ? '' : `<path class="mk0" d="${ln(T.stock)}"/>`}` : ''}${T.holes.map(h=>`<circle class="hl" cx="${h[0]}" cy="${h[1]}" r="${h[2]/2 + 1}"/>`).join('')}${beam2('#1b1d20', '#4a4e53')}</g>`;
 function draw2(){ const s = el('lge-st'); if(!s || !Q || !Q.art || Q.view!=='2d') return; const r = Q.res, k = Q.pos.w/Q.art.w*1000, reg = r ? r.order.map(c=>`<path fill="${hexOf(c)}" fill-rule="evenodd" d="${pth(r.seen[c])}"/>`).join('') + bkS(r) : `<g class="wait" transform="translate(${Q.pos.x - Q.pos.w/2} ${Q.pos.y - Q.art.h*k/2000}) scale(${k})">${Q.art.regions.filter(g=>Q.map[g.id]!=='base').map(g=>`<path fill="${hexOf(Q.map[g.id])}" fill-rule="evenodd" d="${pth(g.paths)}"/>`).join('')}</g>`, sel = Q.sel && Q.art.regions.find(g=>g.id===Q.sel);
-  s.innerHTML = `${S3() ? '' : `<figure class="lge-src"><figcaption>המקור</figcaption><img alt="הקובץ שהועלה" src="${esc(Q.src.src)}"></figure>`}<figure class="lge-2d${S3() ? ' fix' : ''}">${S3() ? '' : `<figcaption>על הקורה${r ? '' : ' (מחשבים…)'}</figcaption>`}<svg viewBox="${vb()}" role="img" aria-label="הלוגו על פלטת ST-LP109"><defs></defs>${plateSvg()}<g transform="translate(0 ${T.h}) scale(1 -1)" id="lge-g">${reg}${T.holes.map(h=>`<circle class="hl" cx="${h[0]}" cy="${h[1]}" r="${h[2]/2 + 1}"/>`).join('')}${S3() ? `<g class="ht" transform="translate(${Q.pos.x - Q.pos.w/2} ${Q.pos.y - Q.art.h*k/2000}) scale(${k})">${Q.art.regions.filter(g=>!Q.inn.includes(g.id)).map(g=>`<path data-rg="${esc(g.id)}"${Q.pk.includes(g.id) ? ' class="on"' : ''} fill-rule="evenodd" d="${pth(g.paths)}"/>`).join('')}</g>` : ''}${sel ? `<path class="sel" transform="translate(${Q.pos.x - Q.pos.w/2} ${Q.pos.y - Q.art.h*k/2000}) scale(${k})" d="${pth(sel.paths)}"/>` : ''}${r && (!S3() || Q.mk) ? (Q.marks || []).map(([a, v])=>`<circle class="mk ${v}" cx="${a[0]}" cy="${a[1]}" r="6"/>${a.w ? `<text class="mw" transform="translate(${a[0]} ${a[1] + 10}) scale(1 -1)">${+a.w.toFixed(2)} מ״מ</text>` : ''}`).join('') : ''}${Q.focus ? `<circle class="fc" cx="${Q.focus[0]}" cy="${Q.focus[1]}" r="22"/>` : ''}</g></svg></figure>`; }
+  const focus = S3() ? (r && Q.mk && Q.marks.length > 1 ? Q.marks[Q.spot][0] : null) : Q.focus;
+  s.innerHTML = `${S3() ? '' : `<figure class="lge-src"><figcaption>המקור</figcaption><img alt="הקובץ שהועלה" src="${esc(Q.src.src)}"></figure>`}<figure class="lge-2d${S3() ? ' fix' : ''}">${S3() ? '' : `<figcaption>על הקורה${r ? '' : ' (מחשבים…)'}</figcaption>`}<svg viewBox="${vb()}" role="img" aria-label="הלוגו על פלטת ST-LP109"><defs></defs>${plateSvg()}<g transform="translate(0 ${T.h}) scale(1 -1)" id="lge-g">${reg}${T.holes.map(h=>`<circle class="hl" cx="${h[0]}" cy="${h[1]}" r="${h[2]/2 + 1}"/>`).join('')}${S3() ? `<g class="ht" transform="translate(${Q.pos.x - Q.pos.w/2} ${Q.pos.y - Q.art.h*k/2000}) scale(${k})">${Q.art.regions.filter(g=>!Q.inn.includes(g.id)).map(g=>`<path data-rg="${esc(g.id)}"${Q.pk.includes(g.id) ? ' class="on"' : ''} fill-rule="evenodd" d="${pth(g.paths)}"/>`).join('')}</g>` : ''}${sel ? `<path class="sel" transform="translate(${Q.pos.x - Q.pos.w/2} ${Q.pos.y - Q.art.h*k/2000}) scale(${k})" d="${pth(sel.paths)}"/>` : ''}${r && (!S3() || Q.mk) ? (Q.marks || []).map(([a, v])=>`<circle class="mk ${v}" cx="${a[0]}" cy="${a[1]}" r="6"/>${a.w && (!S3() || !focus || a===focus) ? `<text class="mw" transform="translate(${a[0]} ${a[1] + (focus && S3() ? 21 : 10)}) scale(1 -1)">${+a.w.toFixed(2)} מ״מ</text>` : ''}`).join('') : ''}${focus ? `<circle class="fc" cx="${focus[0]}" cy="${focus[1]}" r="${S3() ? 13 : 22}"/>` : ''}</g></svg></figure>`; }
 /* 102.12.0 (רומן, 24/12/2026: "אפשרות לבחירה מרובה … את כל האותיות בגרירת העכבר"): גרירה בעכבר מסמנת מלבן. חלק נבחר כשלפחות חצי מקו המתאר שלו בתוך המלבן —
    כך סהר שמקיף את האותיות אינו נבחר איתן. הבחירה מצטברת, כמו בלחיצות. באצבע הגרירה גוללת את הדף, ובוחרים בלחיצות */
 const inRect = (r, b) => { let L = 0, I = 0; for(const z of r.paths) for(let i=0;i<z.length;i+=2){ const j = (i + 2)%z.length, x = z[i], y = z[i+1], dx = z[j] - x, dy = z[j+1] - y, l = Math.hypot(dx, dy); let t0 = 0, t1 = 1; for(const [p, q] of [[-dx, x - b[0]], [dx, b[2] - x], [-dy, y - b[1]], [dy, b[3] - y]]){ if(!p){ if(q < 0) t1 = -1; } else if(p < 0) t0 = Math.max(t0, q/p); else t1 = Math.min(t1, q/p); } L += l; if(t1 > t0) I += l*(t1 - t0); } return L > 0 && I >= L*.5; };
@@ -353,7 +540,8 @@ async function produce(){ const n = Q, r = Q.res; if(!r || Q.stale || !r.order.l
   if(!r.check.ok || r.fix.length || r.diag.some(d=>d.code==='mismatch' || d.code==='island')) return say('הקובץ לא הופק: ' + (r.check.ok ? 'יש חלק פנימי בלי חיבור, והוא ייפול אחרי החיתוך.' : 'הצורה המחושבת שונה מהלוגו.'), true);
   Q.pb = true; Q.sx = ''; Q.sve = ''; Q.dl = Q.sv = false; foot(); const name = prodName(Q.lib.customer), l0 = Q.lib;
   try{ const text = await stepText(name); if(n!==Q) return; if(!text || Q.lib!==l0 || dirty()){ Q.pb = false; return foot(); }
-    const th = r.diag.filter(d=>THIN.includes(d.code)).length, eg = r.diag.some(d=>d.code==='outside' || d.code==='hole-edge'), more = (th ? ` שימו לב: ${thinTxt(r, th)}.` : '') + (eg ? ' הלוגו קרוב מדי לניט.' : '') + (Q.src.raster ? ' ' + rasTxt() : '');
+    const check = r.diag.some(d=>THIN.includes(d.code) || d.code==='outside' || d.code==='hole-edge');
+    const more = (check ? ' שימו לב להערות החיתוך.' : '') + (Q.src.raster ? ' הלוגו נקרא מתמונה. לייצור עדיף PDF או SVG מקורי.' : '');
     if(boss()){ const u = URL.createObjectURL(new Blob([text], {type:'model/step'})), l = D.createElement('a'); l.href = u; l.download = name + '.step'; l.click(); setTimeout(()=>URL.revokeObjectURL(u), 8000); return say(`ירד הקובץ \u2068${name}.step\u2069: הקורה המלאה, מהדורה ${l0.rev}.` + more); }
     const x = await lgCall({a:'produce', id:l0.id, rev:l0.rev, step:text}, 60000); if(n!==Q) return; if(!lgOkRes(x)) return say(x && x.j && x.j.error==='stale' ? 'הלוגו עודכן ממקום אחר. פותחים אותו שוב מ"תכנונים" ושולחים.' : 'לא נשלח. ' + lgErr(x), true); Q.pd = true; say(`נשלח ל${String(x.j.to || 'רומן')} בצ׳אט של המערכת: \u2068${name}.step\u2069, מהדורה ${l0.rev}.` + more);
   }catch(e){ say(e && e.code==='touch' ? 'הקובץ לא הופק: שני קווי חיתוך נוגעים זה בזה. שינוי קטן בגודל הלוגו פותר את זה.' : 'הקובץ לא הופק. נסו שוב.', true); } }
@@ -361,7 +549,7 @@ async function produce(){ const n = Q, r = Q.res; if(!r || Q.stale || !r.order.l
 /* ---------- מהדורות, מתוך העורך (רומן, 24/12/2026: "תאפשר שמירת מהדורות. היכן עושים?") ----------
    אותה היסטוריה של "תכנונים" ← "לוגואים". חזרה למהדורה היא מהדורה חדשה עם התוכן שלה, ולכן שום דבר לא נמחק */
 function sub(){ const h = el('lge-sub'), l = Q.solo && Q.lib; if(!l){ h.textContent = Q.solo ? '' : Q.name; if(Q.rv) revs(false); return; } if(!libOn()){ h.textContent = `${l.customer} · מהדורה ${l.rev}`; return; }
-  h.innerHTML = `<bdi>${esc(l.customer)}</bdi> · <button type="button" class="lge-t" id="lge-rv" data-fk="rv" aria-haspopup="true" aria-expanded="${!!Q.rv}" aria-controls="lge-rp">מהדורה ${l.rev|0}</button>`; el('lge-rv').onclick = ()=>revs(!Q.rv); }
+  h.innerHTML = `<bdi>${esc(l.customer)}</bdi><button type="button" class="lge-t" id="lge-rv" data-fk="rv" aria-haspopup="true" aria-expanded="${!!Q.rv}" aria-controls="lge-rp">מהדורה ${l.rev|0}${fIco('down')}</button>`; el('lge-rv').onclick = ()=>revs(!Q.rv); }
 async function revs(on, msg){ const n = Q, P = el('lge-rp'); Q.rv = on; if(!on){ P.hidden = true; P.innerHTML = ''; const b = el('lge-rv'); if(b){ b.setAttribute('aria-expanded', 'false'); if(P.contains(D.activeElement) || D.activeElement===D.body) b.focus(); } return; }
   const id = Q.lib.id; el('lge-rv').setAttribute('aria-expanded', 'true'); P.hidden = false; P.innerHTML = '<p class="lge-n">טוען…</p>'; const x = await lgCall({a:'revs', id}); if(n!==Q || !Q.rv || !Q.lib || Q.lib.id!==id) return; if(!lgOkRes(x) || !Array.isArray(x.j.revs)){ P.innerHTML = `<p class="lge-n w">${esc(lgErr(x))}</p>`; return; }
   const R = x.j.revs, top = Math.max(...R.map(v=>v.rev|0)), d = dirty(), can = Q.lib.can;
