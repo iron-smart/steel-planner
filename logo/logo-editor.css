@@ -16,6 +16,15 @@
 .lge .pl{fill:#0e0e10}.lge .hl{fill:#c3ccd3}.lge .wait{opacity:.55}.lge .sel{fill:none;stroke:#00a3ff;stroke-width:3;vector-effect:non-scaling-stroke}
 .lge .mk{fill:none;stroke-width:3;stroke:#ffb020}.lge .mk.block{stroke:#ff4d3d}.lge .mw{font:700 13px var(--font,inherit);fill:#fff;stroke:#0b1f2e;stroke-width:3.5;paint-order:stroke;text-anchor:middle;direction:rtl;pointer-events:none}.lge .fc{fill:none;stroke:#00a3ff;stroke-width:4}
 .lge-3{position:absolute;inset:0;width:100%;height:100%;touch-action:none;cursor:grab}
+/* 102.15.0: קוד הצבע של כל פלטה במפורק — נקודה, קו ותווית מתחת (רומן: לשליחה ללקוח ולצבעייה) */
+.lge-tg{position:absolute;inset:0;pointer-events:none;z-index:1;overflow:hidden}
+.lge-tg .ln{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+.lge-tg .ln polyline{fill:none;stroke:var(--stage-ink);stroke-width:1.5;opacity:.7}.lge-tg .ln circle{fill:#fff;stroke:var(--stage-ink);stroke-width:2}
+.lge-tg .tg{position:absolute;transform:translateX(-50%);text-align:center;white-space:nowrap;color:var(--stage-ink);line-height:1.25}
+.lge-tg .tg b{display:flex;align-items:center;justify-content:center;gap:6px;font-size:15px;font-weight:700}
+.lge-tg .tg b i{flex:none;width:15px;height:15px;border-radius:50%;background:var(--c);box-shadow:inset 0 0 0 1px rgba(0,0,0,.28)}
+.lge-tg .tg bdi{display:block;font-size:13px;opacity:.78;font-variant-numeric:tabular-nums;letter-spacing:.02em}
+
 .lge-v{display:flex;flex-direction:column;align-items:center;gap:8px;padding:8px 16px;background:var(--surface);border-top:1px solid var(--line)}.lge-v:empty{display:none}
 .lge-seg{display:flex;width:100%;max-width:480px;background:var(--surface-3);border-radius:8px;padding:3px;gap:2px}.lge-seg button{flex:1;min-height:40px;padding:0 4px;border:0;border-radius:6px;background:none;cursor:pointer;font-weight:700;font-size:14px;white-space:nowrap}.lge-seg button[aria-pressed=true]{background:var(--seg-on);color:var(--seg-on-ink);box-shadow:0 1px 3px rgba(10,30,45,.12)}
 .lge-ones{display:flex;flex-wrap:wrap;justify-content:center;gap:6px}.lge-ones button{display:flex;align-items:center;gap:6px;min-width:52px;min-height:44px;justify-content:center;border:1px solid var(--line-2);border-radius:6px;background:var(--surface);cursor:pointer}.lge-ones button[aria-pressed=true]{border-color:var(--ink);box-shadow:inset 0 0 0 1px var(--ink)}
