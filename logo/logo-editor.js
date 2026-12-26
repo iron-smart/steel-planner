@@ -60,7 +60,7 @@ function colors(){ const A = Q.art.regions, ar = q => Math.abs(q.paths.reduce((s
   { let x0 = 1/0, y0 = 1/0, x1 = -1/0, y1 = -1/0; for(const q of A) for(const z of q.paths) for(let i=0;i<z.length;i+=2){ x0 = Math.min(x0, z[i]); x1 = Math.max(x1, z[i]); y0 = Math.min(y0, z[i+1]); y1 = Math.max(y1, z[i+1]); }   /* שוליים ריקים בקובץ לא מזיזים את הלוגו מהמרכז */
     if(x0 || y0 || x1!==Q.art.w || y1!==Q.art.h){ A.forEach(q=>{ q.paths = q.paths.map(z=>Array.from(z, (v, i)=>v - (i%2 ? y0 : x0))); }); Q.art = Object.assign({}, Q.art, {w:x1 - x0, h:y1 - y0}); } }
   const M = new Map(); A.filter(q=>!inn.includes(q)).forEach(q=>{ const k = nearRal(q.src).ral, c = M.get(k) || {ral:k, src:q.src, top:0, area:0, ids:[]}, a = ar(q); c.area += a; if(a > c.top){ c.top = a; c.src = q.src; } c.ids.push(q.id); M.set(k, c); });
-  const cl = [...M.values()].sort((a, b)=>b.area - a.area), bi = cl.length > 1 ? cl.findIndex(c=>c.ral===LG_RAL) : -1, blk = bi < 0 ? null : cl.splice(bi, 1)[0]; Object.assign(Q, {cl, blk, ov:{}, pk:[], bk:LG_RAL, inn:inn.map(q=>q.id), n:cl.length, cols:cl.map(c=>c.ral===LG_RAL && fc()===LG_RAL ? '9003' : c.ral), lead:0, pos:fit()}); remap(); }
+  const cl = [...M.values()].sort((a, b)=>b.area - a.area), bi = cl.length > 1 ? cl.findIndex(c=>c.ral===LG_RAL) : -1, blk = bi < 0 ? null : cl.splice(bi, 1)[0]; Object.assign(Q, {cl, blk, ov:{}, pk:[], bk:LG_RAL, inn:inn.map(q=>q.id), n:cl.length, thru:false, cols:cl.map(c=>c.ral===LG_RAL && fc()===LG_RAL ? '9003' : c.ral), lead:0, pos:fit()}); remap(); }
 const into = k => { if(k < Q.n) return k; let b = 0; for(let j=1;j<Q.n;j++) if(ldist(Q.cl[k].src, Q.cl[j].src) < ldist(Q.cl[k].src, Q.cl[b].src)) b = j; return b; };
 /* fc: צבע הפלטה הקדמית (רומן, 22/12/2026: "הפלטה החיצונית … לא חייבת תמיד להיות שחורה. רק האחורית"). צבע ששווה לה הוא פשוט המתכת שלה, ולכן בלי פלטה;
    ולהפך — שחור שבלוגו מקבל פלטה שחורה כשהחזית אינה שחורה, אחרת הוא היה נעלם */
@@ -83,9 +83,11 @@ let BC = {};
 /* ov: חלק בלוגו שקיבל צבע משלו בלחיצה עליו (רומן, 22/12/2026: "את החצי ירח בצבע אחר"). צבע חדש מוסיף פלטה. pk: החלקים שנבחרו עכשיו, לא נשמר */
 /* 1 כשהחלקים השחורים בלוגו הם פלטה משלהם */
 const bkp = () => Q.blk && eff(Q.bk)!=='base' && !Q.cols.slice(0, Q.n).includes(Q.bk) ? 1 : 0;
-function remap(){ const m = {}; Q.ov = Q.ov || {}; Q.cl.forEach((c, k)=>c.ids.forEach(id=>{ m[id] = part(Q.cols[into(k)]); })); if(Q.blk){ const cut = part(Q.bk)==='back' ? blkCut() : null; Q.blk.ids.forEach(id=>{ m[id] = cut && cut.has(id) ? 'back' : eff(Q.bk); }); } for(const id in Q.ov) if(id in m) m[id] = part(Q.ov[id]); Q.inn.forEach(id=>{ m[id] = 'base'; }); Q.map = m; }
+function remap(){ const m = {}; Q.ov = Q.ov || {}; Q.cl.forEach((c, k)=>c.ids.forEach(id=>{ m[id] = part(Q.cols[into(k)]); })); if(Q.blk){ const cut = part(Q.bk)==='back' ? blkCut() : null; Q.blk.ids.forEach(id=>{ m[id] = cut && cut.has(id) ? 'back' : eff(Q.bk); }); } for(const id in Q.ov) if(id in m) m[id] = part(Q.ov[id]); if(Q.thru && S3()) for(const id in m) m[id] = 'back';   /* 102.16.0: "2 שכבות" — הלוגו כולו חתוך עד הגב */
+  Q.inn.forEach(id=>{ m[id] = 'base'; }); Q.map = m; }
 const leadRal = () => { const c = Q.cols.slice(0, Q.n).map(eff), v = c[Q.lead]; return v && v!=='base' ? v : c.find(x=>x!=='base'); };
 /* מי בוחר צבע מוביל: הצוות, ואיש מכירות גם במצב "מול לקוח" */
+const hasLogo = r => !!r && (r.order.length > 0 || Object.values(Q.map || {}).includes('back'));   /* 102.16.0 */
 const rep = () => (!!SESSION && SESSION.kind==='staff') || (typeof SALES_WHO!=='undefined' && !!SALES_WHO);
 /* RAL קרוב — הצעה בלבד; המשתמש קובע */
 const LAB = new Map(); function labOf(h){ if(!LAB.has(h)){ const f = v => { v = parseInt(v, 16)/255; return 0.01 + (v <= 0.04045 ? v/12.92 : ((v + 0.055)/1.055)**2.4); }, r = f(h.slice(1, 3)), g = f(h.slice(3, 5)), b = f(h.slice(5, 7)), l = Math.cbrt(0.4122214708*r + 0.5363325363*g + 0.0514459929*b), m = Math.cbrt(0.2119034982*r + 0.6806995451*g + 0.1073969566*b), s = Math.cbrt(0.0883024619*r + 0.2817188376*g + 0.6299787005*b); LAB.set(h, [0.2104542553*l + 0.793617785*m - 0.0040720468*s, 1.9779984951*l - 2.428592205*m + 0.4505937099*s, 0.0259040371*l + 0.7827717662*m - 0.808675766*s]); } return LAB.get(h); }
@@ -114,9 +116,9 @@ async function calc(){ const n = Q, k = JSON.stringify([Q.map, Q.pos, Q.order, Q
 const save = () => { if(Q.solo) lgIdb('priv', 'solo', Object.assign({v:3, src:Q.src, art:Q.art, lib:Q.lib || null, dirty:dirty()}, JSON.parse(snap()))); };
 /* שמור (23/12/2026): Q.lib = {id, rev, customer, name, can, k} הלוגו במאגר שעליו עובדים; k = טביעת העיצוב כפי שנשמר. "חזית הכלוב" (fr) היא תצוגה בלבד ואינה שינוי */
 const mark = () => { const o = JSON.parse(snap()); delete o.fr; const t = JSON.stringify([o, Q.src && Q.src.name]); let h = 5381; for(let i=0;i<t.length;i++) h = (h*33 ^ t.charCodeAt(i)) >>> 0; return h.toString(36) + t.length; }, dirty = () => !Q.lib || Q.lib.k!==mark();
-const snap = () => JSON.stringify(Object.assign({map:Q.map, pos:Q.pos, order:Q.order, edits:Q.edits}, Q.solo ? {cl:Q.cl, blk:Q.blk, bk:Q.bk, ov:Q.ov, inn:Q.inn, n:Q.n, cols:Q.cols, lead:Q.lead, fr:Q.fr || LG_RAL, fc:Q.fc || LG_RAL} : {})); let H = [], HI = -1;
+const snap = () => JSON.stringify(Object.assign({map:Q.map, pos:Q.pos, order:Q.order, edits:Q.edits}, Q.solo ? Object.assign({cl:Q.cl, blk:Q.blk, bk:Q.bk, ov:Q.ov, inn:Q.inn, n:Q.n, cols:Q.cols, lead:Q.lead, fr:Q.fr || LG_RAL, fc:Q.fc || LG_RAL}, Q.thru ? {thru:true} : {}) : {})); let H = [], HI = -1;
 function hist(reset){ if(reset){ H = []; HI = -1; } const s = snap(); if(H[HI]===s) return; H = H.slice(0, HI + 1); H.push(s); if(H.length > 60) H.shift(); HI = H.length - 1; }
-function step(d){ if(!Q.art || HI + d < 0 || HI + d >= H.length) return; HI += d; Object.assign(Q, JSON.parse(H[HI]), {pk:[]}); later(); paint(); }
+function step(d){ if(!Q.art || HI + d < 0 || HI + d >= H.length) return; HI += d; Object.assign(Q, {thru:false}, JSON.parse(H[HI]), {pk:[]}); later(); paint(); }
 function change(f){ f(); if(Q.solo) remap(); hist(); later(); paint(); }
 
 /* ---------- הממשק ---------- */
@@ -186,7 +188,7 @@ const fromLib = row => reopen('solo', Object.assign({}, row.recipe, {lib:{id:row
 /* מתכון מהשרת הוא נתון: כל טקסט בו קצר ופשוט (מזהים, RAL, hex), חוץ משם הקובץ ומהתמונה, שהיא data:image בלבד */
 const TXT = /^[\w#.:+ -]{0,80}$/, clean = p => { try{ if(p.v!==3 || !p.src || !/^data:image\/(png|jpeg|webp|svg\+xml);base64,[A-Za-z0-9+/=]+$/.test(p.src.src) || typeof p.src.name!=='string' || !Array.isArray(p.art.regions) || !(p.art.w > 0 && p.art.h > 0) || !p.pos || !Array.isArray(p.cl) || !Array.isArray(p.cols)) return false;
     const ok = (v, d) => v==null || typeof v==='number' && isFinite(v) || typeof v==='boolean' || typeof v==='string' && TXT.test(v) || typeof v==='object' && d < 12 && Object.keys(v).every(k=>(Array.isArray(v) || TXT.test(k)) && ok(v[k], d + 1)), {src, ...rest} = p, {src:_, name, ...s2} = src; return ok(rest, 0) && ok(s2, 0); }catch(_){ return false; } };
-async function reopen(id, rec){ const n = Q, p = rec || await lgIdb('priv', id); if(n!==Q || !p || !p.art) return; if(Q.solo){ Q.lib = p.lib || null; Q.src = Object.assign({}, p.src, {name:String(p.src.name || '').replace(/[\p{C}\uFFFD]/gu, '')}); Q.art = p.art; if(p.v===3){ for(const k of ['cl', 'blk', 'bk', 'inn', 'n', 'cols', 'lead', 'pos', 'order', 'edits']) Q[k] = p[k]; for(const k of ['fr', 'fc']) Q[k] = stock(p[k]) || RAL.has(p[k]) ? p[k] : LG_RAL; if(Q.bk==='base' && !p.fc) Q.bk = LG_RAL; Q.pk = []; Q.ov = {}; for(const id in p.ov || {}) if(stock(p.ov[id]) || RAL.has(p.ov[id])) Q.ov[id] = p.ov[id]; Q.pos = Object.assign(fit(), {w:Math.min(fit().w, p.pos.w)}); remap(); } else { Object.assign(Q, {order:null, edits:[]}); colors(); } if(rec) Q.lib.k = mark(); hist(true); paint(); calc(); return; } Object.assign(Q, {src:p.src, art:p.art, map:p.map, pos:p.pos, order:p.order, edits:p.edits || []}); hist(true); paint(); calc(); }
+async function reopen(id, rec){ const n = Q, p = rec || await lgIdb('priv', id); if(n!==Q || !p || !p.art) return; if(Q.solo){ Q.lib = p.lib || null; Q.src = Object.assign({}, p.src, {name:String(p.src.name || '').replace(/[\p{C}\uFFFD]/gu, '')}); Q.art = p.art; if(p.v===3){ for(const k of ['cl', 'blk', 'bk', 'inn', 'n', 'cols', 'lead', 'pos', 'order', 'edits']) Q[k] = p[k]; Q.thru = p.thru===true; for(const k of ['fr', 'fc']) Q[k] = stock(p[k]) || RAL.has(p[k]) ? p[k] : LG_RAL; if(Q.bk==='base' && !p.fc) Q.bk = LG_RAL; Q.pk = []; Q.ov = {}; for(const id in p.ov || {}) if(stock(p.ov[id]) || RAL.has(p.ov[id])) Q.ov[id] = p.ov[id]; Q.pos = Object.assign(fit(), {w:Math.min(fit().w, p.pos.w)}); remap(); } else { Object.assign(Q, {order:null, edits:[]}); colors(); } if(rec) Q.lib.k = mark(); hist(true); paint(); calc(); return; } Object.assign(Q, {src:p.src, art:p.art, map:p.map, pos:p.pos, order:p.order, edits:p.edits || []}); hist(true); paint(); calc(); }
 function close(quiet){ clearTimeout(deb); kill(); free(); const d = el('lge'); if(d) d.remove(); D.documentElement.classList.remove('lge-on'); Q = null; if(!quiet && last && last.isConnected) last.focus(); }
 function keys(e){ if(e.key==='Escape'){ e.stopPropagation(); if(back()) return; close(); return; } const z = (e.ctrlKey || e.metaKey) && e.key.toLowerCase()==='z'; if(z && !/^(INPUT|SELECT)$/.test(e.target.tagName)){ e.preventDefault(); e.stopPropagation(); step(e.shiftKey ? 1 : -1); return; }
   if(e.key==='Tab'){ const L = [...el('lge').querySelectorAll('button,select,input,[tabindex="0"],summary')].filter(x=>!x.disabled && x.offsetParent && x.type!=='file'); if(!L.length) return; const a = L[0], b = L[L.length - 1]; if(e.shiftKey && D.activeElement===a){ e.preventDefault(); b.focus(); } else if(!e.shiftKey && D.activeElement===b){ e.preventDefault(); a.focus(); } }
@@ -241,8 +243,8 @@ function soloPanel(){
   if(rep()) h += layerPanel(r, ovc);
   else {
     const counts = [...new Set([...Array(N)].map((_, i)=>i + 2 + bp).concat(cur))].sort((a, b)=>a - b);
-    h += `<div class="lgs-h"><h3>${counts.length > 1 ? 'מספר צבעים' : 'צבעים'}</h3>${counts.length > 1 ? `<div class="lge-seg" role="group" aria-label="מספר צבעים כולל החזית">${counts.map(v=>`<button type="button" data-n="${v}" data-fk="n${v}" aria-pressed="${v===cur}" aria-label="${v} צבעים, כולל הפלטה הקדמית">${v}</button>`).join('')}</div>` : ''}</div>`;
-    h += `<ul class="lgs-g">${Q.cl.slice(0, Q.n).map((c, i)=>crow(i, Q.n===1 ? 'לוגו' : 'צבע ' + (i + 1), real(Q.cols[i]), Q.n > 1 ? c.src : '')).join('')}${Q.blk ? crow('bk', 'שחור', real(Q.bk), Q.blk.src) : ''}${ovc.map(c=>crow('o' + c, 'חלק נפרד', c)).join('')}${crow('fc', 'חזית', fc())}${RIGS[Q.view] ? crow('fr', Q.view==='gl' ? 'כלוב' : 'פולי', Q.fr || LG_RAL) : ''}</ul>`;
+    const seg = counts.length > 1 || S3(); h += `<div class="lgs-h"><h3>${seg ? 'מספר צבעים' : 'צבעים'}</h3>${seg ? `<div class="lge-seg" role="group" aria-label="מספר צבעים כולל החזית">${S3() ? `<button type="button" data-thru="1" data-fk="thru" aria-pressed="${!!Q.thru}" aria-label="לוגו חתוך עד הגב השחור, 2 שכבות" title="הלוגו חתוך בפלטה הקדמית, ורואים דרכו את הגב השחור">חתוך</button>` : ''}${counts.map(v=>`<button type="button" data-n="${v}" data-fk="n${v}" aria-pressed="${v===cur && !Q.thru}" aria-label="${v} צבעים, כולל הפלטה הקדמית">${v}</button>`).join('')}</div>` : ''}</div>`;
+    h += `<ul class="lgs-g">${Q.thru ? `<li><div class="lgs-r"><span class="lgs-t">לוגו</span><div class="lgs-fixed">${colorName(LG_RAL)}</div></div><p class="lge-n">הלוגו חתוך עד הגב, ולכן הוא בצבע הגב.</p></li>` : Q.cl.slice(0, Q.n).map((c, i)=>crow(i, Q.n===1 ? 'לוגו' : 'צבע ' + (i + 1), real(Q.cols[i]), Q.n > 1 ? c.src : '')).join('') + (Q.blk ? crow('bk', 'שחור', real(Q.bk), Q.blk.src) : '') + ovc.map(c=>crow('o' + c, 'חלק נפרד', c)).join('')}${crow('fc', 'חזית', fc())}${RIGS[Q.view] ? crow('fr', Q.view==='gl' ? 'כלוב' : 'פולי', Q.fr || LG_RAL) : ''}</ul>`;
   }
   const limits = `min="${Math.min(60, F)}" max="${F}" step="1" value="${Math.round(Q.pos.w)}"`;
   h += `<div class="lgs-size"><label for="lgs-w">רוחב הלוגו</label><div><input type="number" inputmode="numeric" id="lgs-w" dir="ltr" data-fk="width" ${limits} aria-label="רוחב הלוגו במ״מ"><span>מ״מ</span></div>
@@ -251,7 +253,7 @@ function soloPanel(){
   if(r){
     h += soloCheck(r);
     if(staff()) h += cutPanel(r);
-    else if(!rep() && r.order.length) h += `<div class="lgs-layers"><h3>שכבות<output>${r.order.length + 2}</output></h3><p class="lge-n lgs-y">מהגב לחזית: ${[LG_RAL, ...r.order, fc()].map(c=>esc(nm(c))).join(', ')}</p></div>`;
+    else if(!rep() && hasLogo(r)) h += `<div class="lgs-layers"><h3>שכבות<output>${r.order.length + 2}</output></h3><p class="lge-n lgs-y">מהגב לחזית: ${[LG_RAL, ...r.order, fc()].map(c=>esc(nm(c))).join(', ')}</p></div>`;
   }
   return h;
 }
@@ -260,7 +262,7 @@ function soloPanel(){
 function soloCheck(r){
   const groups = findings(r), issues = [], thin = r.diag.filter(d=>THIN.includes(d.code));
   const layers = [...new Set(thin.map(d=>d.layer).filter(k=>k>0).map(k=>k + 1))];
-  if(!r.order.length) issues.push('הלוגו והחזית באותו צבע. בחרו צבע אחר ללוגו.');
+  if(!hasLogo(r)) issues.push('הלוגו והחזית באותו צבע. בחרו צבע אחר ללוגו.');
   if(r.fix.length) issues.push('יש חלק פנימי בלי חיבור, והוא ייפול אחרי החיתוך');
   if(!r.check.ok) issues.push(DG.mismatch);
   if(thin.length) issues.push(thinTxt(r, thin.length));
@@ -290,13 +292,14 @@ function layerOptions(order){
     if(c!=='base' && c!=='back') colors.add(c);
     if(colors.size && !choices.has(colors.size + 1)) choices.set(colors.size + 1, i + 1);
   });
-  choices.set(selected, Q.n);
+  if(!Q.thru) choices.set(selected, Q.n); else if(!choices.size) choices.set(Q.n + 1, Q.n);   /* תמיד יש דרך חזרה מהחיתוך, גם כשצבע הלוגו שווה לחזית */
   const caption = n => cnt(n,'צבע אחד','צבעים');
   const heading = `<h3>${fIco('layers')}צבעים ושכבות</h3>`;
-  if(choices.size===1) return `<div class="lgs-h">${heading}<span class="lge-n">${caption(selected)} · ${selected+1} שכבות</span></div>`;
+  const thru = S3() ? `<button type="button" data-thru="1" data-fk="thru" aria-pressed="${!!Q.thru}" title="הלוגו חתוך בפלטה הקדמית, ורואים דרכו את הגב השחור"><b>לוגו חתוך</b><small>2 שכבות</small></button>` : '';
+  if(choices.size===1 && !thru) return `<div class="lgs-h">${heading}<span class="lge-n">${caption(selected)} · ${selected+1} שכבות</span></div>`;
   return `<div class="lgs-choices">${heading}
     <div class="lge-seg" role="group" aria-label="מספר צבעים כולל החזית ומספר שכבות כולל הגב">
-    ${[...choices.keys()].sort((a,b)=>a-b).map(n=>`<button type="button" data-n="${n}" data-groups="${choices.get(n)}" data-fk="n${n}" aria-pressed="${n===selected}"><b>${caption(n)}</b><small>${n+1} שכבות</small></button>`).join('')}</div></div>`;
+    ${thru}${[...choices.keys()].sort((a,b)=>a-b).map(n=>`<button type="button" data-n="${n}" data-groups="${choices.get(n)}" data-fk="n${n}" aria-pressed="${n===selected && !Q.thru}"><b>${caption(n)}</b><small>${n+1} שכבות</small></button>`).join('')}</div></div>`;
 }
 
 /* הסדר נקבע לפי הפלטות שחושבו. מקורות צבע שאוחדו נשארים זמינים לעריכה גם כשאין להם פלטה משלהם. */
@@ -309,7 +312,7 @@ function layerPanel(r, overrides){
   overrides.forEach(c=>inputs.push({k:'o'+c, c, label:'חלק נפרד'}));
   const move = (c, j, d, label)=>`<button type="button" class="lge-i" data-mv="${j}:${d}" data-fk="${d===1 ? 'd' : 'u'}${j}" ${!r || j+d<0 || j+d>=order.length ? 'disabled' : ''} aria-label="${esc(cl_(c))}, ${label}" title="${label}">${fIco('down')}</button>`;
   const rows = [LG_RAL, ...order, fc()].map((c,i)=>{
-    const front = i===order.length+1, middle = i && !front, name = !i ? 'גב' : front ? 'חזית' : 'לוגו';
+    const front = i===order.length+1, middle = i && !front, name = !i ? (Q.thru ? 'לוגו' : 'גב') : front ? 'חזית' : 'לוגו';
     const index = middle ? inputs.findIndex(x=>x.c===c) : -1;
     const source = front ? {k:'fc'} : index>=0 ? inputs.splice(index,1)[0] : null;
     const buttons = middle && order.length>1 ? move(c,i-1,-1,'שכבה אחת אחורה') + move(c,i-1,1,'שכבה אחת קדימה') : '';
@@ -319,7 +322,7 @@ function layerPanel(r, overrides){
       <div class="lgs-move">${!i ? `${fIco('lock')}קבוע` : buttons}</div>
       </div>${source && Q.dd===String(source.k) ? pal(source.k,c) : ''}</li>`;
   });
-  const extra = inputs.map(x=>crow(x.k,x.label,x.c,x.src)).join('')
+  const extra = (Q.thru ? '' : inputs.map(x=>crow(x.k,x.label,x.c,x.src)).join(''))
     + (leads().length>1 ? crow('ld','לוגו IRON',leadRal()) : '')
     + (RIGS[Q.view] ? crow('fr',Q.view==='gl' ? 'כלוב' : 'פולי',Q.fr || LG_RAL) : '');
   return layerOptions(order) + `<section class="lgs-stack" aria-label="סדר השכבות">
@@ -381,7 +384,7 @@ function wire(p){ const on = (s, f) => p.querySelectorAll(s).forEach(b=>f(b)); o
     };
   });
   on('[data-range]', b=>{ b.oninput = ()=>{ Q.pos.w = +b.value; const i = p.querySelector('[data-pos="w"]'); if(i) i.value = b.value; const o = el('lgs-w'); if(o) o.value = b.value; later(); }; b.onchange = ()=>hist(); }); on('[data-mv]', b=>b.onclick = ()=>{ if(!Q.res) return; const [i, d] = b.dataset.mv.split(':').map(Number), o = [...Q.res.order]; [o[i], o[i + d]] = [o[i + d], o[i]]; change(()=>{ Q.order = o; }); });
-  on('[data-br]', b=>b.onclick = ()=>{ const {t, ral, poly} = Q.res.fix[+b.dataset.br]; change(()=>{ Q.edits = Q.edits.concat({t, ral, poly}); }); }); on('[data-prof]', b=>b.onchange = ()=>{ Q.prof = b.value; later(); paint(); }); on('[data-n]', b=>b.onclick = ()=>b.getAttribute('aria-pressed')==='true' || change(()=>{ Q.n = +b.dataset.groups || Math.max(1, Math.min(Q.cl.length, +b.dataset.n - 1 - bkp())); Q.ov = {}; Q.pk = []; Q.order = null; Q.fan = false; Q.dd = null; if(Q.cols[Q.lead]==='base' || Q.lead >= Q.n) Q.lead = 0; })); on('[data-dd]', b=>b.onclick = ()=>{ Q.dd = Q.dd===b.dataset.dd ? null : b.dataset.dd; Q.fan = false; Q.pk = []; paint(); const o = el('lge-p').querySelector('.lgs-g .lgs-pal'); if(o) o.scrollIntoView({block:'nearest'}); }); on('[data-pc]', b=>b.onclick = ()=>pick1(b.closest('[data-pal]').dataset.pal, b.dataset.pc)); on('[data-fan]', b=>b.onclick = ()=>{ Q.fan = !Q.fan; paint(); const i = el('lge-p').querySelector('[data-rs]'); if(i) i.focus({preventScroll:true}); });
+  on('[data-br]', b=>b.onclick = ()=>{ const {t, ral, poly} = Q.res.fix[+b.dataset.br]; change(()=>{ Q.edits = Q.edits.concat({t, ral, poly}); }); }); on('[data-prof]', b=>b.onchange = ()=>{ Q.prof = b.value; later(); paint(); }); on('[data-n]', b=>b.onclick = ()=>b.getAttribute('aria-pressed')==='true' || change(()=>{ Q.thru = false; Q.n = +b.dataset.groups || Math.max(1, Math.min(Q.cl.length, +b.dataset.n - 1 - bkp())); Q.ov = {}; Q.pk = []; Q.order = null; Q.fan = false; Q.dd = null; if(Q.cols[Q.lead]==='base' || Q.lead >= Q.n) Q.lead = 0; })); on('[data-thru]', b=>b.onclick = ()=>Q.thru || change(()=>{ Q.thru = true; Q.ov = {}; Q.pk = []; Q.order = null; Q.fan = false; Q.dd = null; })); on('[data-dd]', b=>b.onclick = ()=>{ Q.dd = Q.dd===b.dataset.dd ? null : b.dataset.dd; Q.fan = false; Q.pk = []; paint(); const o = el('lge-p').querySelector('.lgs-g .lgs-pal'); if(o) o.scrollIntoView({block:'nearest'}); }); on('[data-pc]', b=>b.onclick = ()=>pick1(b.closest('[data-pal]').dataset.pal, b.dataset.pc)); on('[data-fan]', b=>b.onclick = ()=>{ Q.fan = !Q.fan; paint(); const i = el('lge-p').querySelector('[data-rs]'); if(i) i.focus({preventScroll:true}); });
   on('[data-px]', b=>b.onclick = ()=>{ Q.pk = []; Q.fan = false; paint(); }); on('[data-ox]', b=>b.onclick = ()=>{ Q.fan = false; Q.dd = null; change(()=>{ for(const id in Q.ov) if(Q.ov[id]===b.dataset.ox) delete Q.ov[id]; Q.order = null; }); }); fanWire(p);
   on('[data-stf]', b=>b.ontoggle = ()=>{
     if(!b.isConnected || !Q) return;
@@ -403,7 +406,7 @@ function fanWire(p){ const f = p.querySelector('.lgs-fan'); if(!f) return; const
   i.oninput = ()=>{ const q = i.value.replace(/\D/g, ''); let n = 0; B.forEach(b=>{ const on = b.dataset.ral.startsWith(q); b.hidden = !on; n += on; }); f.querySelectorAll('.lgs-fl>div').forEach(d=>{ d.hidden = !d.querySelector('[data-ral]:not([hidden])'); }); f.querySelector('.lgs-fl>p').hidden = n > 0; }; }
 function act(a){ const n = Q; if(a==='pick') return pick(); if(a==='bgok'){ Q.src.bgAsk = false; return paint(); } if(a==='bg'){ const s = Object.assign({}, Q.src, {keep:!Q.src.keep}), old = Q.src.bg; fromImage(s, n, s.keep ? 'none' : 'border').then(()=>{ if(n===Q){ s.bg = s.bg || old; paint(); } }).catch(e=>{ if(n===Q) fail(e); }); return; }
   if(a==='recalc'){ Q.stop = false; return calc(); } if(a==='spot'){ Q.spot = (Q.spot + 1) % Q.marks.length; return paint(); } if(a==='marks'){ Q.spot = 0; Q.mk = !(Q.mk && Q.view==='2d'); if(Q.mk){ Q.view = '2d'; Q.dd = null; Q.fan = false; } return paint(); } if(a==='new'){ if(Q.lib) return open('solo', {fresh:true}); lgIdb('priv', 'solo', {v:3}); return open('solo'); } if(a==='center') return change(()=>{ Q.pos.x = CX; Q.pos.y = CY; }); if(a==='auto') return change(()=>{ Q.order = null; }); if(a==='bridge'){ const F = Q.res.fix.map(({t, ral, poly})=>({t, ral, poly})); return change(()=>{ Q.edits = Q.edits.concat(F); }); } if(a==='noedits') return change(()=>{ Q.edits = []; }); if(a==='dxf') return exportDraft(); if(a==='admin'){ if(window.LogoAdmin) return LogoAdmin.open(); const s = D.createElement('script'); s.src = LG_BASE + 'logo-admin.js?v=1'; s.onload = ()=>LogoAdmin.open(); s.onerror = ()=>fail({code:'internal'}); D.head.appendChild(s); } }
-function foot(){ const f = el('lge-f'); if(!f || !Q) return; const r = Q.res, n = r ? r.order.length : 0; let s = 0; if(r) for(let k=1;k<=n;k++){ const u = unitPrice('LOGO-P' + k); s = u==null || s==null ? null : s + u; } const all = lgMounts().filter(m=>m.tpl===T.id).length, ok = !!r && n > 0 && !Q.stale;
+function foot(){ const f = el('lge-f'); if(!f || !Q) return; const r = Q.res, n = r ? r.order.length : 0; let s = 0; if(r) for(let k=1;k<=n;k++){ const u = unitPrice('LOGO-P' + k); s = u==null || s==null ? null : s + u; } const all = lgMounts().filter(m=>m.tpl===T.id).length, ok = !!r && hasLogo(r) && !Q.stale;
   /* רומן, 22/12/2026: "כרגע תוריד מחירים לגמרי" */
   if(Q.solo){
     if(!Q.art){ f.innerHTML = ''; return; }
@@ -428,7 +431,7 @@ function svWire(f, ok){ if(el('lge-prod')) el('lge-prod').onclick = produce; con
   if(F){ el('lge-cu').oninput = e=>{ Q.svc = e.target.value; }; el('lge-nt').oninput = e=>{ Q.svn = e.target.value; }; F.onsubmit = e=>{ e.preventDefault(); const c = (Q.svc || '').trim(); if(!c){ el('lge-cu').focus(); el('lge-cu').setAttribute('aria-invalid', 'true'); return; } store({customer:c, name:(Q.svn || '').trim()}); }; } }
 /* קובץ המקור נשמר מוקטן: הוא נחוץ רק לתמונה הקטנה ולהחזרת הרקע. הפלטות נשמרות כקווים, בלי קשר אליו */
 async function slim(src){ if(src.length < 7e5) return src; const im = await new Promise((ok, no)=>{ const i = new Image(); i.onload = ()=>ok(i); i.onerror = no; i.src = src; }), w = im.naturalWidth || 1600, h = im.naturalHeight || 800; for(const m of [1600, 1000, 600]){ const k = Math.min(1, m/Math.max(w, h)), c = D.createElement('canvas'); c.width = Math.max(2, Math.round(w*k)); c.height = Math.max(2, Math.round(h*k)); c.getContext('2d').drawImage(im, 0, 0, c.width, c.height); const u = c.toDataURL('image/webp', .9); if(u.length < 1.5e6) return u; } throw {code:'size'}; }
-async function store(neu){ const n = Q, r = Q.res; if(!r || Q.stale || Q.svb || !r.order.length) return; Q.svb = true; Q.sv = false; Q.sve = ''; foot(); let e = '', x = null; const k = mark();
+async function store(neu){ const n = Q, r = Q.res; if(!r || Q.stale || Q.svb || !hasLogo(r)) return; Q.svb = true; Q.sv = false; Q.sve = ''; foot(); let e = '', x = null; const k = mark();
   try{ const src = Object.assign({}, Q.src, {src:await slim(Q.src.src)}); delete src.text; delete src.pdf;
     const view = {v:2, w:T.w, b0:T.baseThickMm, base:r.baseBodies, layers:r.layers.map((c, i)=>{ const ral = c==='base' ? fc() : c; return {ral, hex:hexOf(ral).toLowerCase(), t:r.stack.t[i + 1], z:r.stack.z[i + 1], bodies:r.bodies[i]}; })}, recipe = Object.assign({v:3, src, art:Q.art}, JSON.parse(snap()));
     const im = await flat(true, 640, 172), c = D.createElement('canvas'); c.width = 640; c.height = 172; c.getContext('2d').drawImage(im, 0, 0); const thumb = c.toDataURL('image/webp', .86);
@@ -440,7 +443,7 @@ async function store(neu){ const n = Q, r = Q.res; if(!r || Q.stale || Q.svb || 
    המזהה הוא טביעת אצבע של מה שנראה: אותה צורה ואותם צבעים ⇒ אותו מזהה, גם במכשיר אחר */
 async function build(){ const r = Q.res, pr = prof(Q.prof), layers = r.order.map((ral, i)=>({ral, t:r.stack.t[i + 1], bodies:r.bodies[i]})), sig = JSON.stringify(Object.assign({tpl:T.id, rev:T.rev, layers}, fc()===LG_RAL ? {} : {front:fc()}, S3() ? {face:r.bodies[r.order.length]} : {})), h = new Uint8Array(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(sig))); const id = 'L' + [...h.slice(0, 12)].map(b=>b.toString(16).padStart(2, '0')).join('');
   return {a:{v:1, id, tpl:T.id, tplRev:T.rev, eng:r.eng, layers, geoOk:r.check.ok && !r.diag.some(d=>d.sev==='block' && !SOFT.has(d.code)), diag:[...new Set(r.diag.map(d=>d.code))]}, sha:[...h].map(b=>b.toString(16).padStart(2, '0')).join(''), pr}; }
-async function apply(all){ const n = Q; if(!Q.res || Q.stale || !Q.res.order.length) return; try{ const {a} = await build(); if(n!==Q) return; await lgPut(a, {v:1, src:Q.src, art:Q.art, map:Q.map, pos:Q.pos, order:Q.order, edits:Q.edits}); if(n!==Q) return; const ks = all ? lgMounts().filter(m=>m.tpl===T.id).map(m=>m.key) : [Q.key], k = Q.key; close(true); lgSet(ks, a.id); lgOpen(k); note(ks.length > 1 ? `הלוגו הוחל על ${ks.length} קורות` : 'הלוגו הוחל על הקורה', true); }catch(e){ if(n===Q) fail(e); } }
+async function apply(all){ const n = Q; if(!Q.res || Q.stale || !hasLogo(Q.res)) return; try{ const {a} = await build(); if(n!==Q) return; await lgPut(a, {v:1, src:Q.src, art:Q.art, map:Q.map, pos:Q.pos, order:Q.order, edits:Q.edits}); if(n!==Q) return; const ks = all ? lgMounts().filter(m=>m.tpl===T.id).map(m=>m.key) : [Q.key], k = Q.key; close(true); lgSet(ks, a.id); lgOpen(k); note(ks.length > 1 ? `הלוגו הוחל על ${ks.length} קורות` : 'הלוגו הוחל על הקורה', true); }catch(e){ if(n===Q) fail(e); } }
 
 /* ---------- 2D: הקורה מלפנים. מה שמצויר הוא התוצאה המחושבת, לא הקובץ ---------- */
 const THIN = ['neck', 'thin', 'thin-part', 'slot'], mmT = w => '\u2066' + String(+w.toFixed(2)) + '\u2069';
@@ -517,7 +520,7 @@ function frame(fast, out){ if(!V || !el('lge-st')) return; const b = el('lge-st'
 /* 102.15.0 (רומן, 26/12/2026: "על כל פלטה את הקוד צבע שלה" — "נשלח את זה ללקוח וגם לצבעיה"). במפורק בלבד: נקודה על כל פלטה, קו, ומתחת עיגול צבע, שם ו-RAL.
    הנקודה — בחלק הגלוי של הפלטה (קו המתאר שלה מחוץ לפלטות שלפניה), הנמוך והשמאלי ביותר (ומשם 9px פנימה, אל הפלטה), ורחוק מהנקודות שכבר נבחרו: כך כל פלטה מקבלת נקודה משלה גם כשהן צפופות.
    התוויות בשורה מתחת לדגם, מסודרות לפי מיקום הנקודות ונדחפות כדי לא לעלות זו על זו (שתי שורות כשאין מקום). בבמה נמוכה (טלפון) — בלי */
-function tags(w, h){ const s = el('lge-st'); let L = el('lge-tg'); const ps = Q.view==='ex' && Q.res && s && h >= 240 && w >= 340 ? V.g.children.filter(m=>m.userData.i >= 1 && m.userData.bd && m.userData.ral) : [];
+function tags(w, h){ const s = el('lge-st'); let L = el('lge-tg'); const ps = Q.view==='ex' && Q.res && s && h >= 240 && w >= 340 ? V.g.children.filter(m=>(m.userData.i >= 1 || (Q.thru && m.userData.i===0)) && m.userData.bd && m.userData.ral) : [];
   if(!ps.length){ if(L) L.remove(); return; } if(!L){ L = D.createElement('div'); L.id = 'lge-tg'; L.className = 'lge-tg'; L.setAttribute('role', 'list'); L.setAttribute('aria-label', 'צבעי הפלטות'); s.appendChild(L); }
   V.g.updateMatrixWorld(true); const v = new THREE.Vector3(), k = 1/(LG_U*10), cam = V.cam.position, pr = (m, x, y) => { v.set(x*k, y*k, 0).applyMatrix4(m.matrixWorld).project(V.cam); return [(v.x + 1)/2*w, (1 - v.y)/2*h]; };
   const pl = ps.map(m=>{ const R = m.userData.bd.map(b=>{ const r = b[0], n = r.length/2, st = Math.max(1, Math.floor(n/160)), q = []; for(let j=0;j<n;j+=st) q.push(pr(m, r[2*j], r[2*j + 1])); return q; });
@@ -526,8 +529,8 @@ function tags(w, h){ const s = el('lge-st'); let L = el('lge-tg'); const ps = Q.
   const got = []; pl.slice().sort((a, b)=>b.d - a.d).forEach(P=>{ const all = [].concat(...P.R); let y0 = Infinity, y1 = -Infinity, cx = 0; all.forEach(p=>{ y0 = Math.min(y0, p[1]); y1 = Math.max(y1, p[1]); cx += p[0]; }); cx /= all.length || 1; const cy = (y0 + y1)/2;
     const fr = pl.filter(o=>o.d < P.d - .01), vis = all.filter(p=>p[1] >= y0 + (y1 - y0)*.4 && !fr.some(o=>o.R.some(q=>inP(p, q)))), C = vis.length ? vis : all; let best = null, bs = -Infinity;
     C.forEach(p=>{ const md = got.length ? Math.min(...got.map(g=>Math.hypot(g.x - p[0], g.y - p[1]))) : 80, sc = p[1] - p[0]*.6 + Math.min(md, 80)*2.2; if(sc > bs){ bs = sc; best = p; } });
-    got.push({x:best[0] + Math.sign(cx - best[0])*3, y:best[1] + Math.sign(cy - best[1])*9, ral:P.m.userData.ral, face:P.m.userData.face}); });
-  const A = got.sort((p, q)=>p.x - q.x), name = p => p.face ? 'חזית · ' + (stock(p.ral) ? nm(p.ral) : 'RAL ' + p.ral) : stock(p.ral) ? nm(p.ral) : 'צבע';
+    got.push({x:best[0] + Math.sign(cx - best[0])*3, y:best[1] + Math.sign(cy - best[1])*9, ral:P.m.userData.ral, face:P.m.userData.face, back:P.m.userData.i===0}); });
+  const A = got.sort((p, q)=>p.x - q.x), name = p => p.back ? 'לוגו · ' + nm(p.ral) : p.face ? 'חזית · ' + (stock(p.ral) ? nm(p.ral) : 'RAL ' + p.ral) : stock(p.ral) ? nm(p.ral) : 'צבע';
   L.innerHTML = '<svg class="ln" aria-hidden="true"></svg>' + A.map(p=>`<div class="tg" role="listitem"><b><i style="--c:${hexOf(p.ral)}"></i>${esc(name(p))}</b><bdi dir="ltr">RAL ${esc(p.ral)}</bdi></div>`).join('');
   const T = [...L.querySelectorAll('.tg')], W = T.map(t=>t.offsetWidth + 18), two = W.reduce((a, b)=>a + b, 0) > w - 24, rows = [[], []];
   A.forEach((p, i)=>{ p.w = W[i]; p.r = two ? i%2 : 0; rows[p.r].push(p); }); rows.forEach(R=>{ let e = 12; R.forEach(p=>{ p.lx = Math.max(p.x, e + p.w/2); e = p.lx + p.w/2; }); let f = w - 12; for(let i=R.length - 1;i>=0;i--){ const p = R[i]; p.lx = Math.min(p.lx, f - p.w/2); f = p.lx - p.w/2; } });
@@ -555,7 +558,7 @@ const prodName = c => 'ST-LP109-' + String(c).replace(/"/g, '\u05f4').replace(/[
 async function stepText(name){ const r = Q.res, n = Q; await Promise.all([lib_('step.js?v=2', 'LGP_make'), lib_('beam109.js?v=1', 'LGP_BEAM')]); if(n!==Q || r!==Q.res) return null; const X = LGP_make(), k = Q.pos.w/Q.art.w, px = pxMm(), tl = px ? [px*.5, px*1.2] : [.015, .06], hw = Q.pos.w/2 + .5, hh = Q.art.h*k/2 + .5, inn = p => Math.abs(p[0] - Q.pos.x) < hw && Math.abs(p[1] - Q.pos.y) < hh;
   const one = (i, ral, what, bodies) => ({name:`Plate ${i + 1} ${what} RAL ${ral}`, desc:`Flat sheet ${r.stack.t[i]} mm, RAL ${ral}`, hex:hexOf(ral), z:r.stack.z[i], t:r.stack.t[i], bodies});
   return X.write({name, desc:`IRON FITNESS ST-LP109 with logo, revision ${Q.lib.rev}, 1:1 mm`, plates:[one(0, LG_RAL, 'back', r.baseBodies), ...r.layers.map((c, i)=>one(i + 1, c==='base' ? fc() : c, c==='base' ? 'front' : 'colour', r.bodies[i]))], solids:LGP_BEAM.map(b=>Object.assign({}, b, {hex:hexOf(LG_RAL)})), tolOf:P=>P.every(inn) ? tl : X.FINE}).text; }
-async function produce(){ const n = Q, r = Q.res; if(!r || Q.stale || !r.order.length || !prodOk(true)) return; const say = (t, bad) => { if(n===Q){ Q.pb = false; Q.sx = t; Q.sxe = !!bad; foot(); const b = el('lge-prod'); if(b && !b.disabled && D.activeElement===D.body) b.focus(); } };
+async function produce(){ const n = Q, r = Q.res; if(!r || Q.stale || !hasLogo(r) || !prodOk(true)) return; const say = (t, bad) => { if(n===Q){ Q.pb = false; Q.sx = t; Q.sxe = !!bad; foot(); const b = el('lge-prod'); if(b && !b.disabled && D.activeElement===D.body) b.focus(); } };
   if(!r.check.ok || r.fix.length || r.diag.some(d=>d.code==='mismatch' || d.code==='island')) return say('הקובץ לא הופק: ' + (r.check.ok ? 'יש חלק פנימי בלי חיבור, והוא ייפול אחרי החיתוך.' : 'הצורה המחושבת שונה מהלוגו.'), true);
   Q.pb = true; Q.sx = ''; Q.sve = ''; Q.dl = Q.sv = false; foot(); const name = prodName(Q.lib.customer), l0 = Q.lib;
   try{ const text = await stepText(name); if(n!==Q) return; if(!text || Q.lib!==l0 || dirty()){ Q.pb = false; return foot(); }
