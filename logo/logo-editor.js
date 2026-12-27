@@ -245,7 +245,7 @@ function soloPanel(){
   if(rep()) h += layerPanel(r, ovc);
   else {
     const counts = [...new Set([...Array(N)].map((_, i)=>i + 2 + bp).concat(cur))].sort((a, b)=>a - b);
-    const seg = counts.length > 1 || S3(); h += `<div class="lgs-h"><h3>${seg ? 'מספר צבעים' : 'צבעים'}</h3>${seg ? `<div class="lge-seg" role="group" aria-label="מספר צבעים כולל החזית">${S3() ? `<button type="button" data-thru="1" data-fk="thru" aria-pressed="${!!Q.thru}" aria-label="לוגו חתוך עד הגב השחור, 2 שכבות" title="הלוגו חתוך בפלטה הקדמית, ורואים דרכו את הגב השחור">חתוך</button>` : ''}${counts.map(v=>`<button type="button" data-n="${v}" data-fk="n${v}" aria-pressed="${v===cur && !Q.thru}" aria-label="${v} צבעים, כולל הפלטה הקדמית">${v}</button>`).join('')}</div>` : ''}</div>`;
+    const seg = counts.length > 1 || S3(); h += `<div class="lgs-h"><h3>${seg ? 'מספר צבעים' : 'צבעים'}</h3>${seg ? `<div class="lge-seg" role="group" aria-label="מספר צבעים כולל החזית">${S3() ? `<button type="button" data-thru="1" data-fk="thru" aria-pressed="${!!Q.thru}" aria-label="לוגו חתוך עד הגב השחור, 2 שכבות" title="הלוגו חתוך בפלטה הקדמית, ורואים דרכו את הגב השחור">חתוך${prTag(1)}</button>` : ''}${counts.map(v=>`<button type="button" data-n="${v}" data-fk="n${v}" aria-pressed="${v===cur && !Q.thru}" aria-label="${v} צבעים, כולל הפלטה הקדמית">${v}${prTag(v)}</button>`).join('')}</div>` : ''}</div>${seg ? prNote() : ''}`;
     h += `<ul class="lgs-g">${Q.thru ? `<li><div class="lgs-r"><span class="lgs-t">לוגו</span><div class="lgs-fixed">${colorName(LG_RAL)}</div></div><p class="lge-n">הלוגו חתוך עד הגב, ולכן הוא בצבע הגב.</p></li>` : Q.cl.slice(0, Q.n).map((c, i)=>alive(i) ? crow(i, Q.n===1 ? 'לוגו' : 'צבע ' + (i + 1), real(Q.cols[i]), Q.n > 1 ? c.src : '') : '').join('') + (Q.blk ? crow('bk', 'שחור', real(Q.bk), Q.blk.src) : '') + ovc.map(c=>crow('o' + c, 'חלק נפרד', c)).join('')}${crow('fc', 'חזית', fc())}${RIGS[Q.view] ? crow('fr', Q.view==='gl' ? 'כלוב' : 'פולי', Q.fr || LG_RAL) : ''}</ul>`;
   }
   const limits = `min="${Math.min(60, F)}" max="${F}" step="1" value="${Math.round(Q.pos.w)}"`;
@@ -286,6 +286,11 @@ function soloCheck(r){
 
 /* צבעי הלוגו והחזית נספרים פעם אחת. הגב הקבוע מוסיף שכבה.
    בחירת כמות עוברת דרך אותו מנגנון מיזוג צבעים כמו בעורך הרגיל. */
+/* מחיר (רומן, 27/12/2026): לוגו חתוך (2 שכבות) = 1,199 ₪ כולל מע״מ, כמו בפריוריטי; כל צבע מעבר לו — מ-"2 צבעים" והלאה — 350 ₪ + מע״מ.
+   n = מספר הצבעים כולל החזית, כמו על הכפתור; חתוך = 1. לכולם, גם ללקוח (רומן: "לכולם") */
+const LG_SOLO = {base:1199, add:350, vat:0.18}, soloPrice = n => LG_SOLO.base + Math.round(LG_SOLO.add*(1 + LG_SOLO.vat))*Math.max(0, n - 1);
+const nis = v => `<bdi dir="ltr">${v.toLocaleString('en-US')} ₪</bdi>`, prTag = n => S3() ? `<small class="lgs-pr">${nis(soloPrice(n))}</small>` : '';
+const prNote = () => S3() ? `<p class="lge-n lgs-prn">מחיר בסיס ${nis(LG_SOLO.base)} כולל מע״מ · כל צבע נוסף ${nis(LG_SOLO.add)} + מע״מ</p>` : '';
 function layerOptions(order){
   const selected = order.length + 1, choices = new Map(), colors = new Set();
   if(Q.blk && eff(Q.bk)!=='base') colors.add(Q.bk);
@@ -297,11 +302,11 @@ function layerOptions(order){
   if(!Q.thru) choices.set(selected, Q.n); else if(!choices.size) choices.set(Q.n + 1, Q.n);   /* תמיד יש דרך חזרה מהחיתוך, גם כשצבע הלוגו שווה לחזית */
   const caption = n => cnt(n,'צבע אחד','צבעים');
   const heading = `<h3>${fIco('layers')}צבעים ושכבות</h3>`;
-  const thru = S3() ? `<button type="button" data-thru="1" data-fk="thru" aria-pressed="${!!Q.thru}" title="הלוגו חתוך בפלטה הקדמית, ורואים דרכו את הגב השחור"><b>לוגו חתוך</b><small>2 שכבות</small></button>` : '';
+  const thru = S3() ? `<button type="button" data-thru="1" data-fk="thru" aria-pressed="${!!Q.thru}" title="הלוגו חתוך בפלטה הקדמית, ורואים דרכו את הגב השחור"><b>לוגו חתוך</b><small>2 שכבות</small>${prTag(1)}</button>` : '';
   if(choices.size===1 && !thru) return `<div class="lgs-h">${heading}<span class="lge-n">${caption(selected)} · ${selected+1} שכבות</span></div>`;
   return `<div class="lgs-choices">${heading}
     <div class="lge-seg" role="group" aria-label="מספר צבעים כולל החזית ומספר שכבות כולל הגב">
-    ${thru}${[...choices.keys()].sort((a,b)=>a-b).map(n=>`<button type="button" data-n="${n}" data-groups="${choices.get(n)}" data-fk="n${n}" aria-pressed="${n===selected && !Q.thru}"><b>${caption(n)}</b><small>${n+1} שכבות</small></button>`).join('')}</div></div>`;
+    ${thru}${[...choices.keys()].sort((a,b)=>a-b).map(n=>`<button type="button" data-n="${n}" data-groups="${choices.get(n)}" data-fk="n${n}" aria-pressed="${n===selected && !Q.thru}"><b>${caption(n)}</b><small>${n+1} שכבות</small>${prTag(n)}</button>`).join('')}</div>${prNote()}</div>`;
 }
 
 /* הסדר נקבע לפי הפלטות שחושבו. מקורות צבע שאוחדו נשארים זמינים לעריכה גם כשאין להם פלטה משלהם. */

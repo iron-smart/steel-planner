@@ -315,3 +315,9 @@
   .lgs .lgs-stack .lgs-g{gap:3px}
 }
 .lgs .lgs-f img{background:var(--brand)}
+
+/* 102.19.0 מחיר על כפתורי הצבעים (רומן, 27/12/2026: "סימוני מחיר בקטן") */
+.lge-seg button .lgs-pr,.lgs-choices button small.lgs-pr{display:block;margin-top:1px;font-size:11px;line-height:1.3;font-weight:600;color:var(--muted)}
+.lge-seg button[aria-pressed=true] .lgs-pr,.lgs-choices button[aria-pressed=true] small.lgs-pr{color:inherit;opacity:.85}
+.lge-seg button:has(.lgs-pr){padding-block:4px}
+.lgs-prn{margin:2px 2px 0;font-size:11.5px;line-height:1.5}
