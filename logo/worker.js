@@ -1,5 +1,5 @@
 /* מיתוג אישי — Worker (מודול). ביטול = סגירת ה-Worker ופתיחת חדש; כל תשובה נושאת id, והדף זורק תשובה שאינה של הבקשה האחרונה */
-import './svgin.js'; import './raster.js?v=2';
+import './svgin.js'; import './raster.js?v=3';
 const S = LGS_make(), R = LGR_make(); let E = null;
 async function eng(){ if(E) return E; try{ const [C] = await Promise.all([import('./vendor/clipper2.min.mjs'), import('./engine.js?v=2')]); E = globalThis.LGE_make(C); }catch(e){ throw Object.assign(new Error('engine'), {code:'engine'}); } return E; }
 const OPS = {

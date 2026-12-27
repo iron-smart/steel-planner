@@ -27,7 +27,7 @@ const staff = () => !!SESSION && SESSION.kind==='staff' && !SALES, prices = () =
 
 /* ---------- Worker ---------- */
 function kill(){ if(W){ W.w.terminate(); W.no.forEach(f=>f({code:'cancelled'})); W = null; } }
-function ask(op, a, ms){ kill(); const w = new Worker(new URL(LG_BASE + 'worker.js?v=3', location.href), {type:'module'}), id = ++seq; W = {w, no:[]}; const me = W;
+function ask(op, a, ms){ kill(); const w = new Worker(new URL(LG_BASE + 'worker.js?v=4', location.href), {type:'module'}), id = ++seq; W = {w, no:[]}; const me = W;
   return new Promise((ok, no)=>{ const t = setTimeout(()=>{ if(W===me) kill(); no({code:'timeout'}); }, ms || 30000), end = f => x => { clearTimeout(t); f(x); }; me.no.push(end(no)); w.onerror = ()=>end(no)({code:'internal'}); w.onmessage = e=>{ if(e.data.id!==id) return; if(W===me){ w.terminate(); W = null; } e.data.e ? end(no)(e.data.e) : end(ok)(e.data.r); }; w.postMessage({id, op, a}); }); }
 
 /* ---------- קליטה: סוג הקובץ לפי התוכן, לא לפי השם ---------- */
