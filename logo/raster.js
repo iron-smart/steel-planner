@@ -23,6 +23,7 @@ function LGR_make(){
     const max = Math.min(16, o.max || 12), bins = [...B.values()].sort((a, b)=>b[0] - a[0]), C = []; const mg = o.merge || 0.075;
     for(const e of bins){ const c = lab(...[1, 2, 3].map(k=>Math.round(e[k]/e[0]))); let m = null, md = mg; for(const q of C){ const d = Math.hypot(q.l[0] - c[0], q.l[1] - c[1], q.l[2] - c[2]); if(d < md){ md = d; m = q; } } if(m) for(let k=0;k<4;k++) m.e[k] += e[k]; else C.push({l:c, e:[...e]}); }
     const tot = C.reduce((s, q)=>s + q.e[0], 0); let P = C.filter(q=>q.e[0] >= Math.max(o.minPx || 12, tot*0.0012)).sort((a, b)=>b.e[0] - a.e[0]); const found = P.length; P = P.slice(0, max); if(!P.length) throw err('empty'); if(found > max) P.more = found; P.forEach(q=>{ q.c = [1, 2, 3].map(k=>q.e[k]/q.e[0]); q.l = lab(...q.c.map(Math.round)); }); chk(0.45);
+    const lv = bg ? level(img, L, BG, bg) : null, able = !!lv && lv.glow; if(lv && (o.clean===true || (o.clean==='auto' && able))){ const c = tidy(img, L, BG, bg, o, chk, lv); if(c) return c; }
     /* שיוך: אחידים — הצבע הקרוב; השאר — מתפשט מהשכנים, לפי הקרוב מבין הצבעים שנוגעים בו */
     const lb = new Uint8Array(N); const near = (i, set) => { let b = 0, m = Infinity; for(let k=0;k<P.length;k++) if(!set || set & (1<<k)){ const d = dc(i, P[k].l); if(d < m){ m = d; b = k + 1; } } return b; };
     let Q = []; for(let i=0;i<N;i++){ if(BG[i]) continue; if(flat[i]) lb[i] = near(i); else Q.push(i); }
@@ -33,7 +34,50 @@ function LGR_make(){
     const mn = o.speck===undefined ? Math.max(6, Math.round(N*1.2e-5)) : o.speck; let specks = 0; { const seen = new Uint8Array(N); for(let s=0;s<N;s++){ if(seen[s]) continue; const k = lb[s], st = [s], me = []; seen[s] = 1; const nb = new Map(); while(st.length){ const i = st.pop(), x = i % w; me.push(i); for(const j of [x > 0 ? i - 1 : -1, x < w - 1 ? i + 1 : -1, i - w, i + w]){ if(j < 0 || j >= N) continue; if(lb[j]!==k) nb.set(lb[j], (nb.get(lb[j]) || 0) + 1); else if(!seen[j]){ seen[j] = 1; st.push(j); } } } if(me.length < mn && nb.size){ const t = [...nb].sort((a, b)=>b[1] - a[1])[0][0]; me.forEach(i=>{ lb[i] = t; }); specks++; } } } chk(0.75);
     const shapes = trace(lb, w, h, P.length, o.smooth===undefined ? 0.7 : o.smooth).map((rings, k)=>({fill:hex(...P[k].c), rule:'evenodd', rings})).filter(s=>s.rings.length); if(!shapes.length) throw err('empty');
     let x0 = Infinity, y0 = Infinity, x1 = -Infinity, y1 = -Infinity; for(const s of shapes) for(const r of s.rings) for(let i=0;i<r.length;i+=2){ x0 = Math.min(x0, r[i]); x1 = Math.max(x1, r[i]); y0 = Math.min(y0, r[i+1]); y1 = Math.max(y1, r[i+1]); }
-    const cnt = new Float64Array(P.length + 1); for(let i=0;i<N;i++) cnt[lb[i]]++; chk(1); return {shapes, box:bg ? [x0, y0, x1 - x0, y1 - y0] : [0, 0, w, h], palette:P.map((q, k)=>({hex:hex(...q.c), share:cnt[k+1]/N})), more:P.more || 0, bg, specks, soft:all, labels:o.labels ? lb : null}; }
+    const cnt = new Float64Array(P.length + 1); for(let i=0;i<N;i++) cnt[lb[i]]++; chk(1); return {shapes, box:bg ? [x0, y0, x1 - x0, y1 - y0] : [0, 0, w, h], palette:P.map((q, k)=>({hex:hex(...q.c), share:cnt[k+1]/N})), more:P.more || 0, bg, specks, soft:all, clean:false, cleanable:able, labels:o.labels ? lb : null}; }
+  /* ניקוי אוטומטי (רומן, 27/12/2026: לוגו שהלקוח שולח כהדמיה — זוהר, מתכת, מעבר צבע — יוצא סדוק ורועד). לא משרטטים צבע־צבע אלא את הצורה:
+     1. מה שרחוק מהרקע מעבר לסף הוא לוגו. הסף נבחר ברמה שבה הגבול הכי חד, ולכן הזוהר נשאר בצד של הרקע.
+     2. סגירה ברדיוס קטן (1/400 מהתמונה; גדול מזה סותם אותיות קטנות) — התפרים הכהים בתוך צורה (בין מסגרת למילוי) נסגרים.
+     3. חור דק נסגר; חור עבה (עין של A) נשאר. כתם קטן יורד.
+     4. כל צורה מקבלת צבע אחד — הממוצע שלה — וצורות בצבע קרוב מתאחדות לצבע אחד.
+     5. החלקה בשרטוט חזקה יותר, ולכן קו ישר יוצא ישר.
+     נדלק לבד רק כשיש זוהר או הצללה (level: מתחת לסף יש הרבה פיקסלים, והם פרושים על טווח רחב ולא מרוכזים בכמה צבעים אחידים); העורך מציע "חזרה לתמונה המקורית". */
+  /* הסף והאם יש זוהר. מתחת לסף: לוגו שטוח — כמה צבעים אחידים (ארבע עמודות בהיסטוגרמה מכסות 78%–95%, גם מטושטש וגם JPG);
+     זוהר או הצללה — רצף רחב (16%–25%). נמדד 27/12/2026 על הקובץ של הלקוח, על לוגו מדומה ועל שבעה לוגואים שטוחים */
+  function level(img, L, BG, bg){
+    const {w, h} = img, N = w*h, mn = Math.max(24, Math.round(N*4e-5)); if(bg.kind==='alpha') return {alpha:true, glow:false};
+    const cl = lab(...[1, 3, 5].map(k=>parseInt(bg.hex.slice(k, k + 2), 16))), d = new Float32Array(N); let mx = 0; for(let i=0;i<N;i++){ d[i] = Math.hypot(L[i*3] - cl[0], L[i*3+1] - cl[1], L[i*3+2] - cl[2]); if(d[i] > mx) mx = d[i]; } if(mx <= 0.06) return null;
+    /* הסף: הרמה שבה הגבול הכי חד. זוהר ומעבר צבע משתנים לאט, ולכן קו גובה שעובר בתוכם עובר בין פיקסלים כמעט שווים;
+       קו שעובר על שפת האות עובר על קפיצה. לכל רמה — ממוצע הקפיצה בין שכנים שהרמה עוברת ביניהם, ובוחרים את הגבוה */
+    const BN = 64, S = new Float64Array(BN + 2), C = new Float64Array(BN + 2), bin = v => Math.min(BN, Math.floor(v/mx*BN)), add = (i, j) => { let a = d[i], b = d[j]; if(a > b){ const t = a; a = b; b = t; } const s0 = bin(a) + 1, e0 = bin(b); if(e0 < s0) return; S[s0] += b - a; S[e0 + 1] -= b - a; C[s0]++; C[e0 + 1]--; };
+    for(let y=0;y<h;y++) for(let x=0;x<w;x++){ const i = y*w + x; if(x < w - 1) add(i, i + 1); if(y < h - 1) add(i, i + w); }
+    const k0 = Math.max(2, Math.ceil(0.06/mx*BN)); let s1 = 0, c1 = 0, best = -1, kb = -1; for(let k=0;k<BN;k++){ s1 += S[k]; c1 += C[k]; if(k >= k0 && c1 >= mn && s1/c1 > best){ best = s1/c1; kb = k; } } if(kb < 0) return null;
+    const th = kb/BN*mx, hb = new Float64Array(64); let hi = 0, lo = 0; for(let i=0;i<N;i++){ if(BG[i]) continue; if(d[i] >= th) hi++; else { lo++; hb[Math.min(63, Math.floor(d[i]/th*64))]++; } }
+    const top4 = [...hb].sort((a, b)=>b - a).slice(0, 4).reduce((a, b)=>a + b, 0)/Math.max(1, lo); return {d, th, hi, glow:hi >= mn && lo >= 0.3*hi && top4 < 0.5, top4}; }
+  function tidy(img, L, BG, bg, o, chk, lv){
+    const {w, h, data} = img, N = w*h, fg = new Uint8Array(N), r = Math.max(1, Math.round(Math.max(w, h)/(o.cleanR || 400))), mn = Math.max(24, Math.round(N*4e-5));
+    if(lv.alpha) for(let i=0;i<N;i++) fg[i] = data[i*4+3] >= 128 ? 1 : 0;
+    else { let any = 0; for(let i=0;i<N;i++){ fg[i] = lv.d[i] >= lv.th ? 1 : 0; any += fg[i]; } if(any < mn) return null; }
+    chk(0.5);
+    /* מקסימום/מינימום בחלון ריבועי, בשני מעברים */
+    const morph = (a, rad, mx) => { const t = new Uint8Array(N), o2 = new Uint8Array(N); for(let y=0;y<h;y++) for(let x=0;x<w;x++){ let v = mx ? 0 : 1; for(let k=-rad;k<=rad;k++){ const X = x + k; const q = X < 0 || X >= w ? (mx ? 0 : 1) : a[y*w + X]; if(mx ? q : !q){ v = mx ? 1 : 0; break; } } t[y*w + x] = v; } for(let y=0;y<h;y++) for(let x=0;x<w;x++){ let v = mx ? 0 : 1; for(let k=-rad;k<=rad;k++){ const Y = y + k; const q = Y < 0 || Y >= h ? (mx ? 0 : 1) : t[Y*w + x]; if(mx ? q : !q){ v = mx ? 1 : 0; break; } } o2[y*w + x] = v; } return o2; };
+    let m = morph(morph(fg, r, true), r, false); chk(0.55);
+    /* החלקה: ממוצע 3×3 פעמיים, וחזרה לשחור־לבן בחצי */
+    { let f = Float32Array.from(m); for(let pass=0;pass<2;pass++){ const g = new Float32Array(N); for(let y=0;y<h;y++) for(let x=0;x<w;x++){ let s = 0, c = 0; for(let dy=-1;dy<=1;dy++) for(let dx=-1;dx<=1;dx++){ const X = x + dx, Y = y + dy; if(X >= 0 && X < w && Y >= 0 && Y < h){ s += f[Y*w + X]; c++; } } g[y*w + x] = s/c; } f = g; } for(let i=0;i<N;i++) m[i] = f[i] >= 0.5 ? 1 : 0; }
+    /* רכיבים: חורים דקים נסגרים, כתמים קטנים יורדים */
+    const comp = (want) => { const id = new Int32Array(N).fill(-1), list = []; for(let s=0;s<N;s++){ if(m[s]!==want || id[s] >= 0) continue; const st = [s], px = []; id[s] = list.length; let edge = false, per = 0; while(st.length){ const i = st.pop(), x = i % w, y = (i - x)/w; px.push(i); if(x===0 || y===0 || x===w - 1 || y===h - 1) edge = true; for(const j of [x > 0 ? i - 1 : -1, x < w - 1 ? i + 1 : -1, y > 0 ? i - w : -1, y < h - 1 ? i + w : -1]){ if(j < 0) continue; if(m[j]!==want){ per++; continue; } if(id[j] < 0){ id[j] = list.length; st.push(j); } } } list.push({px, edge, per}); } return {id, list}; };
+    let holes = 0; for(const q of comp(0).list){ if(q.edge) continue; const thick = 2*q.px.length/Math.max(1, q.per), long = q.per*q.per/q.px.length; if(thick < 2*r + 1 || long > 60 || q.px.length < mn){ q.px.forEach(i=>{ m[i] = 1; }); holes++; } }
+    let { id, list } = comp(1); let specks = 0; list.forEach(q=>{ if(q.px.length < mn){ q.px.forEach(i=>{ m[i] = 0; id[i] = -1; }); q.gone = true; specks++; } }); chk(0.65);
+    /* צבע לכל צורה — ממוצע הפיקסלים שלה שבאמת לוגו (לא הזוהר שנבלע בסגירה); צורות קרובות ⇒ צבע אחד */
+    const P = [], mg = o.merge || 0.075, max = Math.min(16, o.max || 12); list.forEach(q=>{ if(q.gone) return; let n = 0, a = [0, 0, 0]; for(const i of q.px) if(fg[i]){ n++; a[0] += data[i*4]; a[1] += data[i*4+1]; a[2] += data[i*4+2]; } if(!n) for(const i of q.px){ n++; a[0] += data[i*4]; a[1] += data[i*4+1]; a[2] += data[i*4+2]; } const c = a.map(v=>v/n), l = lab(...c.map(Math.round)); let b = null, bd = mg; for(const p of P){ const dd = Math.hypot(p.l[0] - l[0], p.l[1] - l[1], p.l[2] - l[2]); if(dd < bd){ bd = dd; b = p; } } if(b){ for(let k=0;k<3;k++) b.s[k] += c[k]*q.px.length; b.n += q.px.length; b.c = b.s.map(v=>v/b.n); b.l = lab(...b.c.map(Math.round)); } else { b = {s:c.map(v=>v*q.px.length), n:q.px.length, c, l}; P.push(b); } q.p = b; });
+    if(!P.length) return null; P.sort((a, b)=>b.n - a.n); const keep = P.slice(0, max); const lb = new Uint8Array(N); list.forEach(q=>{ if(q.gone) return; let k = keep.indexOf(q.p); if(k < 0){ let bd = Infinity; keep.forEach((p, j)=>{ const dd = Math.hypot(p.l[0] - q.p.l[0], p.l[1] - q.p.l[1], p.l[2] - q.p.l[2]); if(dd < bd){ bd = dd; k = j; } }); } q.px.forEach(i=>{ lb[i] = k + 1; }); }); chk(0.75);
+    /* פינה חדה: ההחלקה קוטמת כל פינה בפיקסל וחצי. צלע קצרה בין שתי צלעות ארוכות ⇒ נקודת המפגש של שתי הארוכות, אם היא קרובה */
+    const sharp = q => { let p = []; for(let i=0;i<q.length;i+=2) p.push([q[i], q[i+1]]); for(let pass=0;pass<2;pass++){ const n = p.length; if(n < 5) break; const out = [], drop = new Uint8Array(n), put = new Map(), L2 = (a, b) => Math.hypot(a[0] - b[0], a[1] - b[1]);
+        for(let i=0;i<n;i++){ const a = p[(i - 1 + n)%n], b = p[i], c = p[(i + 1)%n], d = p[(i + 2)%n]; if(drop[i] || drop[(i + 1)%n] || L2(b, c) > 4 || L2(a, b) < 6 || L2(c, d) < 6) continue; const x1 = b[0] - a[0], y1 = b[1] - a[1], x2 = d[0] - c[0], y2 = d[1] - c[1], den = x1*y2 - y1*x2; if(Math.abs(den) < 0.5*Math.hypot(x1, y1)*Math.hypot(x2, y2)) continue; const t = ((c[0] - a[0])*y2 - (c[1] - a[1])*x2)/den, X = [a[0] + t*x1, a[1] + t*y1]; if(L2(X, [(b[0] + c[0])/2, (b[1] + c[1])/2]) > 4) continue; put.set(i, X); drop[(i + 1)%n] = 1; }
+        for(let i=0;i<n;i++){ if(drop[i]) continue; out.push(put.get(i) || p[i]); } p = out; } return p.flat(); };
+    const shapes = trace(lb, w, h, keep.length, o.cleanTol || 1.1).map((rings, k)=>({fill:hex(...keep[k].c), rule:'evenodd', rings:rings.map(sharp)})).filter(s=>s.rings.length); if(!shapes.length) return null;
+    let x0 = Infinity, y0 = Infinity, x1 = -Infinity, y1 = -Infinity; for(const s of shapes) for(const rg of s.rings) for(let i=0;i<rg.length;i+=2){ x0 = Math.min(x0, rg[i]); x1 = Math.max(x1, rg[i]); y0 = Math.min(y0, rg[i+1]); y1 = Math.max(y1, rg[i+1]); }
+    const cnt = new Float64Array(keep.length + 1); for(let i=0;i<N;i++) cnt[lb[i]]++; chk(1); return {shapes, box:[x0, y0, x1 - x0, y1 - y0], palette:keep.map((q, k)=>({hex:hex(...q.c), share:cnt[k+1]/N})), more:0, bg, specks, holes, soft:false, clean:true, cleanable:true, labels:o.labels ? lb : null}; }
   /* גבולות משותפים. צומת = נקודת רשת שבה נפגשים שלושה צבעים ומעלה, או פינות אלכסוניות */
   function trace(lb, w, h, n, tol){
     const W = w + 1, at = (x, y) => x < 0 || y < 0 || x >= w || y >= h ? 0 : lb[y*w + x];
