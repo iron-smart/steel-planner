@@ -270,7 +270,7 @@ function LGE_make(C){
         const cost = addC(st.cost, cache.get(S)); for(let c=0;c<n;c++){ if(S & (1<<c)) continue; const Q = S | (1<<c), ord = [...st.ord, L[c]], e = next.get(Q), d = e ? cmpC(cost, e.cost) : -1; if(d < 0 || (d === 0 && ord.join() < e.ord.join())) next.set(Q, {cost, ord, K:e ? e.K : union(st.K, V[L[c]])}); } }
       if(next.size > 48 && k < n && (Date.now() - t0 > lim*k/n || next.size > 1000)){ partial = true; level = new Map([...next].sort((a, b)=>cmpC(a[1].cost, b[1].cost) || a[0] - b[0]).slice(0, 48)); } else level = next; }
     const r = level.get(2**n - 1); return {order:r.ord, cost:r.cost, exact:!partial, partial, evaluated:ev, orders:f}; }
-  /* גשרים לחלקים הצפים: פס דרך מרכז החלק, משני צדדיו, בכיוון שמשנה פחות מהלוגו. הצעה בלבד — הלוגו משתנה רק בלחיצה */
+  /* גשרים לחלקים הצפים: פס דרך מרכז החלק, מצד אחד — משמאל (רומן, 27/12/2026). הצעה בלבד — הלוגו משתנה רק בלחיצה */
   function bridgesS(tp, V0, order, prof, H = []){ const V = Object.assign({}, V0), out = [], lab = [...order, 'base'], X = mm(tp.T.w + 10), Y = mm(tp.T.h + 10);
     for(let round=0;round<5;round++){ let any = false; const M = solveS(tp, V, order, H);
       for(let i=M.length-1;i>=0;i--){ const fl = measureS(tp, M[i], {minBridgeMm:0}).float; if(!fl.length) continue;   /* מהחזית לאחור: גשר בחזית מחבר גם את מה שמאחוריו */
@@ -278,8 +278,10 @@ function LGE_make(C){
         for(const b of fl.slice(0, 60)){ const q = bounds(b), cx = Math.round((q.x0 + q.x1)/2), cy = Math.round((q.y0 + q.y1)/2), near = off(b, 20); let best = null;
           /* רוחב הגשר: 4 מ״מ כמו בפלטות הקיימות, ובחלל קטן שליש ממנו, אבל לא פחות מהמינימום לחיתוך */
           const w = Math.round(Math.max(mm(prof.minBridgeMm), Math.min(mm(prof.bridgeMm), Math.min(q.x1 - q.x0, q.y1 - q.y0)*.34))/2);
-          /* תמיד מהצד: הפס אופקי, מימין ומשמאל לחלל (רומן, 22/12/2026: "את החיתוכי לייזר תמיד תעשה מהצד זה הכלל"). מלמעלה רק אם אין שום דרך מהצד */
-          for(const band of [[[{x:-X, y:cy - w}, {x:X, y:cy - w}, {x:X, y:cy + w}, {x:-X, y:cy + w}]], [[{x:cx - w, y:-Y}, {x:cx + w, y:-Y}, {x:cx + w, y:Y}, {x:cx - w, y:Y}]]]){ const P = best ? [] : bodies(inter(band, K)).filter(p=>area(inter(p, near)) > 0); if(!P.length) continue; best = {A:P.reduce((s, p)=>s + area(p), 0), P}; }
+          /* תמיד מהצד: הפס אופקי (רומן, 22/12/2026: "את החיתוכי לייזר תמיד תעשה מהצד זה הכלל"), ורק משמאל לחלל (רומן, 27/12/2026: "חיתוך רק מצד אחד — צד שמאל של ה-A").
+             אין דרך משמאל ⇒ מימין; אין דרך מהצד ⇒ מלמעלה, החלק הקרוב בלבד */
+          const mid = p => { const z = bounds(p); return [(z.x0 + z.x1)/2, (z.y0 + z.y1)/2]; }, one = (P, side) => { if(side){ const L = P.filter(p=>mid(p)[0] < cx).sort((a, b)=>mid(b)[0] - mid(a)[0]); if(L.length) return [L[0]]; } return [P.slice().sort((a, b)=>Math.hypot(mid(a)[0] - cx, mid(a)[1] - cy) - Math.hypot(mid(b)[0] - cx, mid(b)[1] - cy))[0]]; };
+          for(const [side, band] of [[true, [[{x:-X, y:cy - w}, {x:X, y:cy - w}, {x:X, y:cy + w}, {x:-X, y:cy + w}]]], [false, [[{x:cx - w, y:-Y}, {x:cx + w, y:-Y}, {x:cx + w, y:Y}, {x:cx - w, y:Y}]]]]){ let P = best ? [] : bodies(inter(band, K)).filter(p=>area(inter(p, near)) > 0); if(!P.length) continue; P = one(P, side); best = {A:P.reduce((s, p)=>s + area(p), 0), P}; }
           if(!best) continue; const poly = union(best.P.flatMap(p=>off(p, 10))); out.push({t:'bridge', ral:lab[i], layer:i + 1, poly:pack(poly), at:center(b), n:best.P.length, areaMm2:+a2(best.A).toFixed(1)}); any = true;
           for(const c of order) V[c] = diff(V[c], poly); H = diff(H, poly); if(lab[i] !== 'base') V[lab[i]] = union(V[lab[i]], inter(poly, tp.D)); } if(any) break; }
       if(!any) break; }
